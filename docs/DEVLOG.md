@@ -123,3 +123,47 @@
   Keep main and the prerelease on hold. Prioritize native Wayland
   performance and memory retention next, then the remaining desktop,
   application and distribution checks. No migration during this gate.
+
+## v0.1.0-alpha.1 preparation handoff
+
+The draft promotion PR tracks `develop` into `main`. Before this handoff,
+`develop` was `5a40a9ad96e630638bec5b386bf8db4892e8b947` and `main`
+was `9256f2c973c5f8295a88ea77fb7be430eca5e5d6`. The latest app CI
+tested `961804a1ebcb40aac03d2854fba8afc3151c9a4c` (run 50811001340).
+The upstream v1.4.0 pin is `83fb95624b0439ee660c2679b43b38c8b63769cd`.
+The executable reports `0.1.0-dev`. The tag and release are pending.
+The handoff commit uses GitHub's `[skip ci]` directive to avoid starting
+a build when opening this draft. Run candidate CI after validation resumes.
+
+1. Read AGENTS.md, ROADMAP.md and this log. Confirm the current branch,
+   status and remote heads. Obtain the reference artifact from run
+   50804467797 and Alpaca from run 50811001340, or use the verified private
+   prefixes `zig-out/baseline` and `zig-out/app` if still present locally.
+   Verify downloaded archives with their SHA256SUMS. If artifacts expired,
+   rebuild on a provisioned builder when authorized. The N100 ran out of
+   memory with one compile job, so use it for runtime tests.
+2. Run native Wayland and X11/XWayland comparisons in a disposable test
+   account. Use COMPATIBILITY.md as the checklist. Start with launch and
+   coexistence, then validate visual opacity, scaling, input and clipboard,
+   Kitty pixels and animation, and window/tab and PTY cleanup. Exercise
+   the remaining app workflows, especially Ramtop, Codex TUI and the full
+   LazyVim profile. Record verified actions, backend, versions and gaps.
+3. Run the BENCHMARK.md procedures with equivalent builds and settings.
+   Add matched OS-cold and accelerated display trials, controlled memory
+   pressure and multi-hour sessions. Repeat tab cycles, measure recovery
+   and isolate retained process mappings from graphics allocations.
+   Preserve paired raw data and resolve confirmed regressions before
+   promotion. The Xvfb results are the starting reference.
+4. Choose the release payload and audit it using docs/NOTICES.md and
+   docs/RELEASING.md. Resolve package paths and name collisions, verify
+   install, upgrade, rollback and removal, and investigate VT SDK
+   reproducibility if the SDK is included. Complete notices and any
+   required source distribution.
+5. Once the evidence is complete, prepare a reviewed release candidate
+   with ALPACA_VERSION set to `0.1.0-alpha.1` and update the changelog,
+   compatibility report, benchmark and release notes. Run guarded Linux
+   CI for the exact candidate. Verify the final downloaded archives,
+   notices, commit IDs and SHA-256 sums, and repeat launch and coexistence.
+   Follow the release procedure for approval, promotion, annotated tag and
+   prerelease publication after all gates pass. Defer Rust experiments
+   until the foundation gate closes.
