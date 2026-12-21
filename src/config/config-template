@@ -1,29 +1,17 @@
-# This is the configuration file for Ghostty.
-#
-# This template file has been automatically created at the following
-# path since Ghostty couldn't find any existing config files on your system:
+# Alpaca Terminal uses Ghostty's configuration syntax.
+# The first launch created this file at
 #
 #   {[path]s}
 #
-# The template does not set any default options, since Ghostty ships
-# with sensible defaults for all options.
-# Note that you should not paste the output of `ghostty +show-config
-# --default` into your config: some default options actually conflict with each other
-# when explicitly set in a configuration file. Instead, only set the
-# options you actually need.
+# Set only the options you want to change. Some defaults conflict when
+# explicitly set together. Read them with the following command.
 #
-# Run `ghostty +show-config --default --docs` to view a list of
-# all available config options and their default values.
+#   alpaca-terminal +show-config --default --docs
 #
-# Additionally, each config option is also explained in detail
-# on Ghostty's website, at https://ghostty.org/docs/config.
+# Upstream option reference at https://ghostty.org/docs/config
 #
-# Ghostty can reload the configuration while running by using the menu
-# options or the bound key (default: Command + Shift + comma on macOS and
-# Control + Shift + comma on other platforms). Not all config options can be
-# reloaded while running; some only apply to new windows and others may require
-# a full restart to take effect.
-
+# Press Control + Shift + comma to reload. Some changes apply only to new
+# windows or after restarting Alpaca Terminal.
 # Config syntax crash course
 # ==========================
 # # The config file consists of simple key-value pairs,

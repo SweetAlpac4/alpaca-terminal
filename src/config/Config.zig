@@ -559,9 +559,9 @@ language: ?[:0]const u8 = null,
 /// systems with case-sensitive filesystems. It is an error for a theme name to
 /// include path separators unless it is an absolute pathname.
 ///
-/// The first directory is the `themes` subdirectory of your Ghostty
+/// The first directory is the `themes` subdirectory of your Alpaca Terminal
 /// configuration directory. This is `$XDG_CONFIG_HOME/alpaca-terminal/themes` or
-/// `~/.config/ghostty/themes`.
+/// `~/.config/alpaca-terminal/themes`.
 ///
 /// The second directory is the `themes` subdirectory of the Ghostty resources
 /// directory. Ghostty ships with a multitude of themes that will be installed
