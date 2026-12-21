@@ -69,7 +69,4 @@ dpkg --compare-versions "$(blueprint-compiler --version)" ge 0.20.0
 [[ $mode != check ]] || exit 0
 flags=(--release=fast -Dcpu=baseline -Dgtk-wayland=true -Dgtk-x11=true
        -fsys=freetype -fsys=harfbuzz -fsys=fontconfig -fsys=libpng -fsys=zlib)
-if [[ $mode == app ]]; then
-  flags+=("-Dversion-string=${ALPACA_VERSION:-0.1.0-dev}")
-fi
 exec nice -n 10 zig build "-j$jobs" "${flags[@]}" --prefix "$prefix" --summary failures

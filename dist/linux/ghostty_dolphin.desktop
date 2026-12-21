@@ -5,6 +5,6 @@ MimeType=inode/directory
 Actions=RunGhosttyDir
 
 [Desktop Action RunGhosttyDir]
-Name=Open Ghostty Here
-Icon=com.mitchellh.ghostty
-Exec=ghostty +new-window --working-directory=%F
+Name=Open Alpaca Terminal Here
+Icon=io.github.SweetAlpac4.AlpacaTerminal
+Exec=alpaca-terminal +new-window --working-directory=%F

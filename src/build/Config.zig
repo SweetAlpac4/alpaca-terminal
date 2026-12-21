@@ -289,6 +289,16 @@ pub fn init(b: *std.Build, appVersion: []const u8, libVersion: []const u8) !Conf
         // If an explicit version is given, we always use it.
         try std.SemanticVersion.parse(v)
     else version: {
+        // Alpaca's SemVer (including prereleases) is independent of upstream tags.
+        if (!is_dep and target.result.os.tag == .linux and config.app_runtime == .gtk) {
+            const version = try b.root.root_dir.handle.readFileAlloc(
+                b.graph.io,
+                "ALPACA_VERSION",
+                b.allocator,
+                .limited(128),
+            );
+            break :version try std.SemanticVersion.parse(std.mem.trim(u8, version, &std.ascii.whitespace));
+        }
         const app_version = try std.SemanticVersion.parse(appVersion);
 
         // Is ghostty a dependency? If so, skip git detection.

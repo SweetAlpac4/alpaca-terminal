@@ -55,7 +55,13 @@ pub const i18n: bool = config.i18n;
 /// There are many places that don't use this variable so simply swapping
 /// this variable is NOT ENOUGH to change the bundle ID. I just wanted to
 /// avoid it in Zig coe as much as possible.
-pub const bundle_id = "com.mitchellh.ghostty";
+pub const bundle_id = if (builtin.os.tag == .linux)
+    @import("apprt/gtk/build/info.zig").base_application_id
+else
+    "com.mitchellh.ghostty";
+
+/// Compatibility version for programs detecting the Ghostty terminal protocols.
+pub const upstream_version = "1.4.0";
 
 /// True if we should have "slow" runtime safety checks. The initial motivation
 /// for this was terminal page/pagelist integrity checks. These were VERY

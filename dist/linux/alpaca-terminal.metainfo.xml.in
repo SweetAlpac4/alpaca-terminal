@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>@APPID@</id>
+  <launchable type="desktop-id">@APPID@.desktop</launchable>
+  <name>@NAME@</name>
+  <summary>Native Linux terminal derived from Ghostty</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.SweetAlpac4"><name>SweetAlpac4</name></developer>
+  <url type="homepage">https://github.com/SweetAlpac4/alpaca-terminal</url>
+  <url type="bugtracker">https://github.com/SweetAlpac4/alpaca-terminal/issues</url>
+  <description>
+    <p>Alpaca Terminal uses the terminal engine and renderer developed by
+    Mitchell Hashimoto and the Ghostty contributors, with a separate Linux
+    desktop application and configuration directory.</p>
+  </description>
+  <translation type="gettext">io.github.SweetAlpac4.AlpacaTerminal</translation>
+</component>

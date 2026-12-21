@@ -77,8 +77,8 @@ pub const file_inputs = deps: {
     var deps: [total][]const u8 = undefined;
     var index: usize = 0;
     for (icon_sizes) |size| {
-        deps[index] = std.fmt.comptimePrint("images/gnome/{d}.png", .{size});
-        deps[index + 1] = std.fmt.comptimePrint("images/gnome/{d}.png", .{size * 2});
+        deps[index] = std.fmt.comptimePrint("images/alpaca/{d}.png", .{size});
+        deps[index + 1] = std.fmt.comptimePrint("images/alpaca/{d}.png", .{size * 2});
         index += 2;
     }
     for (blueprints) |bp| {
@@ -160,7 +160,7 @@ fn genIcons(io: std.Io, writer: *std.Io.Writer) !void {
         // 1x
         {
             const alias = std.fmt.comptimePrint("{d}x{d}", .{ size, size });
-            const source = std.fmt.comptimePrint("images/gnome/{d}.png", .{size});
+            const source = std.fmt.comptimePrint("images/alpaca/{d}.png", .{size});
             try cwd.access(io, source, .{});
             try writer.print(
                 \\    <file alias="{s}/apps/{s}.png">{s}</file>
@@ -173,7 +173,7 @@ fn genIcons(io: std.Io, writer: *std.Io.Writer) !void {
         // 2x
         {
             const alias = std.fmt.comptimePrint("{d}x{d}@2", .{ size, size });
-            const source = std.fmt.comptimePrint("images/gnome/{d}.png", .{size * 2});
+            const source = std.fmt.comptimePrint("images/alpaca/{d}.png", .{size * 2});
             try cwd.access(io, source, .{});
             try writer.print(
                 \\    <file alias="{s}/apps/{s}.png">{s}</file>
