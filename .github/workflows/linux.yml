@@ -44,7 +44,7 @@ jobs:
             libwayland-dev libfontconfig-dev libfreetype-dev libharfbuzz-dev \
             libpng-dev zlib1g-dev gettext ncurses-bin util-linux shellcheck \
             xvfb xauth imagemagick dbus-daemon libgl1-mesa-dri fonts-dejavu-core \
-            desktop-file-utils gir1.2-adw-1 gir1.2-gtk-4.0
+            desktop-file-utils xdotool xclip gir1.2-adw-1 gir1.2-gtk-4.0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -74,7 +74,7 @@ jobs:
         env:
           REFERENCE: ${{ inputs.baseline }}
         run: |
-          if [[ $REFERENCE == true || ! -f ALPACA_VERSION ]]; then
+          if [[ $REFERENCE == true ]]; then
             echo 'name=baseline' >> "$GITHUB_OUTPUT"
           else
             echo 'name=app' >> "$GITHUB_OUTPUT"
@@ -92,16 +92,6 @@ jobs:
           scripts/alpaca/build.sh app
           zig-out/app/bin/alpaca-terminal +version
           scripts/alpaca/x11.sh python3 scripts/alpaca/smoke.py zig-out/app/bin/alpaca-terminal
-      - name: Run upstream VT and C API tests
-        if: steps.target.outputs.name == 'app'
-        run: scripts/alpaca/build.sh vt
-      - name: Check Rust workspace when introduced
-        if: hashFiles('Cargo.toml') != ''
-        run: |
-          apt-get install -y --no-install-recommends cargo rustfmt rust-clippy
-          cargo fmt --all --check
-          cargo clippy --locked --workspace --all-targets -- -D warnings
-          cargo test --locked --workspace
       - name: Archive tested tree with executable bits and hidden shell files
         env:
           TARGET: ${{ steps.target.outputs.name }}
@@ -117,3 +107,18 @@ jobs:
             SHA256SUMS
           if-no-files-found: error
           retention-days: 14
+      - name: Check desktop identity, private config and input
+        if: steps.target.outputs.name == 'app'
+        run: |
+          scripts/alpaca/x11.sh python3 scripts/alpaca/identity.py zig-out/app/bin/alpaca-terminal
+          scripts/alpaca/x11.sh python3 scripts/alpaca/input.py zig-out/app/bin/alpaca-terminal
+      - name: Run upstream VT and C API tests
+        if: steps.target.outputs.name == 'app'
+        run: scripts/alpaca/build.sh vt
+      - name: Check Rust workspace when introduced
+        if: hashFiles('Cargo.toml') != ''
+        run: |
+          apt-get install -y --no-install-recommends cargo rustfmt rust-clippy
+          cargo fmt --all --check
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo test --locked --workspace
