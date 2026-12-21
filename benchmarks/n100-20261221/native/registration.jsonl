@@ -1,0 +1,3 @@
+{"phase": "initial", "registration": "passed"}
+{"phase": "upgrade", "registration": "passed"}
+{"phase": "rollback", "registration": "passed"}

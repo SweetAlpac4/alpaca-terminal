@@ -23,3 +23,29 @@ or embedded attributions, redistribution terms, corresponding source,
 dependency licenses and packaging paths before public release. CI archives
 are for validation. The generated pkg-config metadata refers to the builder's
 prefix and must be relocated or excluded when packaging an SDK.
+
+## Session 02 inspection of development run 50811001340
+
+The checked archive contains 819 theme files and a separate VT SDK.
+The notice archive carries 23 dependency directories under zig-pkg. Its
+MIT license, version, package manifest, Nerd Fonts license, font OFL and
+Nautilus source matched the checkout. Each of the seven installed shell
+integration files matched its notice copy, including Zsh's .zshenv.
+Both GPL texts were present. The upstream and Alpaca commit markers
+matched the pin and CI job. The root license alone cannot describe this
+payload.
+
+Before freezing the release, map the installed themes, actual embedded
+fonts and linked dependencies to their exact sources and terms. The
+collector includes src/font/res/OFL.txt but omits the adjacent inventory,
+MIT and BSD texts. Check [embedded.zig](../src/font/embedded.zig) before
+assigning obligations to test-only fonts. Retain applicable notices and
+supply corresponding source where required. Review the generated
+Nautilus extension separately from its template. This is an incomplete
+inventory, with no redistribution sign-off.
+
+Prefer an application-only release. Stage a new private tree without SDK
+headers, libraries, builder-specific pkg-config files or Ghostty
+completions. Keep the runtime resources, terminfo, shell integration and
+launcher assets together. Recheck the final tree, startup, activation,
+rollback and checksums. This selection has not been packaged or tested.
