@@ -238,3 +238,35 @@ The third-party theme collection and development SDK stay out of the
 release. Roll back by removing the launcher and restoring the previous
 prefix. Revert the candidate commits in reverse order to undo preparation.
 Record the exact tested commit, run and publication outcome after validation.
+
+## 2026-12-21 | Session 03 · Alpha published
+
+[PR #1](https://github.com/SweetAlpac4/alpaca-terminal/pull/1) fast-forwarded
+main to develop at `b7c6862cc28a7eb697b0d3e299292a02d5da4846`.
+[Exact push CI](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/50825308599)
+passed in 25m53s with 3,715 passing, 37 skipped and zero failing VT/C tests.
+Canceled redundant PR and post-merge builds 50825316324 and 50830885563
+during provisioning. Only the exact develop run counts as a pass.
+[The GitHub prerelease](https://github.com/SweetAlpac4/alpaca-terminal/releases/tag/v0.1.0-alpha.1)
+uses annotated tag object `20807b62744fdea9d758580821d28ebbf24d8582`.
+Third-party themes and the SDK are excluded. After downloading the CI zip
+and checking its Actions digest and inner manifest, completed the notice
+inventory as recorded in docs/NOTICES.md, staged the private runtime,
+re-extracted it and verified the version and payload. The final two
+additional protocol license texts left all runtime files unchanged.
+Re-downloaded all three draft assets, compared the manifest, SHA-256
+and extracted tree to local staging, then published as a prerelease.
+
+| SHA-256 | File |
+|---|---|
+| c24591a314c90df4d4e5719cd34de1eeefa785163ac868b6faf7c36c54b8d7d9 | Actions artifact 17449622770 |
+| 10bfa45a8939a681b66c7eb7ef46df7af7e58ee701afb2761d678ddc68e51561 | CI app.tar.gz including SDK |
+| 16acc82280f9f38cf352e0a46318167dce9b4cdfa70bec5c45554ce3867ef08e | CI NOTICES.tar.gz |
+| f8d4858d9266a6f2efb8a933672d21f06dc937eaae5fb5227f7beb1899ae3600 | Released app.tar.gz |
+| bb9051c2072ecc3920811f7e965ea81d4fbb35a671d15f11b0153f590e7edd11 | Released NOTICES.tar.gz |
+| 77ac9915d485935549e6783b9515bd9f0dc57273dd8c357278d66a80ac6dae8b | Extracted alpaca-terminal |
+
+The [runtime checks](../COMPATIBILITY.md#alpha-runtime-checks) support the
+alpha gate. Beta investigations remain open. Do not move the tag. Restore
+a prior prefix for rollback or withdraw faulty assets and cut a corrected
+version. Next work may start on the offline Rust harness only.

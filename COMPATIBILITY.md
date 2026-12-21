@@ -222,3 +222,16 @@ records, during a session when the wrapper itself was edited. The shorter
 fixed-wrapper rerun returned zero. No application failure or lost PTY was
 observed in the completed records. The cause remains unresolved. Treat it
 as a noncritical test limitation and repeat the longer batch for beta.
+
+## Alpha runtime checks
+
+The private runtime at b7c6862cc reported 0.1.0-alpha.1 and Ghostty
+1.4.0. Dynamic dependencies resolved on the N100. Xvfb probes confirmed
+two independent bus owners, config isolation, key, mouse, clipboard,
+420 cyan and 882 red and green spans, alternate restoration and injected
+Zsh hooks. The private launcher switched from the development prefix
+to the alpha and back, refused collisions and retained settings.
+Private Wayland and XWayland each passed a single Intel Kitty animation,
+replacement, delete and tab/split cycle with three child hangups.
+The final package contained the same runtime files. No new performance
+campaign or blanket physical desktop sign-off. See [published files](docs/DEVLOG.md#2026-12-21--session-03--alpha-published).

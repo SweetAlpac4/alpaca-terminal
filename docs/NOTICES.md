@@ -83,3 +83,11 @@ some build-only inputs.
   [simdutf](https://github.com/simdutf/simdutf/tree/v9.0.0).
   The vendored simdutf header identifies 9.0.0 despite the older wrapper
   version. System libraries are supplied by the distribution.
+
+For v0.1.0-alpha.1 the staging review added ALPACA-NOTICES.md with the
+2026-12-21 SSH command change and Bash/Zsh GPL source locations, the four
+vendor/glad source and platform files with original notices, CC0-1.0,
+Apache-2.0, LGPL-2.1 and KDE's [MIT-CMU text](https://github.com/KDE/plasma-wayland-protocols/blob/master/LICENSES/MIT-CMU.txt)
+with the kde-output-order-v1.xml copyright. These additions are in the
+verified published NOTICES.tar.gz, including inside app.tar.gz. Preserve
+them when preparing future artifacts. The CI notices alone are incomplete.
