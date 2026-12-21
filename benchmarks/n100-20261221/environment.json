@@ -1,0 +1,53 @@
+{
+  "GSK_RENDERER": "gl",
+  "LP_NUM_THREADS": 1,
+  "arch": "x86_64",
+  "benchmark_display": "Xvfb 1440x900x24",
+  "benchmark_renderer": "Mesa OpenGL 4.5 software",
+  "build_toolchain": {
+    "blueprint-compiler": "0.20.4",
+    "container": "ubuntu:26.04",
+    "zig": "0.17.0"
+  },
+  "cpu": "Intel N100",
+  "cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "desktop": "ubuntu:GNOME",
+  "driver": "i915",
+  "first_commit": "17cc2f0869f47d5ee0a687cbaa2474a6a3e509c6",
+  "followup_commit": "f84c064d013a41c8d082529bbf60d40c3ce63079",
+  "gpu": "Intel integrated 8086:46d1",
+  "kernel": "7.0.0-48-generic",
+  "login_session": "wayland",
+  "os": "Ubuntu 26.04.1 LTS",
+  "package_note": "libxdo3 and xdotool extracted only to local tools",
+  "packages": {
+    "fastfetch": "2.57.1+dfsg-1ubuntu1",
+    "fonts-noto-color-emoji": "2.051-1build1",
+    "git": "1:2.53.0-1ubuntu1.2",
+    "libadwaita-1-0": "1.9.1-0ubuntu0.2",
+    "libegl-mesa0": "26.0.8-1ubuntu0.3",
+    "libfontconfig1": "2.17.1-3ubuntu1",
+    "libfreetype6": "2.14.2+dfsg-1ubuntu0.2",
+    "libgl1-mesa-dri": "26.0.8-1ubuntu0.3",
+    "libgtk-4-1": "4.22.4+ds-0ubuntu0.2",
+    "libgtk4-layer-shell0": "1.3.0-1",
+    "libharfbuzz0b": "12.3.2-2",
+    "libwayland-client0": "1.24.0-2",
+    "libx11-6": "2:1.8.13-1ubuntu0.1",
+    "libxdo3": "1:3.20160805.1-5.1build1",
+    "mesa-libgallium": "26.0.8-1ubuntu0.3",
+    "neovim": "0.11.6-1",
+    "tig": "2.6.0-2",
+    "tmux": "3.6a-2ubuntu0.2",
+    "xclip": "0.13-4build1",
+    "xdotool": "1:3.20160805.1-5.1build1",
+    "xvfb": "2:21.1.22-1ubuntu1.3",
+    "zsh": "5.9-8ubuntu3"
+  },
+  "reference_commit": "83fb95624b0439ee660c2679b43b38c8b63769cd"
+}
