@@ -167,3 +167,60 @@ a build when opening this draft. Run candidate CI after validation resumes.
    Follow the release procedure for approval, promotion, annotated tag and
    prerelease publication after all gates pass. Defer Rust experiments
    until the foundation gate closes.
+
+## 2026-12-21 | Session 02 · Phase 1 validation
+
+- Started on clean develop at `fb88df88217183deeb2f2a14d2efb5ef49faa892`.
+  Work branch `perf/phase1-validation` integrates into develop.
+  Main remains `9256f2c973c5f8295a88ea77fb7be430eca5e5d6`.
+  Reviewed [draft PR #1](https://github.com/SweetAlpac4/alpaca-terminal/pull/1).
+  The handoff had no PR checks. The public MIT repository is non-shallow.
+  The upstream tag still peels to `83fb95624b0439ee660c2679b43b38c8b63769cd`
+  with 18,457 reachable commits. Checked recent upstream advisory metadata
+  and ancestry of 0af5c9e55, e257bb45e6d4 and 65ff54c67df3 in the pin.
+  Refresh the upstream review when cutting a candidate.
+- Rechecked the Actions log for [50811001340](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/50811001340)
+  at `961804a1ebcb40aac03d2854fba8afc3151c9a4c`. It reports 3,715 passed,
+  37 skipped and zero failed. Reference run 50804467797 passed. Both
+  artifacts were listed as unexpired. Rechecked cached inner SHA-256
+  manifests, extracted files, MIT text and notice provenance. The earlier
+  f84c064d0 prefix was used only to exercise path switching. No new app
+  code or candidate build. The previous ReleaseSafe failure remains
+  unexplained. A documentation and benchmark handoff skips redundant CI.
+- Used Ubuntu 26.04.1 on the Intel N100. Initial MemAvailable 3,743,192
+  KiB, swap free 2,953,216 KiB, 96 GiB disk available, four CPUs. Checked
+  resource guard in check mode only, Zig formatting, ShellCheck, Python
+  syntax, diff whitespace and raw report consistency. No local compilation.
+  Extracted about 919 kB of Ubuntu tools into ignored scratch storage for
+  isolated Sway tests. No privileged installation, desktop capture, personal
+  settings changes or forced memory pressure.
+- [Intel results](../BENCHMARK.md#intel-graphics-in-a-private-compositor)
+  and [raw records](../benchmarks/n100-20261221/native) cover 24 paired-workload
+  launches, four additional idle intervals, Kitty pixels and 80 tab/split
+  cycles across two backends. Warm Wayland median PSS was 79.91 / 79.68 MiB
+  (Ghostty / Alpaca). Median PSS retained at ten seconds was 64.32 / 65.94
+  MiB on Wayland and 60.96 / 62.73 MiB on XWayland. Most was anonymous.
+  No leak diagnosis or performance sign-off. Keep early input timeouts,
+  pointer warnings and wrapper limitations in view.
+- [Workflow evidence](../COMPATIBILITY.md#additional-wayland-workflows)
+  now includes private tmux reattachment, Yazi navigation, Ramtop GTK
+  launch, Sonora input, Git diff, Fastfetch and unauthenticated Codex
+  onboarding. The first Codex harness attempt lacked its temporary home.
+  Creating that empty directory enabled both probes. Launcher upgrade
+  and rollback between paths passed. Review the
+  [distribution gaps](NOTICES.md#session-02-inspection-of-development-run-50811001340).
+- The longer XWayland command entered its failure handler after recording
+  all four exit rows. A separate one-cycle AB/BA rerun returned zero with
+  12 more verified hangups. Repeat the full batch with the wrapper held
+  fixed and preserve its exit code before sign-off.
+- Evidence through `b221c7513`. For rollback revert this handoff, then
+  `b221c7513` (workflows), `4bef54031` (Intel probes) and `3b345795e`
+  (registration) in reverse dependency order. These changes affect only
+  documentation and validation files. Codex assisted with tests and records.
+- **Release blocked.** No main promotion, version change, tag or release.
+  Next run the [physical desktop checklist](../COMPATIBILITY.md#manual-acceptance-checklist)
+  in a disposable account and investigate mapping growth across longer
+  runs. Collect boot, latency, wakeup, pressure and soak evidence on a
+  dedicated host. Audit the application payload before guarded candidate
+  CI and final artifact verification. Retain the offline Rust VT checker
+  as a future candidate only.

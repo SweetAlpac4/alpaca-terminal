@@ -11,5 +11,9 @@
   Ghostty settings requires an explicit copy into the new directory.
 - Compared Linux desktop behavior and resource use with the reference build.
   See [compatibility](COMPATIBILITY.md) and [measurements](BENCHMARK.md).
+- Added isolated Intel Wayland and XWayland tests for opacity, Kitty image
+  replacement and animation, tab and split cleanup, memory retention and
+  private launcher rollback. The development builds retain memory after
+  repeated surface closure. Phase 1 remains open.
 
 The first planned milestone is v0.1.0-alpha.1. No Alpaca release is available.

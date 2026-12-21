@@ -74,3 +74,14 @@ surface loss, suspend, multi-window teardown, selection, ligatures and Kitty
 pixels. Require the entire compatibility matrix and paired performance gate
 before any promotion. Retain the GTK executable as rollback. Defer later
 ownership changes unless a measured problem warrants a separate proposal.
+
+## Phase 1 checkpoint after Session 02
+
+Private Wayland and XWayland trials now exercise Intel rendering, Kitty
+animation and repeated tab and split teardown. Promotion is blocked by
+retained memory, incomplete physical desktop and workflow evidence,
+long-session and cold-start coverage, and the release payload audit.
+Follow the [remaining checks](COMPATIBILITY.md#manual-acceptance-checklist)
+and [measurement plan](BENCHMARK.md#remaining-gates) before candidate CI.
+Keep M1 deferred. The first Rust candidate remains the isolated VT
+transcript checker over the pinned C API.
