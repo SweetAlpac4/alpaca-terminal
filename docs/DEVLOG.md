@@ -104,3 +104,22 @@
   desktop latency and repeated tab retention over long sessions, complete
   the compatibility matrix and audit the exact distribution payload. The
   first proposed Rust experiment remains the offline VT transcript checker.
+
+## 2026-12-21 | Linux CI verification
+
+- [Linux CI](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/50811001340)
+  on develop at `961804a1ebcb40aac03d2854fba8afc3151c9a4c` passed in
+  23m48s. The VT and C tests reported 3,715 passes, 37 skips and zero
+  failures. This verifies the debug suite. The earlier ReleaseSafe
+  failure cannot be diagnosed from its truncated log.
+- Verified the downloaded app and notices against SHA-256, upstream and
+  project commits and the MIT text. Pixel, D-Bus coexistence and direct
+  VT checks passed again. The executable matches the second benchmark
+  set. Differences in the separate SDK libraries need reproducibility
+  investigation. See COMPATIBILITY.md. No benchmarks were replaced.
+- Evidence through `cde06f4fd46b3b2bfb1eff1d9c2b1c62f3bd81c2` plus
+  this verification on docs/ci-evidence integrates into develop. Changes
+  since the CI run are limited to docs and the benchmark directory.
+  Keep main and the prerelease on hold. Prioritize native Wayland
+  performance and memory retention next, then the remaining desktop,
+  application and distribution checks. No migration during this gate.

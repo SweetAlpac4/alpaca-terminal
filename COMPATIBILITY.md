@@ -83,3 +83,22 @@ For the raster comparison use a host with Noto Color Emoji. The test exposes
 the checked-in Nerd Font via private Fontconfig search directories. The
 [benchmark procedure](BENCHMARK.md) includes the tab and split checks.
 No feature in the remaining-scope column has been signed off.
+
+## Hosted Linux verification
+
+[Run 50811001340](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/50811001340)
+passed on develop at `961804a1ebcb40aac03d2854fba8afc3151c9a4c`.
+The upstream debug VT and C test executable reported **3,715 passed,
+37 skipped and 0 failed**. The suite has upstream skips and does not
+cover every GTK interaction. Formatting, lint, compilation, rendered
+pixels, desktop identity, config and input passed. Rust checks remain
+conditional. The separate pristine reference run is linked in BENCHMARK.md.
+
+The [verified archive checksums](benchmarks/n100-20261221/final/ci-SHA256SUMS)
+apply only to this CI run. The extracted executable and resources matched
+the follow-up benchmark build byte for byte. The static and shared VT
+library files differed. The app does not dynamically load libghostty-vt
+as a link dependency. The new shared library exported the same 211 names
+and passed the [same direct C probe](benchmarks/n100-20261221/final/vt-ci.json).
+We repeated the rendered-pixel and two-process coexistence probes on
+the downloaded app. No claim of bit-reproducible SDK archives is made.
