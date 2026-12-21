@@ -34,3 +34,73 @@
   It is excluded from the performance comparison. The display test checks
   solid RGB spans, cursor reports and buffer restoration. A private test bus
   avoids starting desktop portals for later runs.
+
+## 2026-12-21 | Linux identity and validation
+
+- The [baseline job](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/50804467797)
+  on develop at `b225b7eae` built the clean upstream worktree on a
+  four-CPU runner with 14,466 MiB available, two compilation jobs and a
+  private prefix. The GTK launch, true colour, alternate screen and Kitty
+  pixel checks passed before the desktop changes. Verified the reference
+  archive checksum and ran it on the N100.
+- Work on feat/linux-identity began with `8513f30f5`. Implemented the
+  separate GTK identity, Linux executable, application icon, XDG paths and
+  independent SemVer. Kept compatible terminfo, environment for app
+  detection, private resources, the existing GTK design and all engine
+  boundaries. A separate installer at `041bb6585` opts into a launcher
+  only. Remove that launcher before removing a private app prefix. Revert
+  the template change `961d02665` before the identity commit if needed.
+- The first paired build, `17cc2f0869f47d5ee0a687cbaa2474a6a3e509c6`,
+  passed CI application smoke, identity and input steps. Its run was
+  superseded during VT tests. The earlier duplicate debug VT job was
+  cancelled too. Neither cancelled job counts as a passed suite.
+- Integrated on develop through `f84c064d013a41c8d082529bbf60d40c3ce63079`.
+  The only changes in src after the first paired build were first-run
+  instructions and comments. The workflow collects license files and
+  manifests, verifies SHA-256 and uses the single upstream C API test
+  executable which also runs the Zig VT tests (build.zig, test-lib-vt-build).
+  Keep the application in development at 0.1.0-dev. No Rust was introduced.
+- On docs/foundation, extended the local harness with isolated font raster
+  and history checks (`35879c429`) and a tig and Pinfetch test
+  (`25db7190d`). Copy/paste, mouse, keyboard, PTY reflow, shell hooks, basic
+  app probes and actual image spans passed. A private test font directory
+  was necessary to select JetBrainsMono Nerd Font on this host. See
+  [compatibility](../COMPATIBILITY.md) for the limits of each probe.
+- The first Xvfb comparison found median warm startup of 468.23 / 470.16 ms
+  and idle PSS of 185.96 / 185.87 MiB (Ghostty / Alpaca). The repeated
+  workload did not confirm the short throughput advantage. Samples after
+  tab close showed substantial retained process memory for both builds.
+  See [benchmarks](../BENCHMARK.md) for raw data and follow-ups.
+- At `f84c064d0`, validated the downloaded archives, exact commit metadata
+  and original MIT text, then repeated the app probes from zig-out/app on
+  the target. All eight follow-up function reports matched the first set.
+  The private launcher install, duplicate refusal and uninstall worked in a
+  disposable home. CLI help and config checks created no Ghostty settings.
+  The embedded SDK metadata still points to the build host. The completion
+  files retain upstream names and must stay out of shared search paths.
+- The VT step on that run exited 1. A final-lines filter captured only the
+  build graph. No diagnostic survived to attribute a cause. The CI change
+  on fix/vt-validation, `961804a1ebcb40aac03d2854fba8afc3151c9a4c`,
+  restored upstream debug optimization, selected baseline CPU, retained
+  complete diagnostics and moved the combined test before packaging.
+  No filters or engine changes were applied.
+- Extended the measurement harness at `d7ed7e8bd`. After ten tab cycles
+  and 30 seconds, both builds retained memory with substantial run-to-run
+  variation. All 44 test children recorded hangups. The second six pairs
+  had warm startup 470.91 / 472.09 ms and idle PSS 184.79 / 184.57 MiB.
+  The throughput comparison reversed direction to 54.86 / 51.53 MiB/s.
+  No speedup, regression-free claim or leak diagnosis follows.
+- The order-controlled fresh-home test at `5fdb237c3` found medians of
+  1341.32 / 1340.02 ms over six pairs. OS-cold launch remains unmeasured.
+  The second one-minute workloads again showed no consistent winner.
+- In the follow-up set, LazyVim core 15.15.0 loaded and drew a Unicode
+  buffer in Neovim 0.11.6 with update checks disabled (`56aace32d`).
+  `441c7ed94dafae0b5aa5baa410d1bcbb620e7985` tested the shared VT
+  libraries directly against the same byte stream and expected replies.
+  This fixture is independent of the upstream unit tests.
+- Integration target is develop. Keep main at the bootstrap commit. No
+  release or Alpaca tag until the [release checklist](RELEASING.md) is
+  satisfied. The next work is to confirm the Linux suite, measure native
+  desktop latency and repeated tab retention over long sessions, complete
+  the compatibility matrix and audit the exact distribution payload. The
+  first proposed Rust experiment remains the offline VT transcript checker.

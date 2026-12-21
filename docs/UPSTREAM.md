@@ -14,6 +14,7 @@ remote to origin. Keep future upstream tags in a dedicated namespace.
 ```sh
 git remote add upstream https://github.com/ghostty-org/ghostty.git
 git config remote.pushDefault origin
+git config remote.upstream.tagOpt --no-tags
 version=v1.4.0
 git fetch --no-tags upstream "refs/tags/$version:refs/tags/ghostty/$version"
 git rev-parse "ghostty/$version^{commit}"
@@ -31,6 +32,11 @@ agent instructions, packaging, names, config and shell integration. Keep all
 upstream automation inactive. Retain upstream docs and attribution alongside
 Alpaca's own policies. Use a Conventional Commit for the merge.
 
+Update the reference worktree pin in scripts/alpaca/build.sh and
+.github/workflows/linux.yml, archive provenance in scripts/alpaca/notices.sh
+and protocol compatibility version in src/build_config.zig together. Check
+the tool hashes in scripts/alpaca/tools.sh and matching CI cache key.
+Keep ALPACA_VERSION independent. Refresh all source references in docs.
 Run the full compatibility and benchmark plan, attach raw results, update
 the pin and engineering log. Merge into develop after review and promote only
 validated milestones. Abort a conflicted import with `git merge --abort` or

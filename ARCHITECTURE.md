@@ -290,3 +290,43 @@ measurable benefit on the target machine.
   `src/os/resourcesdir.zig` checks inherited `GHOSTTY_RESOURCES_DIR`
   before executable-relative discovery. Test launches from inside Ghostty
   as well as from the desktop.
+
+## Phase 1 implementation boundaries
+
+- The Linux GTK executable is `alpaca-terminal`. The runtime ID, object path,
+  resource namespace, X11 class, icon, app metadata, launcher and service
+  templates share the Alpaca identity. D-Bus ownership is tested with two
+  real single-instance processes on a private session bus. A separate
+  optional user launcher uses an absolute path without registering services.
+- `src/config/file_load.zig` and `theme.zig` select the Alpaca XDG directory.
+  There is no automatic Ghostty import. The application also separates SSH
+  cache and crash data. Resource discovery accepts
+  `ALPACA_TERMINAL_RESOURCES_DIR` and defaults to the private tree. A parent
+  Ghostty's resource override must not select another installation.
+- Keep the tree intact. Its `share/ghostty` layout, terminfo and child
+  `GHOSTTY_*` variables support existing tools. SSH wrappers call the
+  private binary. `ALPACA_VERSION` drives the GTK version. The child sees
+  `TERM_PROGRAM=ghostty`, `TERM_PROGRAM_VERSION=1.4.0` and the independent
+  `ALPACA_TERMINAL_VERSION`. Revisit these values on every sync. Keep
+  completions and development files out of shared prefixes.
+- No changes to parsing, input encoders, font shaping, GPU scheduling, PTY
+  management or terminal state. The process backend change is confined to
+  version metadata in the child environment. The fork targets Linux. Shared
+  path and shell-script changes have no non-Linux compatibility claim.
+
+The downloaded Ghostty and Alpaca x86-64 shared VT libraries each exported
+211 distinct `ghostty_*` names with identical lists. Neither list included
+`ghostty_app_new` or `ghostty_surface_new`. Reproduce for each prefix with
+`nm -D --defined-only "$prefix/lib/libghostty-vt.so" | awk '{print $3}' | grep '^ghostty_' | sort -u`.
+Matching symbol names leave signatures, layouts, callback ordering and
+lifetimes unverified. A Rust tool should check those explicitly.
+
+A [small isolated test](benchmarks/vt.py) used Python's standard ctypes
+module to call each x86-64 desktop build's actual shared VT library.
+The installed terminal.h matched the checkout. Both accepted UTF-8 split
+across writes, restored cursor state after an alternate screen and reflowed
+43 columns of text after shrinking from 80 to 32 columns. A synchronous
+write callback returned all three expected cursor reports and the processing
+error flag remained clear. This demonstrates one usable C boundary and
+provides a regression fixture for a future Rust test. It does not validate
+the full ABI or provide a Linux application interface.

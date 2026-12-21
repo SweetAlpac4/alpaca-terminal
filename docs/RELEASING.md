@@ -12,6 +12,8 @@ planned tag is `v0.1.0-alpha.1`. Do not create it while any gate is unresolved.
    flags and tested release commit. Check upstream security fixes.
 2. On a suitably provisioned Linux builder, compile both the unmodified pin
    and candidate. Use the Linux workflow or the scripts in README.md.
+   Until the workflow is on the default branch, run the baseline script
+   on the separate builder. GitHub manual dispatch depends on that branch.
    Check the workflow selected the **app** path and inspect the test logs.
    Validate the downloaded archive checksum in a fresh directory and repeat
    the smoke and identity checks against the extracted binary.
@@ -21,7 +23,10 @@ planned tag is `v0.1.0-alpha.1`. Do not create it while any gate is unresolved.
    failures or hold the release. No inferring parity from unit tests.
 4. Review redistribution obligations for all bundled fonts, themes, shaders,
    shell scripts, generated code and static dependencies. Inspect the archive
-   for missing notices and build-host paths. Include license text, any
+   for missing notices and build-host paths. The workflow runs
+   `scripts/alpaca/notices.sh` to seed NOTICES.tar.gz. Verify its ALPACA_COMMIT
+   and GHOSTTY_COMMIT, review src/font/res/README.md and package manifests,
+   and complete the inventory before freezing the checksums. Include license text, any
    required corresponding source and complete notices. A CI archive by itself
    is a test build. Never redistribute an unchecked archive.
 5. Fast-forward main only to the validated release commit. Verify its checks,
@@ -34,6 +39,7 @@ planned tag is `v0.1.0-alpha.1`. Do not create it while any gate is unresolved.
 set -eu
 repo=SweetAlpac4/alpaca-terminal
 tag="v$(cat ALPACA_VERSION)"
+test "$tag" = v0.1.0-alpha.1  # Change only for the next approved milestone.
 test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
 test -z "$(git status --porcelain)"
 test -s "$NOTES"
