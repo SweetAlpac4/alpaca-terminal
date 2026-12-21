@@ -8,6 +8,14 @@ on:
     paths-ignore: ['**.md', 'benchmarks/**']
   workflow_dispatch:
     inputs:
+      sdk_run:
+        description: Optional trusted Linux run ID for a Rust-only check
+        type: string
+        required: false
+      sdk_sha256:
+        description: Trusted inner app.tar.gz SHA-256 for the Rust-only check
+        type: string
+        required: false
       baseline:
         description: Build the pinned upstream instead of Alpaca
         type: boolean
@@ -21,7 +29,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  rust-vt:
+    if: github.event_name == 'workflow_dispatch' && inputs.sdk_run != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify the retained SDK
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.sdk_run }}
+          SHA: ${{ inputs.sdk_sha256 }}
+        run: |
+          set -euo pipefail
+          [[ $RUN =~ ^[0-9]+$ && $SHA =~ ^[0-9a-f]{64}$ ]]
+          [[ $(gh run view "$RUN" --json conclusion -q .conclusion) == success ]]
+          gh run download "$RUN" -n app-linux-x86_64 -D "$RUNNER_TEMP/sdk"
+          cd "$RUNNER_TEMP/sdk"
+          echo "$SHA  app.tar.gz" | sha256sum -c -
+          tar xzf app.tar.gz app/include app/lib
+      - name: Exercise the isolated VT harness
+        run: scripts/alpaca/rust-vt.sh "$RUNNER_TEMP/sdk/app"
+
   linux:
+    if: github.event_name != 'workflow_dispatch' || inputs.sdk_run == ''
     runs-on: ubuntu-24.04
     container: ubuntu:26.04
     timeout-minutes: 80
@@ -119,10 +155,8 @@ jobs:
         run: |
           scripts/alpaca/x11.sh python3 scripts/alpaca/identity.py zig-out/app/bin/alpaca-terminal
           scripts/alpaca/x11.sh python3 scripts/alpaca/input.py zig-out/app/bin/alpaca-terminal
-      - name: Check Rust workspace when introduced
-        if: hashFiles('Cargo.toml') != ''
+      - name: Exercise Rust against this build's VT library
+        if: steps.target.outputs.name == 'app'
         run: |
           apt-get install -y --no-install-recommends cargo rustfmt rust-clippy
-          cargo fmt --all --check
-          cargo clippy --locked --workspace --all-targets -- -D warnings
-          cargo test --locked --workspace
+          scripts/alpaca/rust-vt.sh zig-out/app
