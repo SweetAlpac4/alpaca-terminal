@@ -7,12 +7,17 @@ on:
     branches: [main, develop]
     paths-ignore: ['**.md', 'benchmarks/**']
   workflow_dispatch:
+    inputs:
+      baseline:
+        description: Build the pinned upstream instead of Alpaca
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: linux-${{ github.event.pull_request.number || github.ref }}
+  group: native-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -64,7 +69,31 @@ jobs:
           git diff -z --name-only --diff-filter=ACMR "$pin" HEAD -- '*.zig' | xargs -0r zig fmt --check
           shellcheck scripts/alpaca/*.sh
           python3 -m compileall -q scripts/alpaca
+      - name: Select unmodified reference or project
+        id: target
+        env:
+          REFERENCE: ${{ inputs.baseline }}
+        run: |
+          if [[ $REFERENCE == true || ! -f ALPACA_VERSION ]]; then
+            echo 'name=baseline' >> "$GITHUB_OUTPUT"
+          else
+            echo 'name=app' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build and validate unmodified Ghostty
+        if: steps.target.outputs.name == 'baseline'
+        run: |
+          git worktree add --detach /tmp/reference 83fb95624b0439ee660c2679b43b38c8b63769cd
+          scripts/alpaca/build.sh baseline /tmp/reference
+          zig-out/baseline/bin/ghostty +version
+          scripts/alpaca/x11.sh python3 scripts/alpaca/smoke.py zig-out/baseline/bin/ghostty
+      - name: Build and validate Alpaca Terminal
+        if: steps.target.outputs.name == 'app'
+        run: |
+          scripts/alpaca/build.sh app
+          zig-out/app/bin/alpaca-terminal +version
+          scripts/alpaca/x11.sh python3 scripts/alpaca/smoke.py zig-out/app/bin/alpaca-terminal
       - name: Run upstream VT and C API tests
+        if: steps.target.outputs.name == 'app'
         run: scripts/alpaca/build.sh vt
       - name: Check Rust workspace when introduced
         if: hashFiles('Cargo.toml') != ''
@@ -73,3 +102,18 @@ jobs:
           cargo fmt --all --check
           cargo clippy --locked --workspace --all-targets -- -D warnings
           cargo test --locked --workspace
+      - name: Archive tested tree with executable bits and hidden shell files
+        env:
+          TARGET: ${{ steps.target.outputs.name }}
+        run: |
+          tar -C zig-out -czf "$TARGET.tar.gz" "$TARGET"
+          sha256sum "$TARGET.tar.gz" > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.target.outputs.name }}-linux-x86_64
+          path: |
+            ${{ steps.target.outputs.name }}.tar.gz
+            SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14

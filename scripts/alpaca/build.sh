@@ -18,7 +18,7 @@ prefix=$root/zig-out/$mode
 [[ ! -L $root/zig-out && ! -L $prefix ]] || { echo 'Refusing linked prefix' >&2; exit 1; }
 unset DESTDIR
 cd "$source_dir"
-jobs=$(python3 - <<'PY'
+jobs=$(python3 - "$mode" <<'PY'
 import os, pathlib, shutil, sys
 mem = {a: int(b) // 1024 for a,b,*_ in (line.split() for line in open('/proc/meminfo'))}
 ram, swap = mem['MemAvailable:'], mem['SwapFree:']
@@ -47,9 +47,11 @@ for line in open('/proc/self/cgroup'):
                 else:
                     swap = min(swap, free)
 disk = shutil.disk_usage('.').free // 2**20
-jobs = 2 if ram >= 6144 and cpus >= 3 else 1
+jobs = 2 if ram >= 12288 and cpus >= 3 else 1
 print(f'{ram} MiB available, {swap} MiB swap free, {disk} MiB disk free, {cpus} CPUs, -j{jobs}', file=sys.stderr)
-if ram < 2048 or ram + swap < 4096 or disk < 6144:
+# -j1 still permits large individual LLVM processes. Keep swap out of
+# the RAM budget. The reference 8 GB N100 exhausted memory at -j1.
+if sys.argv[1] != "check" and (ram < 9216 or disk < 6144):
     sys.exit('Insufficient headroom for this build. Retry after freeing resources.')
 print(jobs)
 PY
