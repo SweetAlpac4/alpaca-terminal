@@ -32,3 +32,8 @@ glad.zip
 vgcore.*
 
 /sprite_face_test*
+
+/.alpaca-build.lock
+/.theseus/
+/.alpaca-tools/
+/scripts/alpaca/__pycache__/
