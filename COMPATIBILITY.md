@@ -10,6 +10,9 @@ repeat Alpaca checks with the revised config guidance. LazyVim was tested
 only against this follow-up and the reference. The paired tests used neither
 the installed Ghostty nor the user's profiles. Temporary HOME and XDG directories protect real settings.
 
+For newer coverage, see the [Session 02 results](#session-02-on-intel-graphics).
+The tables below preserve the initial probes and their scope.
+
 ## Desktop and terminal
 
 | Feature | Evidence | Remaining scope |
@@ -102,3 +105,101 @@ as a link dependency. The new shared library exported the same 211 names
 and passed the [same direct C probe](benchmarks/n100-20261221/final/vt-ci.json).
 We repeated the rendered-pixel and two-process coexistence probes on
 the downloaded app. No claim of bit-reproducible SDK archives is made.
+
+## Session 02 on Intel graphics
+
+The [native reports](benchmarks/n100-20261221/native) extend the earlier
+matrix. Both verified development builds ran on the N100 using a private
+Sway display with GTK forced to Wayland or X11 via XWayland. The test
+reads only that compositor's output. Sway reported Intel ADL-N, and
+i915 render counters increased inside the terminal processes. Physical
+scanout, GNOME behavior, DMA-BUF versus readback and standalone Xorg
+remain open.
+
+- A 50% black background over white produced a center sample of #7f7f7f.
+  A Kitty 24×24 RGB image at 12×6 cells rendered red, then green after
+  reusing ID 7. A two-frame animation showed red, green, red. Deletion
+  left zero spans of either color. Each solid frame contained 1,890
+  eight-pixel spans on Wayland or 1,815 on XWayland. No screenshots saved.
+- See [surface measurements](BENCHMARK.md#intel-surface-recovery) for
+  repeated tab and split tests. Early Ghostty harness trials missed
+  close commands on Wayland and tab or close commands on XWayland.
+  The recorded runs use timed wtype input on Wayland and focused xdotool
+  input on XWayland. Pane close uses a test binding. Rapid input remains
+  open. These tests cover split-driven PTY resizing, excluding window drags.
+  The XWayland log also showed `failed to get pin for clicked point` in
+  Surface.linkAtPos twice on Ghostty and six times on Alpaca. Recheck
+  pointer focus and link hit testing during pane changes. No mouse
+  selection result follows from these keyboard-driven cycles.
+- In a temporary home, [registration.py](benchmarks/registration.py)
+  installed, refused duplicate and wrong-prefix operations, verified
+  absolute launcher commands and config through the link, and removed the
+  registration for each prefix in order. Run
+  `python3 -B benchmarks/registration.py PREVIOUS_APP CURRENT_APP` with
+  extracted app roots. Here the order was f84c064d0 → 961804a1e →
+  f84c064d0. Both have identical application binaries. This verifies
+  switching paths and preserving settings, leaving version migration open.
+- All direct runtime entries resolved on this host without the build
+  sysroot. `readelf -d` lists FreeType, HarfBuzz, Fontconfig, EGL,
+  gtk4-layer-shell, Wayland client, libadwaita, GTK 4, GIO, GObject, GLib,
+  X11, libm, libc and the x86-64 loader. Check a clean target too.
+  [Notice and payload review](docs/NOTICES.md) remains incomplete.
+
+### Additional Wayland workflows
+
+[workflows.py](benchmarks/workflows.py) starts interactive Zsh with a
+temporary Powerlevel10k profile. Both builds produced the same
+[results](benchmarks/n100-20261221/native/workflows.jsonl).
+
+- The basic probe checked p10k and the injected prompt hook, staged a
+  Unicode file, found its text in the Git diff and ran Fastfetch terminal,
+  shell and OS modules without a logo. A private tmux server displayed
+  the test text and retained the same pane PID across detach and reattach.
+- The direct Yazi payload entered the only subdirectory with l and wrote
+  the expected path on q. Ramtop is a GTK application launched from the
+  shell. It appeared in Sway's window tree, received F5 and Escape and
+  exited successfully. No process was selected or stopped. The probe
+  does not assert refreshed values.
+- Sonora's isolated desktop panel changed pixels across Tab and quit on
+  q. This alone cannot distinguish a view switch from another redraw.
+  No media account was connected. The earlier Pinfetch and LazyVim core
+  evidence still applies only to the described builds and actions.
+- The stock Codex TUI ran inside a recording PTY with an empty CODEX_HOME.
+  The temporary transcript contained onboarding text, grew after Down
+  and the CLI exited with status zero following Ctrl+C. No login, prompt
+  submission or wrapper test. Only the result was retained. Both terminal
+  logs again showed mode 7727, without a confirmed source or impact.
+
+Use absolute paths to trusted programs and the directory containing
+sonora*.py. Keep the environment isolated and use a fresh compositor.
+The probe also needs util-linux script, tmux, Zsh, Git and Fastfetch.
+
+```bash
+benchmarks/headless.sh wayland python3 -B benchmarks/workflows.py "$base" "$app" \
+  --p10k "$P10K_THEME" --yazi "$YAZI_BIN" --ramtop "$RAMTOP_BIN" \
+  --panel "$SONORA_PANEL" --sonora "$SONORA_MODULE_DIR" --codex "$CODEX_BIN"
+```
+
+## Manual acceptance checklist
+
+Use a disposable desktop login and both verified private trees with matched
+settings. Record build hashes, session, scale, versions and outcomes for
+each run. Use synthetic content for selection and clipboard tests.
+
+1. In GNOME Wayland, XWayland and a separate Xorg login, launch both
+   terminals from the menu. Confirm distinct icons, activation, shortcuts,
+   notifications, directory opening, config reload and clean removal.
+2. Resize and move windows between scales. Inspect opacity over text,
+   ligatures, emoji and animated Kitty images through scroll, resize and
+   delete. Check focus, IME, drag selection, paste and clipboard denial.
+3. Use trusted copies of the daily profiles. Exercise P10k startup and
+   exit status, tmux reattach and image passthrough, full LazyVim edit,
+   completion and LSP, Yazi previews, Pinfetch panels, Fastfetch logo,
+   Sonora playback and artwork, Ramtop refresh, authenticated Codex input
+   and Git diff paging. Compare output and key handling with Ghostty.
+4. Repeat rapid tabs, splits and window closes with running and suspended
+   test jobs. Verify descendants exit. During a multi-hour session check
+   history after reflow, latency under output, suspend/resume and recovery.
+   Follow the [paired measurement plan](BENCHMARK.md#remaining-gates) for
+   cold boots, timings and memory. Reserve pressure tests for a dedicated
+   host. Keep the prerelease on hold until evidence and packaging pass.
