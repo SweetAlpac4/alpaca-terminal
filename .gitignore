@@ -37,3 +37,4 @@ vgcore.*
 /.theseus/
 /.alpaca-tools/
 /scripts/alpaca/__pycache__/
+/.zig-global-cache/
