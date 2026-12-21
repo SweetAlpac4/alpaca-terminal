@@ -372,3 +372,12 @@ whether growth plateaus before drawing conclusions about leaks or parity.
 Different activity and unknown sampling conditions make this unsuitable
 for a regression or improvement claim. Keep the matched data above as the
 reference. Extended trials and retention diagnosis are beta requirements.
+
+## Interpreting the Rust harness
+
+The isolated fixture has no shipping CPU or memory measurements. The
+Rust and ctypes checks in [compatibility](COMPATIBILITY.md#developer-vt-checks-after-alpha)
+compare correctness only. The production experiment proposed in
+[the roadmap](ROADMAP.md#first-production-candidate) has its own
+installation workload. Do not use the terminal startup table to infer
+an installer speedup.

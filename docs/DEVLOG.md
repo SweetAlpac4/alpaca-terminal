@@ -270,3 +270,31 @@ The [runtime checks](../COMPATIBILITY.md#alpha-runtime-checks) support the
 alpha gate. Beta investigations remain open. Do not move the tag. Restore
 a prior prefix for rollback or withdraw faulty assets and cut a corrected
 version. Next work may start on the offline Rust harness only.
+
+## 2026-12-21 | Session 03 · Phase 2 developer harness
+
+- Synced the release evidence to develop at 323ea5648 and created
+  feat/rust-vt-harness. Commit 93370150d adds the standalone tool.
+  [Linux check 50832164092](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/50832164092)
+  at `ba2763512b0869942731c18782e28fb00c4f17f0` passed Rust formatting,
+  Clippy with warnings denied, five tests, build and C comparison using
+  rustc 1.100.1. The Rust-only dispatch reused the SHA-verified app
+  artifact from 50825308599. The full app job was intentionally skipped.
+  The new post-build Rust step awaits a future full Linux build.
+- Local rustc 1.99.1 and Cargo used one job and no registry downloads.
+  Both trusted prefixes passed five tests, C allocation denial, Python
+  comparison and negative fixtures. LeakSanitizer reported no leaks on
+  these test paths. Shared library SHA-256 values were
+  `7aa5a978ceea673f67d52b8c9fa7d606b98c04835a4d3d6df560a7b0e9052cc3`
+  (reference) and
+  `56f2d661bfff8f07c4053c5d6eb51351a306808cc54653fa6ae15fc472621454`
+  (alpha CI SDK). The 211 export names and 52,170-byte ABI schema matched.
+  This evidence does not establish SDK reproducibility or ABI stability.
+- Integrate the validated branch on develop. Keep main and the annotated
+  release at b7c6862cc. Revert this documentation, then ba2763512 and
+  93370150d for rollback. No production dependencies or behavioral changes.
+  Codex assisted with implementation, validation and records.
+- Next compare transactional launcher registration with an improved
+  Python baseline under the [production pilot](../ROADMAP.md#first-production-candidate).
+  No production rewrite authorized by this experiment. Preserve the beta
+  test backlog and investigate retained memory independently.

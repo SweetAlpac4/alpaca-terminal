@@ -94,6 +94,11 @@ scripts/alpaca/x11.sh python3 scripts/alpaca/identity.py "$app" --upstream zig-o
 scripts/alpaca/x11.sh python3 scripts/alpaca/input.py "$app"
 ```
 
+## Developer tools
+
+The [Rust VT harness](tools/vt-harness/README.md) checks the private
+testing SDK. It has no role in launching or installing Alpaca Terminal.
+
 ## Maintenance
 
 - [Architecture and actual C API](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Engineering log](docs/DEVLOG.md)

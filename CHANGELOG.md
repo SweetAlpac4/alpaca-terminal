@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Added a developer-only Rust VT replay tool with C signature and schema
+  checks, bounded PTY replies and paired C API fixtures in Linux CI.
+  No application or SDK change in the published alpha.
+
 ## 0.1.0-alpha.1 — experimental Linux prerelease
 
 - Established the Linux project from Ghostty 1.4.0 with original history,

@@ -30,8 +30,9 @@ regressions block every milestone. Stop when a required check lacks evidence.
    flags and tested release commit. Check upstream security fixes.
 2. On a suitably provisioned Linux builder, compile both the unmodified pin
    and candidate. Use the Linux workflow or the scripts in README.md.
-   Until the workflow is on the default branch, run the baseline script
-   on the separate builder. GitHub manual dispatch depends on that branch.
+   The Linux workflow is on main. For baseline dispatch select the
+   baseline input and leave both SDK fields empty. A Rust-only dispatch
+   cannot qualify an application release.
    Check the workflow selected the **app** path and inspect the test logs.
    Validate the downloaded archive checksum in a fresh directory and repeat
    the smoke and identity checks against the extracted binary.

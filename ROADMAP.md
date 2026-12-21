@@ -11,12 +11,13 @@ Milestones are gates, not a calendar. Status and evidence live in
    paths. Roll back by checking out the pinned upstream in another worktree.
 2. Establish the Linux identity without changing VT, fonts, PTY or rendering.
    Prove side-by-side launch, config isolation, rendering, interactions,
-   termination and performance parity. Keep the private prefix removable.
-   Revert the identity commit for a failed gate. No release on partial evidence.
+   termination and characterize performance. Keep the private prefix removable.
+   Revert the identity commit for a failed gate. Apply the milestone gates below.
 
 ## Candidates after Phase 1
 
-All estimates are qualitative hypotheses. No Rust component has been added.
+The Linux alpha shipped at b7c6862cc. The first isolated Rust harness
+passed on ba2763512 after that release. No production code has migrated.
 Every experiment needs an owner, a baseline, a failure test and an off switch.
 Order favors actionable evidence at low risk.
 
@@ -30,6 +31,10 @@ Order favors actionable evidence at low risk.
 | 6 | Rendering, font and graphics ownership | Very high | Very high | Very high | Frame latency and GPU residency without fidelity loss | Very high |
 
 ### M1 — Opt-in Rust conformance tool
+
+[Implemented subset](tools/vt-harness/README.md) covers the six-function
+boundary, cursor, resize and reply comparison. Expand only where a fixture
+can detect a real compatibility risk. The following is the broader target.
 
 Build the pinned VT library and compare its schema, installed headers and
 symbols. Generate or hand-declare only the functions used, with a C fixture
@@ -91,5 +96,44 @@ ownership changes unless a measured problem warrants a separate proposal.
 Keep [prior results](BENCHMARK.md) and the [desktop checklist](COMPATIBILITY.md#manual-acceptance-checklist)
 as beta work. The [release procedure](docs/RELEASING.md) defines the checks.
 
-The first Rust candidate remains the isolated VT
-transcript checker over the pinned C API.
+## First production candidate
+
+**Pilot the optional Linux launcher registration helper** in place of
+scripts/alpaca/desktop.py. This is a distribution component outside the
+terminal process. The concrete opportunity is to recover from interruption
+between creating the executable link and writing the desktop entry, and
+to remove the Python interpreter requirement for that optional operation.
+No claim about terminal memory follows. First compare a Python fix with
+the Rust prototype. Keep Python if it meets the same needs more cheaply.
+
+| Candidate | Benefit to verify | API and integration | Dependencies and memory | Ownership, compatibility and maintenance | Rollback |
+|---|---|---|---|---|---|
+| Launcher registration | Recover interrupted installs and simplify prerequisites | Stable Linux filesystem and desktop formats, two user paths | Rust std and existing desktop validator, short-lived process | Own only verifiably matching files. Low upstream coupling, review template changes and XDG rules | Keep the same layout and Python fallback |
+| Scrollback export | Shorter renderer lock holds for large exports | Current writeScreenFile reads live Zig pages under the renderer mutex. The unstable VT formatter needs a compatible owned view | Snapshot and transfer could duplicate history. SDK packaging still open | High lifetime and reflow risk. Track selection, HTML, VT and permissions on every sync | Keep existing Zig action |
+| Input encoding | Lower dispatch cost if profiling identifies a bottleneck | Public encoders exist. GTK composition and live modes still span runtimes | Added boundary on every key or pointer event | High IME, focus and shortcut risk. Mode snapshots need synchronization | Select existing encoder per build |
+
+### Pilot boundary and acceptance
+
+1. Make a separate optional executable with install and uninstall for an
+   explicit private prefix. Keep the terminal, configuration, system paths,
+   services and Ghostty untouched. Preserve desktop-file-validate, the
+   existing ID, absolute paths and duplicate and mismatch refusal.
+   No daemon, VT library or runtime hook.
+2. Stage and validate files privately. Never overwrite a foreign target.
+   Test failure after each filesystem operation, competing installers,
+   symlinks, missing icons, read-only paths, altered files and stale
+   registrations. Recovery must preserve foreign changes and restore the
+   prior registration or leave a clear recoverable state. Compare both
+   implementations against benchmarks/registration.py and a real menu
+   launch. Each installer must be able to remove its own and the other's
+   unmodified output. Preserve settings throughout.
+3. On the N100 alternate at least ten paired runs in disposable homes
+   per implementation with identical prefixes, validators and filesystem.
+   Separate first use from warm install, replacement, rollback and removal.
+   Record wall time, CPU, peak sampled private pages where observable,
+   compressed archive size, dependencies and failed recoveries. Report
+   medians, ranges, raw samples and missed short-lived processes.
+4. Promote only with zero incorrect writes or removals, complete recovery
+   coverage, no confirmed regression and a measured deployment or upkeep
+   benefit over improved Python. Otherwise remove the opt-in binary and
+   retain the Python path. Keep the offline VT tool independent.

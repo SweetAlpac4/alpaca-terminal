@@ -235,3 +235,16 @@ Private Wayland and XWayland each passed a single Intel Kitty animation,
 replacement, delete and tab/split cycle with three child hangups.
 The final package contained the same runtime files. No new performance
 campaign or blanket physical desktop sign-off. See [published files](docs/DEVLOG.md#2026-12-21--session-03--alpha-published).
+
+## Developer VT checks after alpha
+
+The [Rust fixture](tools/vt-harness/README.md) and Python ctypes probe
+agreed on the reference and candidate libraries. The zero-based cursor
+was [43,0] on primary, [4,3] on alternate, [43,0] after restore and
+[11,1] at 32×24. Replies were ESC[1;44R, ESC[4;5R and ESC[2;12R.
+Neither set the processing-error flag. The allocation denial fixture,
+invalid sizes, malformed UTF-8, embedded NUL, callback limit, independent
+handles, repeated teardown, changed header and stdin limit were exercised.
+No leak was reported in local LeakSanitizer runs of the five Rust tests
+on both libraries. Coverage excludes allocator paths outside those tests,
+full cell and attribute comparisons and the terminal process itself.
