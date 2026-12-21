@@ -78,3 +78,17 @@ after reviewing the draft. For stable releases omit `--prerelease`.
 Never move a published tag. Withdraw a faulty binary, document the incident
 and issue a corrected version after validation. Restore the prior private
 prefix and launcher to roll back. Ordinary pushes have no publishing rights.
+
+For the Linux alpha, unpack the successful CI artifact in a new directory.
+Verify SHA256SUMS before extracting its app.tar.gz and NOTICES.tar.gz.
+From the exact checkout run the following with a new STAGING path.
+
+```sh
+scripts/alpaca/package.sh "$CI_TREE/app" "$CI_TREE/NOTICES" "$STAGING"
+```
+
+Run the smoke, identity, input and launcher checks on a fresh extraction
+from STAGING. Check for missing runtime dependencies, verify supplied
+notices and provenance, and follow [the private install guide](INSTALL.md).
+Publish only the staged assets. Compare the downloaded draft files to
+the trusted local manifest, including the manifest itself, before publishing.

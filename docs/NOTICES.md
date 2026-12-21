@@ -49,3 +49,37 @@ headers, libraries, builder-specific pkg-config files or Ghostty
 completions. Keep the runtime resources, terminfo, shell integration and
 launcher assets together. Recheck the final tree, startup, activation,
 rollback and checksums. This selection has not been packaged or tested.
+
+## Linux alpha payload
+
+scripts/alpaca/package.sh selects the binary, private shell integration,
+terminfo, translations, icons and Alpaca desktop metadata. The launcher
+only registers a link and desktop file. It leaves services private.
+Do not publish the CI development tree. Exclude the VT SDK, pkg-config,
+completions, editor and file manager extensions. Exclude the third-party
+theme pack because the [collection license](https://github.com/mbadolato/iTerm2-Color-Schemes/blob/86a776d947b6f0c95d35005cb67f3cea435362fc/LICENSE)
+reserves individual themes to their authors. Users may supply local themes.
+
+The release includes the root MIT license and the following materials in
+NOTICES. Paths in zig-pkg use the dependency hashes recorded by the top
+level and pkg/* manifests. The collector is conservative and includes
+some build-only inputs.
+
+- z2d carries MPL 2.0 terms. Its source is supplied in z2d-source. The
+  Zig runtime, LLVM C++ runtime and unwind notices are in zig. The
+  protocol XML includes its original notices. Keep the corresponding
+  source of the Zsh integration in shell-integration alongside GPL-3.
+- Check the fetched Zig modules including libxev, uucode, zig-wayland,
+  zigimg, vaxis and zf and native inputs including Dear ImGui, glslang,
+  SPIRV-Cross, Highway, Oniguruma, Wuffs and compression libraries against
+  zig-pkg. Keep individual source headers. The complete application
+  source is the Git tree identified by ALPACA_COMMIT.
+- The font notices include JetBrains Mono, Nerd Fonts and the original
+  inventory. Test-only resources are listed for provenance. Additional
+  upstream texts in licenses come from [zig-gobject](https://github.com/ghostty-org/zig-gobject),
+  [the binding generator](https://github.com/ianprime0509/zig-gobject),
+  [Dear Bindings](https://github.com/dearimgui/dear_bindings),
+  [bash-preexec](https://github.com/rcaloras/bash-preexec) and
+  [simdutf](https://github.com/simdutf/simdutf/tree/v9.0.0).
+  The vendored simdutf header identifies 9.0.0 despite the older wrapper
+  version. System libraries are supplied by the distribution.

@@ -7,9 +7,17 @@ stage=$(realpath "${1:?Provide the staging directory containing app.tar.gz}")
 out="$stage/NOTICES"
 mkdir "$out"
 cp --parents LICENSE ALPACA_VERSION README.md docs/NOTICES.md build.zig.zon \
-   src/font/res/OFL.txt vendor/nerd-fonts/LICENSE pkg/afl++/LICENSE \
+   src/font/res/{OFL.txt,README.md,MIT.txt,BSD-2-Clause.txt} vendor/nerd-fonts/LICENSE pkg/afl++/LICENSE \
    dist/linux/ghostty_nautilus.py "$out/"
-cp -R src/shell-integration "$out/"
+cp -R src/shell-integration docs/licenses "$out/"
+cp --parents src/apprt/gtk/winproto/wayland/protocols/*.xml pkg/*/build.zig.zon "$out/"
+cp -R zig-pkg/z2d-* "$out/z2d-source"
+zig_dir=$(dirname "$(command -v zig)")
+mkdir "$out/zig"
+(cd "$zig_dir" && cp --parents LICENSE lib/{libcxx,libcxxabi,libunwind}/LICENSE.TXT "$out/zig/")
+find zig-pkg -type f \( -name wayland.xml -o -name server-decoration.xml -o -name slide.xml \
+    -o -name kde-output-order-v1.xml -o -name xdg-activation-v1.xml \
+    -o -name ext-background-effect-v1.xml \) -exec cp --parents -t "$out/" -- {} +
 cp /usr/share/common-licenses/GPL-{2,3} "$out/"
 find zig-pkg -type f \( -iname 'license*' -o -iname 'copying*' -o -iname 'notice*' \
     -o -iname 'copyright*' -o -iname 'ofl*' -o -name build.zig.zon \) \
