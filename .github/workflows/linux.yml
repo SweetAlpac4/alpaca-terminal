@@ -79,6 +79,9 @@ jobs:
           else
             echo 'name=app' >> "$GITHUB_OUTPUT"
           fi
+      - name: Run upstream VT and C API tests
+        if: steps.target.outputs.name == 'app'
+        run: scripts/alpaca/build.sh vt
       - name: Build and validate unmodified Ghostty
         if: steps.target.outputs.name == 'baseline'
         run: |
@@ -116,11 +119,6 @@ jobs:
         run: |
           scripts/alpaca/x11.sh python3 scripts/alpaca/identity.py zig-out/app/bin/alpaca-terminal
           scripts/alpaca/x11.sh python3 scripts/alpaca/input.py zig-out/app/bin/alpaca-terminal
-      - name: Run upstream VT and C API tests
-        if: steps.target.outputs.name == 'app'
-        run: |
-          set -o pipefail
-          scripts/alpaca/build.sh vt 2>&1 | tee vt-test.log | tail -n 30
       - name: Check Rust workspace when introduced
         if: hashFiles('Cargo.toml') != ''
         run: |
