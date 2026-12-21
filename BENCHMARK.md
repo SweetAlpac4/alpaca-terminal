@@ -1,8 +1,8 @@
 # Linux performance baseline
 
-**No performance claim or release sign-off.** These measurements compare
-development binaries on one N100 using a software-rendered X11 display.
-They isolate several costs but cannot establish desktop GPU parity.
+**No performance claim or release sign-off.** The initial N100 trials used software X11.
+The [Intel trials](#intel-graphics-in-a-private-compositor) use Wayland and
+XWayland on a virtual output. Physical desktop parity remains open.
 
 ## Builds and host
 
@@ -235,6 +235,113 @@ and XDG tree, and alternates order in each of six pairs.
 Fresh profiles took 1341.32 [1303.00, 1356.75] ms for Ghostty and
 1340.02 [1325.40, 1359.66] ms for Alpaca in this series. The apparent
 initial penalty did not persist in the order-controlled comparison.
+
+## Intel graphics in a private compositor
+
+Session 02 used the reference from 50804467797 and the verified application
+from 50811001340, both release-fast builds. [Raw trials](benchmarks/n100-20261221/native)
+include executable hashes. The same N100 ran Sway 1.11, wlroots 0.19.2,
+GLES2, a headless 1280×800 output, GTK GSK GL and Mesa 26.0.8. Sway logged
+Mesa Intel(R) Graphics (ADL-N). Both terminals reported OpenGL 4.6.
+Each backend had six alternating pairs. Sway tiled the terminals at 127×37
+on Wayland and 127×35 on XWayland. Compare builds within a backend only.
+
+The table uses the five warm pairs per backend, medians [min, max]. The
+first pair has a fresh profile and is retained in the logs. CPU covers the
+terminal PID, with one core at 100%. Idle sampling spans three seconds at
+100 ticks/s, so a single tick is about 0.33 percentage points. The active
+interval ends at the cursor reply after 10.125 MiB, before presentation
+is guaranteed. Settled samples follow one second later.
+
+| Backend and metric | Ghostty | Alpaca |
+|---|---:|---:|
+| Wayland startup ms | 370.76 [359.67, 373.82] | 374.48 [363.88, 376.30] |
+| Idle PSS MiB | 79.91 [79.85, 79.96] | 79.68 [79.65, 79.76] |
+| Idle USS MiB | 56.64 [56.57, 56.68] | 56.44 [56.39, 56.45] |
+| Idle CPU % | 0.33 [0.33, 0.67] | 0.66 [0.33, 0.67] |
+| Active CPU % | 130.33 [117.69, 130.92] | 119.50 [109.98, 129.85] |
+| MiB/s | 54.47 [53.65, 57.46] | 60.19 [51.09, 71.62] |
+| At reply PSS MiB | 128.36 [128.30, 128.44] | 128.18 [128.15, 128.25] |
+| Settled PSS MiB | 81.95 [81.88, 82.02] | 81.77 [81.74, 81.83] |
+| XWayland startup ms | 448.79 [433.01, 456.07] | 444.48 [431.14, 487.18] |
+| Idle PSS MiB | 78.15 [78.08, 78.22] | 78.02 [77.86, 78.13] |
+| Idle USS MiB | 57.72 [57.63, 57.80] | 57.65 [57.49, 57.72] |
+| Idle CPU % | 0.33 [0.00, 0.66] | 0.33 [0.00, 0.67] |
+| Active CPU % | 119.83 [112.42, 131.28] | 115.13 [111.71, 124.62] |
+| MiB/s | 56.96 [51.75, 60.16] | 55.91 [53.87, 60.68] |
+| At reply PSS MiB | 126.15 [126.08, 126.22] | 126.07 [125.92, 126.18] |
+| Settled PSS MiB | 79.77 [79.71, 79.85] | 79.72 [79.55, 79.84] |
+
+All 24 launches exited successfully. Startup and throughput rankings change
+with backend. The Wayland idle difference is one tick. A follow-up on the same compositor used a shell blocked on read, a
+three-second settling delay and two AB/BA pairs with 20-second idle
+intervals. Ghostty recorded 8 and 7 ticks, Alpaca 6 and 6 at 100 Hz.
+The short-sample direction did not recur. The 19 threads present at both
+endpoints had 235 and 236 scheduler dispatches on Ghostty, 235 and 238 on
+Alpaca. Two threads per process disappeared during sampling. Dispatches
+from /proc/PID/task/TID/schedstat do not measure wakeups directly.
+
+Use the verified trees above, a new output directory, Sway, swaybg, grim,
+wtype, xdotool, Xwayland, dbus-run-session and an accessible i915 renderD128. Run
+one command at a time with ample memory and stop on pressure. The wrapper
+starts its own compositor, temporary home and private bus.
+
+```bash
+set -eu
+out=$(mktemp -d)
+for backend in wayland x11; do
+  benchmarks/headless.sh "$backend" python3 -B scripts/alpaca/benchmark.py \
+    "$base" "$app" --trials 6 --output "$out/$backend.jsonl"
+  benchmarks/headless.sh "$backend" python3 -B benchmarks/native.py \
+    "$base" "$app" --output "$out/$backend-cycles.jsonl"
+done
+benchmarks/headless.sh wayland python3 -B benchmarks/idle.py "$base" "$app" --output "$out/idle.jsonl"
+```
+
+### Intel surface recovery
+
+Each of two AB/BA pairs per backend uses a new profile for graphics, then
+reuses that profile in a separate process for ten cycles. Each cycle opens
+a tab and right split, closes the split, verifies the restored PTY width,
+then closes the tab. The original PTY must survive until the final close.
+The helper in surfaces.py checks the cursor after reflow. Sampling waits
+450 ms after the child count changes, extended to one second for the
+three-PTY XWayland case. Recovery is ten more seconds after the last
+closed sample. All values below are MiB. The i915 column shows the
+terminal's DRM client resident system memory, including shared buffers.
+It can overlap process mappings. Never sum it with PSS or USS.
+
+| Backend, process | Initial → recovered PSS | Δ anonymous PSS | Δ USS | i915 initial → recovered |
+|---|---:|---:|---:|---:|
+| Wayland Ghostty 1 | 80.44 → 144.96 | 63.80 | 64.25 | 64.79 → 128.59 |
+| Wayland Alpaca 1 | 80.09 → 147.85 | 67.02 | 67.48 | 64.79 → 114.41 |
+| Wayland Alpaca 2 | 80.15 → 144.28 | 63.38 | 63.85 | 64.79 → 115.98 |
+| Wayland Ghostty 2 | 80.39 → 144.51 | 63.43 | 63.86 | 64.79 → 150.67 |
+| XWayland Ghostty 1 | 78.70 → 138.72 | 59.58 | 59.76 | 74.71 → 72.84 |
+| XWayland Alpaca 1 | 78.47 → 141.42 | 62.54 | 62.69 | 74.73 → 68.78 |
+| XWayland Alpaca 2 | 78.64 → 141.15 | 62.09 | 62.25 | 74.61 → 74.79 |
+| XWayland Ghostty 2 | 78.65 → 140.54 | 61.45 | 61.62 | 74.71 → 72.75 |
+
+All eight terminal processes recorded clean exit with 21 distinct child
+hangups each. The XWayland wrapper reported failure after its final exit
+row without a Python traceback. Treat that batch as diagnostic evidence.
+The ten-cycle logs contain 168 hangups and all those PIDs were absent
+at recheck. The wrapper file was edited during the batch, so a harness
+issue is possible. A separate XWayland run with the final wrapper and
+`--cycles 1` exited zero across four processes and 12 children
+(x11-recheck.jsonl). It does not clear the longer run.
+The lowest sampled available memory was 3,354,560 KiB. Each process had
+19–20 threads and 26–28 descriptors at recovery.
+
+Median PSS retained after ten cycles was 64.32 / 65.94 MiB on Wayland
+and 60.96 / 62.73 MiB on XWayland (Ghostty / Alpaca). Most of the change
+is anonymous PSS. XWayland shows retention even with nearly flat or lower
+DRM residency. The two XWayland Alpaca observations exceed the paired
+reference by 2.93 and 0.63 MiB. Two pairs cannot settle the difference.
+Repeat on a quiet host, separating tabs from splits and comparing the
+same number of cycles after warm-up. Sample /proc/PID/smaps by mapping
+and i915 fdinfo by unique client at longer recovery intervals. Establish
+whether growth plateaus before drawing conclusions about leaks or parity.
 
 ## Remaining gates
 
