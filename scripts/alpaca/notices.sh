@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Prepare notices beside the CI archive. Use the actual dependency tree.
+set -euo pipefail
+stage=$(realpath "${1:?Provide the staging directory containing app.tar.gz}")
+[[ -s "$stage/app.tar.gz" && -d zig-pkg && ! -e "$stage/NOTICES.tar.gz" ]]
+(cd "$stage" && sha256sum -c SHA256SUMS)
+out="$stage/NOTICES"
+mkdir "$out"
+cp --parents LICENSE ALPACA_VERSION README.md docs/NOTICES.md build.zig.zon \
+   src/font/res/OFL.txt vendor/nerd-fonts/LICENSE pkg/afl++/LICENSE \
+   dist/linux/ghostty_nautilus.py "$out/"
+cp -R src/shell-integration "$out/"
+cp /usr/share/common-licenses/GPL-{2,3} "$out/"
+find zig-pkg -type f \( -iname 'license*' -o -iname 'copying*' -o -iname 'notice*' \
+    -o -iname 'copyright*' -o -iname 'ofl*' -o -name build.zig.zon \) \
+    -exec cp --parents -t "$out/" -- {} +
+git rev-parse HEAD > "$out/ALPACA_COMMIT"
+printf '%s\n' 83fb95624b0439ee660c2679b43b38c8b63769cd > "$out/GHOSTTY_COMMIT"
+cd "$stage"
+tar czf NOTICES.tar.gz NOTICES
+sha256sum app.tar.gz NOTICES.tar.gz > SHA256SUMS
+sha256sum -c SHA256SUMS

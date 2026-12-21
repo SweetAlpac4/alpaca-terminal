@@ -99,12 +99,16 @@ jobs:
           tar -C zig-out -czf "$TARGET.tar.gz" "$TARGET"
           sha256sum "$TARGET.tar.gz" > SHA256SUMS
           sha256sum -c SHA256SUMS
+          if [[ $TARGET == app ]]; then
+            scripts/alpaca/notices.sh "$PWD"
+          fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.target.outputs.name }}-linux-x86_64
           path: |
             ${{ steps.target.outputs.name }}.tar.gz
             SHA256SUMS
+            NOTICES.tar.gz
           if-no-files-found: error
           retention-days: 14
       - name: Check desktop identity, private config and input
@@ -114,7 +118,9 @@ jobs:
           scripts/alpaca/x11.sh python3 scripts/alpaca/input.py zig-out/app/bin/alpaca-terminal
       - name: Run upstream VT and C API tests
         if: steps.target.outputs.name == 'app'
-        run: scripts/alpaca/build.sh vt
+        run: |
+          set -o pipefail
+          scripts/alpaca/build.sh vt 2>&1 | tee vt-test.log | tail -n 30
       - name: Check Rust workspace when introduced
         if: hashFiles('Cargo.toml') != ''
         run: |

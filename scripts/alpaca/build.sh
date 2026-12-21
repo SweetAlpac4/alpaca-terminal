@@ -60,7 +60,11 @@ PY
 exec 9>"$root/.alpaca-build.lock"
 flock -n 9 || { echo 'A build is already running' >&2; exit 1; }
 if [[ $mode == vt ]]; then
-  exec nice -n 10 zig build -j1 test-lib-vt --summary all
+  # The upstream C test executable also runs the Zig VT suite (build.zig).
+  # Build just one test binary and run it directly for per-test diagnostics.
+  nice -n 10 zig build -j1 --release=safe -Demit-lib-vt -Demit-test-exe \
+    test-lib-vt-build --prefix "$prefix" --summary all
+  exec nice -n 10 "$prefix/bin/ghostty-vt-c-test"
 fi
 pkg-config --print-errors --exists 'gtk4 >= 4.18' 'libadwaita-1 >= 1.7' gtk4-layer-shell-0 \
   egl x11 wayland-client fontconfig freetype2 harfbuzz libpng zlib
