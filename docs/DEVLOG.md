@@ -224,3 +224,17 @@ a build when opening this draft. Run candidate CI after validation resumes.
   dedicated host. Audit the application payload before guarded candidate
   CI and final artifact verification. Retain the offline Rust VT checker
   as a future candidate only.
+
+## 2026-12-21 | Session 03 · Linux alpha candidate
+
+Started from develop a62fa0fd1 on release/0.1.0-alpha.1. Owner feedback
+applies to 0.1.0-dev. See the compatibility and benchmark records.
+The new milestone policy supersedes the earlier all-or-nothing gate.
+Memory retention, extensive desktop checks and the inconclusive wrapper
+status remain visible beta work. No critical application failure confirmed
+from those reports. Keep mandatory CI, attribution and artifact checks.
+Use scripts/alpaca/package.sh for a private runtime with local theme support.
+The third-party theme collection and development SDK stay out of the
+release. Roll back by removing the launcher and restoring the previous
+prefix. Revert the candidate commits in reverse order to undo preparation.
+Record the exact tested commit, run and publication outcome after validation.

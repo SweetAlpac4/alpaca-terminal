@@ -8,9 +8,11 @@ It keeps the Zig VT engine, PTY, GTK 4 frontend, font stack and OpenGL renderer.
 Changes start with desktop identity and isolated packaging. Every later
 replacement needs measured benefits and a rollback path.
 
-**Evolve, don't regress.** Development happens on `develop`. The first planned
-release is `v0.1.0-alpha.1`. The current development version is `0.1.0-dev`.
-The acceptance gate remains open. Use these builds for evaluation.
+**Evolve, don't regress.** Development happens on `develop`. Version `0.1.0-alpha.1`
+is experimental. Check [GitHub Releases](https://github.com/SweetAlpac4/alpaca-terminal/releases)
+for published builds and follow the [private install and rollback guide](docs/INSTALL.md).
+The alpha archive omits the development SDK and third-party theme pack.
+Bring your own themes. Keep Ghostty available as a fallback.
 [Compatibility](COMPATIBILITY.md) and [performance](BENCHMARK.md) describe
 what has actually been tested.
 

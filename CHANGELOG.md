@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0-alpha.1 — experimental Linux prerelease
 
 - Established the Linux project from Ghostty 1.4.0 with original history,
   MIT attribution and separate validation workflows.
@@ -14,6 +14,9 @@
 - Added isolated Intel Wayland and XWayland tests for opacity, Kitty image
   replacement and animation, tab and split cleanup, memory retention and
   private launcher rollback. The development builds retain memory after
-  repeated surface closure. Phase 1 remains open.
+  repeated surface closure. Longer trials remain open for beta.
 
-The first planned milestone is v0.1.0-alpha.1. No Alpaca release is available.
+The [application archive](docs/INSTALL.md) excludes the SDK and theme
+collection. Use local themes. The longer XWayland test wrapper failed
+after recording successful child exits. Its shorter rerun passed. Full
+workflow, stability and physical display coverage remain incomplete.
