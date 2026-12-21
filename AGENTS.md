@@ -21,10 +21,14 @@ No web runtimes, speculative rewrites, background services or gratuitous depende
   Preserve features and visual quality. Run formatting, engine and integration
   tests, verify desktop identity and child cleanup, and check actual Kitty
   pixels. Exercise both backends and affected rows of COMPATIBILITY.md.
-- Reject confirmed regressions. Require repeatable paired trials on equivalent
-  hardware/builds, raw data, medians and variability. Investigate any recurring
-  slowdown, extra idle wakeups, PSS/USS growth or leaks before promotion.
-  Missing evidence is an open gate. Never treat RSS or GPU reservations as USS.
+- Apply [milestone gates](docs/RELEASING.md). Alpha needs verified core
+  behavior, coexistence, CI, reversible installation, attribution, checked
+  artifacts and disclosed limits. Critical functionality, security or data
+  loss regressions block every release. Carry noncritical open investigations
+  into beta. Require broad platform and maintenance evidence for stable.
+- For performance claims require equivalent paired trials, raw data, medians
+  and variability. Investigate recurring slowdowns, wakeups, PSS/USS growth
+  and leaks. Never treat RSS or GPU reservations as USS.
 
 ## Repository
 

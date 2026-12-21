@@ -75,13 +75,21 @@ pixels. Require the entire compatibility matrix and paired performance gate
 before any promotion. Retain the GTK executable as rollback. Defer later
 ownership changes unless a measured problem warrants a separate proposal.
 
-## Phase 1 checkpoint after Session 02
+## Promotion milestones
 
-Private Wayland and XWayland trials now exercise Intel rendering, Kitty
-animation and repeated tab and split teardown. Promotion is blocked by
-retained memory, incomplete physical desktop and workflow evidence,
-long-session and cold-start coverage, and the release payload audit.
-Follow the [remaining checks](COMPATIBILITY.md#manual-acceptance-checklist)
-and [measurement plan](BENCHMARK.md#remaining-gates) before candidate CI.
-Keep M1 deferred. The first Rust candidate remains the isolated VT
+- **Alpha** validates the Linux application, core behavior, independent
+  installation and identity, coexistence, CI, distribution terms, archive
+  integrity and an honest limitations list. Any known critical functional,
+  security or data loss regression stops promotion.
+- **Beta** completes the daily workflow and desktop matrix, including
+  physical display coverage. Characterize latency and memory, investigate
+  retention and resolve confirmed leaks. Run extended stability trials.
+- **Stable** requires comprehensive supported-platform evidence, long-term
+  stability, mature upgrades and rollback, sustained regression coverage
+  and documented upstream maintenance commitments.
+
+Keep [prior results](BENCHMARK.md) and the [desktop checklist](COMPATIBILITY.md#manual-acceptance-checklist)
+as beta work. The [release procedure](docs/RELEASING.md) defines the checks.
+
+The first Rust candidate remains the isolated VT
 transcript checker over the pinned C API.

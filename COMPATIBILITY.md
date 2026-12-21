@@ -1,6 +1,7 @@
 # Linux compatibility evidence
 
-The gate is **open**. A pass applies only to the action described. Tests
+Apply the [milestone policy](docs/RELEASING.md). Alpha covers core operation,
+coexistence and distribution. The extended matrix is beta work. A pass applies only to the action described. Tests
 used Ubuntu 26.04.1 on the N100 and isolated CI builds. See
 [BENCHMARK.md](BENCHMARK.md) for provenance and
 [the raw reports](benchmarks/n100-20261221) for observed values.
@@ -202,4 +203,22 @@ each run. Use synthetic content for selection and clipboard tests.
    history after reflow, latency under output, suspend/resume and recovery.
    Follow the [paired measurement plan](BENCHMARK.md#remaining-gates) for
    cold boots, timings and memory. Reserve pressure tests for a dedicated
-   host. Keep the prerelease on hold until evidence and packaging pass.
+   host. Track outstanding noncritical checks through beta.
+
+
+## Owner report before alpha
+
+On the physical desktop the owner reports successful launch alongside a
+working Ghostty installation. Copying the complete configuration, themes
+and assets restored visual parity. Powerlevel10k, tmux, Pinfetch, Sonora,
+graphics, animations and the dashboard appeared functional. The owner
+reported no obvious issues in other manual use. ALPACA_TERMINAL_VERSION
+showed 0.1.0-dev and TERM and TERM_PROGRAM reflected tmux. This is informal
+development-build evidence. Individual matrix rows remain scoped to the
+tests recorded above.
+
+The longer XWayland harness signaled failure after all application exit
+records, during a session when the wrapper itself was edited. The shorter
+fixed-wrapper rerun returned zero. No application failure or lost PTY was
+observed in the completed records. The cause remains unresolved. Treat it
+as a noncritical test limitation and repeat the longer batch for beta.

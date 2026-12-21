@@ -361,3 +361,14 @@ whether growth plateaus before drawing conclusions about leaks or parity.
   run, use the same harness with a new file and increase --soak to 28800
   on a dedicated host. Time is per trial and binary. Confirm teardown and
   inspect mapping growth. The one-minute runs here do not cover this.
+
+## Owner observation on 0.1.0-dev
+
+| Owner-reported workload | RSS MiB | PSS MiB | USS MiB |
+|---|---:|---:|---:|
+| Background Ghostty | 95.91 | 71.63 | 62.32 |
+| Active Alpaca | 225.41 | 161.48 | 133.32 |
+
+Different activity and unknown sampling conditions make this unsuitable
+for a regression or improvement claim. Keep the matched data above as the
+reference. Extended trials and retention diagnosis are beta requirements.
