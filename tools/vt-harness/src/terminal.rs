@@ -20,6 +20,7 @@ unsafe extern "C" {
     fn ghostty_terminal_set(term: Handle, option: i32, value: *const c_void) -> i32;
     fn ghostty_terminal_vt_write(term: Handle, bytes: *const u8, len: usize);
     fn ghostty_terminal_resize(term: Handle, cols: u16, rows: u16, width: u32, height: u32) -> i32;
+    fn ghostty_terminal_compress(term: Handle, mode: i32, result: *mut i32) -> i32;
 }
 
 #[derive(Debug, PartialEq)]
@@ -32,6 +33,7 @@ pub enum Error {
     ExportLimit,
     Writer(std::io::ErrorKind),
     WriterPanic,
+    CompressionIncomplete,
 }
 
 fn check(rc: i32) -> Result<(), Error> {
@@ -153,6 +155,29 @@ impl Terminal {
 
     pub fn size(&self) -> Result<[u16; 2], Error> {
         Ok([self.cell(COLS)?, self.cell(ROWS)?])
+    }
+
+    pub fn set_scrollback_budget(&mut self, bytes: usize) -> Result<(), Error> {
+        // SAFETY: this option reads a size_t synchronously.
+        check(unsafe {
+            ghostty_terminal_set(
+                self.handle.as_ptr(),
+                SCROLLBACK_MAX_BYTES,
+                ptr::addr_of!(bytes).cast(),
+            )
+        })
+    }
+
+    pub fn compress_history(&mut self) -> Result<(), Error> {
+        let mut result = 0;
+        // SAFETY: the live handle is exclusively borrowed and the result is writable.
+        check(unsafe {
+            ghostty_terminal_compress(self.handle.as_ptr(), COMPRESSION_FULL, &mut result)
+        })?;
+        if result != COMPRESSION_COMPLETE {
+            return Err(Error::CompressionIncomplete);
+        }
+        Ok(())
     }
 
     pub fn replies(&self) -> &[u8] {

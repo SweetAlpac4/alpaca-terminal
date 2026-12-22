@@ -1,7 +1,7 @@
 use super::{check, Error, Handle, Terminal, FORMAT_HTML, FORMAT_PLAIN, FORMAT_VT, IO_ERROR};
 use std::any::Any;
 use std::ffi::c_void;
-use std::io::{self, Write};
+use std::io::Write;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::ptr::{self, NonNull};
 use std::slice;
@@ -190,6 +190,7 @@ impl Drop for Allocated {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io;
 
     fn synthetic() -> Terminal {
         let mut terminal = Terminal::new(12, 3).unwrap();
@@ -302,5 +303,17 @@ mod tests {
             .unwrap()
             .unwrap();
         assert_eq!(formatter.stream(&mut Panic), Err(Error::WriterPanic));
+    }
+
+    #[test]
+    fn full_compression_pass_preserves_export() {
+        let mut terminal = Terminal::new(80, 24).unwrap();
+        terminal.set_scrollback_budget(4_000_000).unwrap();
+        terminal
+            .feed(&b"\x1b[36mcompression fixture\x1b[0m\r\n".repeat(2400))
+            .unwrap();
+        let before = dump(&mut terminal, Format::Vt, true);
+        terminal.compress_history().unwrap();
+        assert_eq!(dump(&mut terminal, Format::Vt, true), before);
     }
 }

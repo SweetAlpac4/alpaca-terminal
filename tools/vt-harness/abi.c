@@ -30,6 +30,9 @@ CHECK(&ghostty_formatter_format, GhosttyResult (*)(GhosttyFormatter, GhosttyWrit
 CHECK(&ghostty_formatter_format_alloc, GhosttyResult (*)(GhosttyFormatter, const GhosttyAllocator *, uint8_t **, size_t *));
 CHECK(&ghostty_formatter_free, void (*)(GhosttyFormatter));
 CHECK(&ghostty_free, void (*)(const GhosttyAllocator *, uint8_t *, size_t));
+LAYOUT(GhosttyTerminalCompressionMode, 4);
+LAYOUT(GhosttyTerminalCompressionResult, 4);
+CHECK(&ghostty_terminal_compress, GhosttyResult (*)(GhosttyTerminal, GhosttyTerminalCompressionMode, GhosttyTerminalCompressionResult *));
 
 // A real allocation failure without creating memory pressure.
 static void *deny(void *ctx, size_t n, uint8_t align, uintptr_t ra) { return NULL; }
@@ -114,5 +117,8 @@ int main(void) {
     EMIT(FORMAT_VT, GHOSTTY_FORMATTER_FORMAT_VT);
     EMIT(FORMAT_HTML, GHOSTTY_FORMATTER_FORMAT_HTML);
     EMIT(IO_ERROR, GHOSTTY_IO_ERROR);
+    EMIT(SCROLLBACK_MAX_BYTES, GHOSTTY_TERMINAL_OPT_SCROLLBACK_MAX_BYTES);
+    EMIT(COMPRESSION_FULL, GHOSTTY_TERMINAL_COMPRESSION_MODE_FULL);
+    EMIT(COMPRESSION_COMPLETE, GHOSTTY_TERMINAL_COMPRESSION_RESULT_COMPLETE);
     return 0;
 }
