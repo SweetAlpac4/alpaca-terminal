@@ -433,3 +433,34 @@ version. Next work may start on the offline Rust harness only.
   Keep the Zig action in use. Revert this evidence, 950ca3a3e, the
   bounded-export audit and 6241b273d to remove this follow-up. Codex
   assisted with the tests, scripts and documentation.
+
+### Preserved pages and writer staging
+
+- On `feat/scrollback-export`, `84b24b6f0` shares the production
+  formatter traversal with an offline preserved-page probe. Its tests
+  compare hard and soft physical joins, wide spacer endpoints, plain,
+  VT and HTML and decode allocation refusal. The filtered Zig VT/C
+  test binary reported 37 passes, including the three formatter tests
+  selected for this change. The full native VT/C suite was run only
+  for the verified develop build. No GTK compilation ran on the N100.
+- The [paired trials](../BENCHMARK.md#preserved-zig-pages) exercised
+  resident and compressed scrollback with and without competing parser
+  activity. All 72 long VT exports matched across modes. Compressed
+  idle median sampled PSS increase was 47.09 MiB for the production
+  formatter and 0.39 MiB with preserved streaming. The preserved version
+  kept the compressed pages cold. Its lock timing overlapped with the
+  baseline range.
+- Staging the whole output moves file writes outside the mutex and
+  keeps a single owned capture. In the resident runs it added 4.63 MiB
+  of sampled PSS and lowered median throughput from 126.75 to
+  120.09 MiB/s. It remains an offline comparison. Releasing the mutex between
+  bounded windows lacks sufficient content-revision guarantees.
+- The [current GTK action rerun](../BENCHMARK.md#production-action-on-the-verified-develop-build)
+  confirms the cost of the shipping path at `1c5641488`. Its idle
+  export matches the prior alpha digest. `1eabbb419` aligns the
+  offline color options with GTK after identifying 124 foreground and
+  background OSC pairs as the only difference. The final offline VT
+  fixture matches the production digest. Actual GTK candidate input
+  latency, renderer lock timing and cancellation remain open.
+- Revert this evidence commit, `1eabbb419` and `84b24b6f0` to remove
+  the experiment and records.

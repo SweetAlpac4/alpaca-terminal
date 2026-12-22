@@ -542,3 +542,85 @@ scripts/alpaca/x11.sh python3 -B benchmarks/export-action.py "$app" cold.jsonl \
 The export file and profile are temporary. The harness retains sizes and
 digests with no exported content. It exercises the input and output path
 through the real GTK action, not a formatter substitute.
+
+### Preserved Zig pages
+
+An [offline N100 experiment](benchmarks/n100-20261222/m2-preserved)
+reused the production Zig `ScreenFormatter`, its history selection and
+4 KiB file writer. It compared that path with direct streaming via
+`pagePreservingState` and with owned formatted bytes followed by file
+writes after unlocking. The binary uses Zig 0.17.0 ReleaseFast, baseline
+CPU, SIMD and Kitty disabled, and a private tmpfs file. The 90,000-line
+fixture used 79×21 cells and a 50,000,000-byte history limit. There were
+six alternating-order groups per history and load condition. The
+compressed fixture had 123 compressed nodes before export.
+
+All 72 long VT exports matched the verified GTK idle export at
+5,055,630 bytes. Short and long plain and HTML exports matched across
+the three paths and both starting states in 24 additional checks. The
+initial colorless probe was 4,712 bytes shorter. Comparing both files
+identified all 124 extra foreground/background OSC pairs. The final
+probe uses the same colors and compares the entire output.
+
+Medians [minimum, maximum] for idle VT exports, time in ms and PSS in
+MiB above the pre-export sample. Retained memory is measured after one
+second. The peak includes the first post-export reading and can miss
+short allocations between samples.
+
+| Initial history | Path | Mutex hold | CPU | Sampled peak PSS increase | Retained PSS |
+|---|---|---:|---:|---:|---:|
+| Resident | Production formatter | 38.03 [37.08, 38.97] | 38.02 [37.08, 38.91] | <0.01 | <0.01 |
+| Resident | Preserved streaming | 38.07 [37.17, 40.02] | 38.05 [37.15, 39.94] | <0.01 | <0.01 |
+| Resident | Staged | 38.47 [37.46, 46.55] | 39.45 [38.64, 45.88] | 4.63 [4.61, 4.83] | <0.01 |
+| Compressed | Production formatter | 58.62 [58.23, 60.19] | 58.57 [58.15, 60.19] | 47.09 [47.09, 47.09] | 47.09 [47.09, 47.09] |
+| Compressed | Preserved streaming | 58.29 [56.45, 62.54] | 58.06 [56.14, 62.54] | 0.39 [0.38, 0.39] | <0.01 |
+| Compressed | Staged | 58.56 [56.52, 64.97] | 59.47 [57.78, 65.98] | 4.99 [4.88, 5.18] | <0.01 |
+
+Compressed idle export throughput was 82.24, 82.71 and 80.25 MiB/s
+respectively. Resident throughput was 126.75, 126.61 and 120.09 MiB/s.
+With competing VT output enabled, its thread's median wait for the mutex
+was 58.55, 58.04 and 56.13 ms on compressed history and 38.32, 38.93 and
+38.52 ms on resident history. Median total process CPU during the
+compressed export and competing replay was 61.19, 61.69 and 62.09 ms.
+The competing thread parses terminal output under the test mutex and
+can mutate the terminal while the staged file writer runs. GTK key
+delivery, renderer scheduling and PTY throughput require a candidate
+application build.
+
+Preserved streaming substantially reduced memory after compressed
+export in this process. It keeps disk writes under the mutex. Whole-output
+staging added memory and CPU without a consistent gain in lock time.
+Keep it out of the application. Preserved streaming remains a candidate
+for guarded GTK comparisons of fidelity, memory recovery and input latency.
+
+```sh
+zig build -j1 --release=fast -Dcpu=baseline -Demit-lib-vt -Dsimd=false \
+  -Dvt-features=-kitty-graphics bench-scrollback-export
+python3 -B benchmarks/scrollback-export.py zig-out/bin/scrollback-export-bench long-vt.jsonl
+python3 -B benchmarks/scrollback-export.py zig-out/bin/scrollback-export-bench formats.jsonl \
+  --pairs 1 --rows 512 90000 --formats plain html --load idle
+```
+
+### Production action on the verified develop build
+
+The [GTK rerun](benchmarks/n100-20261222/m2-preserved) used develop
+`1c5641488b17acd20cd072a466a99230b0ebcbc0` in private Xvfb with the
+same 90,000-line workload. Both compression-enabled cases ran three
+alternating-order export/control pairs. Idle exports matched the earlier
+alpha digest byte for byte at 5,055,630 bytes. The active trial exports
+capture different prefixes as PTY writes and export contend for the lock.
+
+| Production measurement | No export | Export |
+|---|---:|---:|
+| Idle input, ms | 21.38 [15.65, 49.59] | 119.69 [110.85, 122.97] |
+| Idle sampled peak PSS, MiB | 227.25 [226.22, 227.27] | 273.36 [273.35, 274.39] |
+| Active input, ms | 37.69 [31.96, 51.55] | 99.67 [97.16, 105.23] |
+| Active PTY throughput, MiB/s | 32.32 [31.01, 38.21] | 21.54 [18.66, 22.49] |
+| Active CPU, ms | 150 [120, 170] | 200 [200, 210] |
+
+Median idle export completion was 116.51 ms. At one and five seconds
+the idle export PSS was a median 5.04 MiB above the pre-export sample.
+Controls also showed a median 5.04 MiB increase. These results establish
+the cost of the production action on the current verified build. The
+offline candidate timings cover the formatter and file writer and have
+a separate measurement boundary.

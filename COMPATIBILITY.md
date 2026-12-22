@@ -289,3 +289,11 @@ PTY was active, with the captured prefix varying by scheduling.
 Resize and trimming were checked before taking fresh SDK selections.
 Concurrent resize, writer failure and cancellation of a new GTK path
 still need an application candidate. [Production reference](BENCHMARK.md#m2-production-zig-export-reference)
+
+The offline Zig preserved-page traversal passed explicit hard and soft
+physical-page joins in plain, VT and HTML, including a compressed wide
+spacer endpoint. Refusing a decode allocation left the source page
+compressed. The long VT fixture matched the verified develop GTK
+export byte for byte when both used the same foreground and background.
+Live candidate input, concurrent reflow and cancellation remain open.
+[Preserved-page results](BENCHMARK.md#preserved-zig-pages)

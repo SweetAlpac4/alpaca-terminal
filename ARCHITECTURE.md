@@ -466,3 +466,22 @@ one-window staging cap also needs a policy for a page whose escaped VT or
 HTML representation exceeds the cap. Whole-screen clone is unsuitable
 for evaluating bounded overhead. The native experiment requires a fresh
 guarded application build for lock timing and UI-thread responsiveness.
+
+### Preserved-page experiment
+
+The offline Zig experiment shares PageListFormatter's traversal and
+trailing state. It acquires each page under one mutex, formats it, then
+releases its scratch storage before walking to the next page. The
+wide-character endpoint lookup also uses a preserved page. Resident
+pages are borrowed only during the locked traversal. The existing
+application action still uses the live-page path.
+
+The staging variant keeps the same continuous traversal and writes owned
+formatted bytes after unlock. The file writer needs neither a pin nor a
+palette reference after unlock. This preserves a single capture even
+while terminal output resumes. The allocation scales with serialized
+output and formatting still holds the mutex. The
+[paired measurements](BENCHMARK.md#preserved-zig-pages) show a cost for
+resident history. Keep whole-output staging in the experiment only.
+Releasing between bounded windows still requires a validated history
+revision and a policy for concurrent mutation or eviction.
