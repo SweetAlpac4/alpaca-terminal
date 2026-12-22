@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Measure the shipping scrollback action with a synthetic PTY in private Xvfb."""
 import argparse
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass
 import hashlib
 import json
@@ -41,6 +42,9 @@ class Case:
     active_kind: str = "append"
     failure: str | None = None
     alternate: bool = False
+    app_cpus: str | None = None
+    export_root: str | None = None
+    queue_close: bool = False
 
     @property
     def filename(self):
@@ -141,7 +145,7 @@ def await_ready(record):
     return ready
 
 
-def measure(proc, record, home, export, active, recovery, case, ready):
+def measure(proc, record, home, buffer, export, active, recovery, case, ready):
     before = sample(proc.pid)
     dispatch_before = sched_dispatches(proc.pid)
     events = {}
@@ -154,7 +158,6 @@ def measure(proc, record, home, export, active, recovery, case, ready):
 
     observed = [before]
     first_byte = None
-    buffer = home / "output"
     launch = time.monotonic_ns()
     keys = subprocess.Popen(
         ["wtype", "-M", "ctrl", "-M", "shift", "-s", "80", "-k", "y",
@@ -216,13 +219,40 @@ def measure(proc, record, home, export, active, recovery, case, ready):
     return result
 
 
+def queue_close(proc, buffer, filename, ready):
+    subprocess.run(["xdotool", "key", "ctrl+shift+y"], check=True, timeout=5)
+    until = time.monotonic() + 5
+    while time.monotonic() < until:
+        path = next(iter(buffer.glob(f"*/{filename}")), None)
+        if path and (written := path.stat().st_size):
+            break
+        time.sleep(.005)
+    else:
+        raise RuntimeError("no partial export before the close request")
+    requested = time.monotonic_ns()
+    subprocess.run(["xdotool", "key", "ctrl+shift+w"], check=True, timeout=5)
+    if proc.wait(timeout=10) != 0:
+        raise RuntimeError("queued close did not exit cleanly")
+    elapsed = time.monotonic_ns() - requested
+    size = path.stat().st_size
+    if size <= written:
+        raise RuntimeError("export did not grow after the close request")
+    with path.open("rb") as file:
+        digest = hashlib.file_digest(file, "sha256").hexdigest()
+    return dict(close_wait_ns=elapsed, bytes_at_close=written, bytes=size,
+                sha256=digest, geometry=[ready["cols"], ready["rows"]])
+
+
 def trial(binary, rows, export, active, compressed, recovery, case=Case(), probe=None):
-    with tempfile.TemporaryDirectory(prefix="alpaca-export-") as folder, socket.socket(
-        socket.AF_UNIX, socket.SOCK_DGRAM
-    ) as record:
-        home = Path(folder)
-        buffer = home / "output"
-        buffer.mkdir()
+    with ExitStack() as cleanup:
+        home = Path(cleanup.enter_context(tempfile.TemporaryDirectory(prefix="alpaca-export-")))
+        record = cleanup.enter_context(socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM))
+        if case.export_root:
+            buffer = Path(cleanup.enter_context(tempfile.TemporaryDirectory(
+                prefix="output-", dir=case.export_root)))
+        else:
+            buffer = home / "output"
+            buffer.mkdir()
         record.bind(str(home / "record"))
         env = isolated_env(home)
         env["TMPDIR"] = str(buffer)
@@ -240,11 +270,15 @@ def trial(binary, rows, export, active, compressed, recovery, case=Case(), probe
                           "keybind = ctrl+shift+a=select_all\n"
                           f"scrollback-compression = {str(compressed).lower()}\n"
                           "scrollback-limit-bytes = 50000000\n"
+                          + ("keybind = ctrl+shift+w=quit\nconfirm-close-surface=false\n"
+                             if case.queue_close else "")
                           + (f"scrollback-limit-lines = {case.limit_lines}\n" if case.limit_lines else ""))
         args = [binary, f"--config-file={config}", "--gtk-single-instance=false",
                 "--linux-cgroup=never", "--shell-integration=none", "--window-width=80",
                 "--window-height=24", "-e", sys.executable, "-I", Path(__file__).resolve(),
                 "--child", home, str(rows)]
+        if case.app_cpus:
+            args = ["taskset", "-c", case.app_cpus, *args]
         with subprocess.Popen(args, env=env, cwd=home, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE,
                               restore_signals=False, preexec_fn=ignore_xfsz if case.failure == "writer" else None) as proc:
             # Drain logs separately so tracing and a file-size limit do not
@@ -282,9 +316,13 @@ def trial(binary, rows, export, active, compressed, recovery, case=Case(), probe
                         select = ["wtype", "-M", "ctrl", "-M", "shift", "-k", "a"] if wayland() else [
                             "xdotool", "key", "ctrl+shift+a"]
                         subprocess.run(select, check=True, timeout=5)
-                    result = measure(proc, record, home, export, active, recovery, case, ready)
+                    result = (queue_close(proc, buffer, case.filename, ready) if case.queue_close else
+                              measure(proc, record, home, buffer, export, active, recovery, case, ready))
                     results.append(dict(result, cycle=index + 1, original_geometry=original))
-                record.sendto(b"stop", str(home / "control"))
+                    if case.app_cpus and not case.queue_close:
+                        results[-1]["app_affinity"] = sorted(os.sched_getaffinity(proc.pid))
+                if not case.queue_close:
+                    record.sendto(b"stop", str(home / "control"))
                 if proc.wait(timeout=10) != 0 or Path(f"/proc/{ready['child']}").exists():
                     raise RuntimeError("terminal or synthetic child did not exit cleanly")
                 drain.join(5)
@@ -343,6 +381,25 @@ def focus(pid):
     return window
 
 
+def host_sample():
+    cpu = Path("/sys/devices/system/cpu")
+    zones = Path("/sys/class/thermal").glob("thermal_zone*")
+    package = next((z / "temp" for z in zones
+                    if (z / "type").read_text().strip() == "x86_pkg_temp"), None)
+    return {
+        "ns": time.monotonic_ns(),
+        "affinity": sorted(os.sched_getaffinity(0)),
+        "package_millicelsius": int(package.read_text()) if package else None,
+        "cpufreq_khz": {p.parts[-3]: int(p.read_text())
+                        for p in sorted(cpu.glob("cpu[0-9]*/cpufreq/scaling_cur_freq"))},
+        "cpu_ticks": {fields[0]: [int(v) for v in fields[1:]]
+                      for line in Path("/proc/stat").read_text().splitlines()
+                      if (fields := line.split())[0].startswith("cpu")},
+        "cpu_psi": Path("/proc/pressure/cpu").read_text().splitlines(),
+        "io_psi": Path("/proc/pressure/io").read_text().splitlines(),
+    }
+
+
 def main():
     if sys.argv[1:2] == ["--child"]:
         child(Path(sys.argv[2]), int(sys.argv[3]))
@@ -365,8 +422,12 @@ def main():
     parser.add_argument("--resize", action="store_true")
     parser.add_argument("--limit-lines", type=int)
     parser.add_argument("--active-kind", choices=["append", "overwrite"], default="append")
-    parser.add_argument("--failure", choices=["oom", "writer"])
+    parser.add_argument("--failure", choices=["oom", "writer", "io", "canceled"])
     parser.add_argument("--alternate", action="store_true")
+    parser.add_argument("--app-cpus")
+    parser.add_argument("--host-samples", action="store_true")
+    parser.add_argument("--export-root", type=Path)
+    parser.add_argument("--queue-close", action="store_true")
     args = parser.parse_args()
     if args.rows < 32 or args.rows > 160_000 or args.pairs < 1 or args.pair_offset < 0:
         parser.error("choose 32 to 160000 rows and at least one pair")
@@ -378,6 +439,12 @@ def main():
         parser.error("failure trials use one binary and one idle export per launch")
     if args.failure == "oom" and (args.probe != "oom" or not args.compressed):
         parser.error("OOM probes require --probe oom and compressed history")
+    if args.failure in ("io", "canceled") and not args.export_root:
+        parser.error("filesystem errors require a fault-injecting export filesystem")
+    if args.queue_close and (wayland() or not args.export_root or not args.candidate or
+                             args.repeat != 1 or args.active or args.failure or args.alternate or
+                             args.scope != "scrollback"):
+        parser.error("queued close checks one idle history export per Xvfb launch on a slow mount")
     if args.alternate and (args.scope != "scrollback" or args.active or args.failure):
         parser.error("the alternate-screen probe checks the idle history action")
     if wayland():
@@ -389,7 +456,9 @@ def main():
     else:
         require_xvfb()
     case = Case(args.scope, args.emit, args.repeat, args.resize, args.limit_lines,
-                args.active_kind, args.failure, args.alternate)
+                args.active_kind, args.failure, args.alternate, args.app_cpus,
+                str(args.export_root.resolve(strict=True)) if args.export_root else None,
+                args.queue_close)
     baseline = args.binary.resolve(strict=True)
     if args.candidate:
         variants = [("baseline", baseline, True, args.reference_probe),
@@ -416,9 +485,15 @@ def main():
                 ram = memory_kib(Path("/proc/meminfo"))["MemAvailable"]
                 if ram < 2 * 1024**2:
                     raise RuntimeError("RAM headroom below 2 GiB")
+                host_before = host_sample() if args.host_samples else None
+                if host_before and (host_before["package_millicelsius"] or 0) >= 85000:
+                    raise RuntimeError("CPU package reached the 85 C trial limit")
                 results = trial(binary, args.rows, export, args.active, args.compressed,
                                 sorted(set(args.recovery)), case, probe)
+                host_after = host_sample() if args.host_samples else None
                 for result in results:
+                    if host_before:
+                        result.update(host_before=host_before, host_after=host_after)
                     print(json.dumps(dict(pair=index + 1, variant=name, probe=probe,
                                           available_kib=ram, **result)), file=out, flush=True)
                     if parity_required:
