@@ -16,6 +16,10 @@ on:
         description: Trusted inner app.tar.gz SHA-256 for the Rust-only check
         type: string
         required: false
+      resources_only:
+        description: Report container runner capacity without building
+        type: boolean
+        default: false
       baseline:
         description: Build the pinned upstream instead of Alpaca
         type: boolean
@@ -29,8 +33,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  resources:
+    if: github.event_name == 'workflow_dispatch' && inputs.resources_only
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    timeout-minutes: 10
+    steps:
+      - name: Install reporting prerequisites
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git ca-certificates python3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Report capacity without building
+        run: python3 scripts/alpaca/ci-resources.py
+
   rust-vt:
-    if: github.event_name == 'workflow_dispatch' && inputs.sdk_run != ''
+    if: github.event_name == 'workflow_dispatch' && !inputs.resources_only && inputs.sdk_run != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -57,7 +77,7 @@ jobs:
         run: scripts/alpaca/rust-vt.sh "$RUNNER_TEMP/sdk/app"
 
   linux:
-    if: github.event_name != 'workflow_dispatch' || inputs.sdk_run == ''
+    if: github.event_name != 'workflow_dispatch' || (!inputs.resources_only && inputs.sdk_run == '')
     runs-on: ubuntu-24.04
     container: ubuntu:26.04
     timeout-minutes: 80
@@ -98,6 +118,7 @@ jobs:
           echo "$PWD/.alpaca-tools/blueprint/bin" >> "$GITHUB_PATH"
       - name: Check resources, dependencies and formatting
         run: |
+          python3 scripts/alpaca/ci-resources.py
           scripts/alpaca/build.sh check
           git config --global --add safe.directory "$PWD"
           pin=83fb95624b0439ee660c2679b43b38c8b63769cd
@@ -117,18 +138,18 @@ jobs:
           fi
       - name: Run upstream VT and C API tests
         if: steps.target.outputs.name == 'app'
-        run: scripts/alpaca/build.sh vt
+        run: python3 scripts/alpaca/ci-resources.py vt -- scripts/alpaca/build.sh vt
       - name: Build and validate unmodified Ghostty
         if: steps.target.outputs.name == 'baseline'
         run: |
           git worktree add --detach /tmp/reference 83fb95624b0439ee660c2679b43b38c8b63769cd
-          scripts/alpaca/build.sh baseline /tmp/reference
+          python3 scripts/alpaca/ci-resources.py baseline -- scripts/alpaca/build.sh baseline /tmp/reference
           zig-out/baseline/bin/ghostty +version
           scripts/alpaca/x11.sh python3 scripts/alpaca/smoke.py zig-out/baseline/bin/ghostty
       - name: Build and validate Alpaca Terminal
         if: steps.target.outputs.name == 'app'
         run: |
-          scripts/alpaca/build.sh app
+          python3 scripts/alpaca/ci-resources.py app -- scripts/alpaca/build.sh app
           zig-out/app/bin/alpaca-terminal +version
           scripts/alpaca/x11.sh python3 scripts/alpaca/smoke.py zig-out/app/bin/alpaca-terminal
       - name: Archive tested tree with executable bits and hidden shell files
