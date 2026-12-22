@@ -61,10 +61,11 @@ job and crate if coverage does not justify maintenance.
 The scrollback feature branch validates Zig preserved-page export in
 GTK. [Native trials](BENCHMARK.md#reusable-aligned-mapping) match the
 production file bytes and show lower peak PSS and shorter lock holds on
-compressed history. Retain the resident tail measurements and follow
-up with matched physical-session and slow-filesystem trials before
-broader promotion. Whole-output staging stays offline given its
-resident-history overhead.
+compressed history. [Promotion review](docs/M2-PROMOTION.md) records the
+shared-host resident tail limitation and the inherited stall on a
+delayed filesystem. Rebuild the probe-free source and review the
+dedicated-host and real-filesystem questions before broader promotion.
+Whole-output staging stays offline given its resident-history overhead.
 
 Start in the checker. Snapshot only dirty data within the API's validity window.
 Compare output fidelity and bytes copied against upstream. Replay key releases,
@@ -73,6 +74,11 @@ byte-equivalent replies, unchanged latency and a demonstrated benefit. Keep
 native paths selectable and discard any adapter that fails.
 
 ### M3 — Native frontend feasibility
+
+The [read-only boundary audit](docs/M3-FEASIBILITY.md) selects an
+offline viewport snapshot replay as the first pilot. It uses the
+verified VT SDK and compares split-update ownership and dirty-state
+behavior before any new frontend ABI is proposed.
 
 First obtain a supported Linux surface boundary or explicitly cost a narrow
 Zig adapter. A VT parser alone cannot host a Ghostty window. Prototype in a
