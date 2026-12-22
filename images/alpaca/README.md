@@ -7,7 +7,7 @@ scanline as the mask, preserving the source pixels inside the frame.
 
 PNG sizes cover Linux hicolor and GTK resources at normal and HiDPI scales.
 Resizing uses nearest-neighbor sampling. At 16–32 px a coverage check
-retains source mint pixels where the narrow rim falls between sample centers.
+retains source mint and prompt colors where thin marks fall between sample centers.
 Fine character details have progressively less resolution at those sizes.
 
 [Contact sheet](contact-sheet.png) shows the reference, transparent master,

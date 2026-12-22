@@ -47,11 +47,22 @@ def rasterize(logo, size):
                    for r, g, b, a in logo.get_flattened_data()])
     rim.putalpha(alpha)
     coverage = rim.resize(icon.size, Image.Resampling.BOX)
+    # Source crop around the pale prompt, in the square master's coordinates.
+    prompt = Image.new("RGBA", logo.size)
+    bounds = (145, 160, 320, 285)
+    prompt.paste(logo.crop(bounds), bounds[:2])
+    prompt.putalpha(Image.frombytes("L", logo.size, bytes(
+        a if min(r, g, b) > 220 else 0 for r, g, b, a in prompt.get_flattened_data()
+    )))
+    prompt = prompt.resize(icon.size, Image.Resampling.BOX)
     for y in range(size):
         for x in range(size):
             pixel = coverage.getpixel((x, y))
             if pixel[3] >= 56 and icon.getpixel((x, y))[3]:
                 icon.putpixel((x, y), (*pixel[:3], 255))
+            pale = prompt.getpixel((x, y))
+            if pale[3] >= 44:
+                icon.putpixel((x, y), (*pale[:3], 255))
     return icon
 
 
@@ -69,7 +80,7 @@ def sheet(reference, logo, icons):
                     shade = "#b5bec8" if (i+y)%2 else "#dce1e6"
                     draw.rectangle((x+i*16, 44+y*16, x+i*16+15, 44+y*16+15), fill=shade)
         canvas.alpha_composite(preview, (x, 44 + (320 - preview.height) // 2))
-    draw.text((750, 18), "Small icons at 3×", font=font, fill="#18222d")
+    draw.text((750, 18), "Small icons at 3x", font=font, fill="#18222d")
     for i, size in enumerate((16, 24, 32)):
         preview = icons[size].resize((size * 3, size * 3), Image.Resampling.NEAREST)
         y = 46 + 102 * i
