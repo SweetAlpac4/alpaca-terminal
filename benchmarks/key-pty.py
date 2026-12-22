@@ -43,12 +43,16 @@ def client():
         if seen != expected or select.select([0], [], [], .05)[0]:
             raise RuntimeError(f"{name} unexpected bytes: {seen.hex()}")
         result[name] = seen.hex()
-    Path("keys.json").write_text(json.dumps(result))
+    return result
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--child"]:
-        client()
+    if sys.argv[1:2] == ["--child"]:
+        try:
+            result = client()
+        except Exception as error:
+            result = dict(error=repr(error))
+        Path(sys.argv[2]).write_text(json.dumps(result))
     else:
         require_xvfb()
         binary = Path(sys.argv[1]).resolve(strict=True)
@@ -58,6 +62,9 @@ if __name__ == "__main__":
             env["XDG_RUNTIME_DIR"] = str(home)
             subprocess.run([binary, "--gtk-single-instance=false", "--linux-cgroup=never",
                             "--shell-integration=none", "-e", sys.executable, "-I",
-                            Path(__file__).resolve(), "--child"],
+                            Path(__file__).resolve(), "--child", home / "keys.json"],
                            env=env, cwd=home, check=True, timeout=30)
-            print(json.dumps(dict(binary=binary.name, **json.loads((home / "keys.json").read_text()))))
+            result = json.loads((home / "keys.json").read_text())
+            if "error" in result:
+                raise RuntimeError(result["error"])
+            print(json.dumps(dict(binary=binary.name, **result)))
