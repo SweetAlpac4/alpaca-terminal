@@ -466,3 +466,79 @@ and [compressed pilot](benchmarks/n100-20261222/scrollback-pilot-compressed.json
 used a prior build of the same benchmark workload. Lower available RAM
 and broader timing variation coincided in that run. Compressed allocation
 had a 133.08 ms maximum. The memory difference repeated in both series.
+
+## M2 production Zig export reference
+
+The verified alpha binary from b7c6862cc ran in Xvfb with its production
+`write_scrollback_file:paste,vt` action. Each pair used separate profiles
+with the same 79×21 PTY after startup, 50,000,000-byte scrollback limit
+and synthetic input with UTF-8, wide characters, wraps and SGR. The
+control consumed the action chord without exporting. Both trials followed it
+with Ctrl+G and timed receipt of BEL in the synthetic PTY. Long trials used
+90,000 input lines and short trials used 512. Resident trials disabled
+compression in the isolated profile. Compressed trials used the existing
+policy with a 1.5 second settling interval. The compressed and resident
+idle long runs all produced the same 5,055,630 bytes and digest.
+
+The clock starts before injection with xdotool. Completion is receipt of
+the temporary file path in the PTY. The first-byte figure is the first
+observation of a nonempty file, so it includes polling delay. It can lag
+path receipt on short exports and cannot resolve their first-byte latency.
+Memory peaks are sampled during the action window. CPU time comes from
+terminal process ticks at 100 Hz. /proc per-thread dispatch counts are
+available in the raw data. This host denied perf access, so actual wakeup
+counts are unavailable. The release binary is stripped and this probe
+does not identify the acquisition, release or individual waits on its
+renderer mutex.
+
+Medians [min, max], latency in ms and peak memory in MiB.
+
+| Fixture | Pairs | Input control | Input during export | Export complete | Export peak PSS / USS |
+|---|---:|---:|---:|---:|---:|
+| Short, resident | 4 | 16.94 [12.03, 24.68] | 17.12 [15.18, 30.03] | 14.84 [11.23, 24.43] | 223.27 / 210.71 |
+| Long, resident | 4 | 24.01 [19.90, 30.35] | 89.95 [80.04, 98.01] | 86.81 [75.68, 94.65] | 274.10 / 260.95 |
+| Long, compressed | 2 | 25.04 [18.68, 31.40] | 110.02 [109.08, 110.96] | 109.10 [107.34, 110.85] | 274.02 / 260.91 |
+| Long, compressed, active PTY | 4 | 33.92 [11.74, 74.10] | 108.59 [101.26, 153.28] | 103.75 [97.90, 143.26] | 273.65 / 260.51 |
+
+Median first observation of a file byte on the three long fixtures was
+21.45, 19.85 and 34.43 ms in table order. On active pairs, measured
+throughput from load start to parser fence was 30.48 [16.74, 41.84]
+MiB/s in controls and 18.31 [14.04, 18.69] MiB/s during export.
+Each trial submitted the same additional workload. The exact captured
+prefix varies with when export acquires the lock. Median process CPU
+was 140 → 215 ms and median observed thread dispatches were 1,013 → 1,055
+over the action and workload interval. These describe the production
+action's impact versus no export. The window prototype fails fidelity
+and has no equivalent application timing.
+
+Long idle compression-enabled runs, medians in MiB:
+
+| Sample | Control PSS / USS | Export PSS / USS |
+|---|---:|---:|
+| Before action | 225.59 / 212.51 | 226.90 / 213.79 |
+| Action peak | 225.61 / 212.54 | 274.02 / 260.91 |
+| 1 s | 230.63 / 217.56 | 231.95 / 218.85 |
+| 5 s | 230.85 / 217.65 | 228.76 / 216.82 |
+| 15 s | 230.77 / 217.65 | 229.08 / 216.84 |
+| 30 s | 230.77 / 217.65 | 229.32 / 216.87 |
+| 60 s | 226.76 / 213.64 | 229.54 / 216.71 |
+
+The large working set mostly subsided within the first second of the
+combined interaction. This process-level result does not identify which
+pages were reclaimed or whether export alone scheduled an idle compression
+pass. The controls also drift over time. Do not treat the remaining 60-second
+difference from two pairs as a leak. The guard saw at least 2,778,716 KiB
+available at trial boundaries. Sampling cadence depends on polling and
+the cost of reading smaps_rollup.
+
+[Raw reports](benchmarks/n100-20261222/m2-export) contain timing, samples,
+hashes and setup failures. Reproduce with:
+
+```sh
+scripts/alpaca/x11.sh python3 -B benchmarks/export-action.py "$app" cold.jsonl \
+  --rows 90000 --compressed --pairs 2 --recovery 1 5 15 30 60
+```
+
+The export file and profile are temporary. The harness retains sizes and
+digests with no exported content. It exercises the input and output path
+through the real GTK action, not a formatter substitute.

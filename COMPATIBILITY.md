@@ -279,3 +279,13 @@ and without optional command and status fields, and read the latest OSC 7
 directory. These tests exercise the offline checker. Live scrollback
 export timing, history access during concurrent output and command metadata
 association with retained rows remain open.
+
+The physical-page probe also found a plain-text boundary mismatch even
+when a separator was inserted between individually formatted SDK pages.
+The released alpha's idle VT export produced identical hashes with
+compression enabled and disabled on the synthetic history. The real
+action also produced a temporary file and returned its path while the
+PTY was active, with the captured prefix varying by scheduling.
+Resize and trimming were checked before taking fresh SDK selections.
+Concurrent resize, writer failure and cancellation of a new GTK path
+still need an application candidate. [Production reference](BENCHMARK.md#m2-production-zig-export-reference)

@@ -400,3 +400,36 @@ version. Next work may start on the offline Rust harness only.
   confirmed the private job lacks headroom, and no authorized
   alternate builder is available. Keep the experiment on its feature
   branch. Do not promote the SDK row-window path.
+
+### Production scrollback reference and physical-page probe
+
+- At 950ca3a3e the fixture also joined actual physical pages, using only
+  opaque node equality within the pinned SDK borrow to determine a page
+  boundary. Byte parity failed both with and without inserted separators.
+  The continuous formatter is needed to distinguish hard breaks, soft
+  wraps and trailing state. [SDK run 51045163867](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51045163867)
+  passed twelve tests, formatting, Clippy, build and ctypes replay.
+  The reference SDK also passed the local test suite.
+- The alpha artifact at b7c6862cc exercised its production Zig scrollback
+  action with a private temporary directory and synthetic PTY. Raw Xvfb
+  [runs](../benchmarks/n100-20261222/m2-export) cover short and long
+  histories, compression enabled and disabled, and an active PTY.
+  The initial setup found a nonvisible X11 window and then used an
+  unsuitable F10 injection. Limiting focus to the visible test process
+  and using Ctrl+G resolved those harness failures.
+- The 5,055,630-byte idle long export had the same digest in the
+  compression-enabled and resident controls. The long compressed runs
+  observed 274.02/260.91 MiB median peak PSS/USS. At one and sixty
+  seconds those medians were 231.95/218.85 and 229.54/216.71 MiB.
+  With the controlled PTY load, median injected-key time was
+  33.92 → 108.59 ms and parser-fenced throughput was
+  30.48 → 18.31 MiB/s (no export → export). Low-level wakeup
+  tracing was denied by the host. The samples contain dispatcher counts
+  and no mutex duration.
+- These are reference measurements for the existing action. An equivalent
+  new GUI path has not been built, so there is no comparative live lock,
+  concurrent reflow or cancellation result. The SDK rejects the candidate
+  fidelity hypothesis and the native resource guard remains in force.
+  Keep the Zig action in use. Revert this evidence, 950ca3a3e, the
+  bounded-export audit and 6241b273d to remove this follow-up. Codex
+  assisted with the tests, scripts and documentation.

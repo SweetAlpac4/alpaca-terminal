@@ -1,0 +1,2 @@
+{"phase":"setup","result":"failed","cause":"xdotool selected a nonvisible X11 window","recovery":"restrict search to the visible window owned by the verified test process"}
+{"phase":"setup","result":"failed","cause":"F10 did not reach the PTY","recovery":"use Ctrl+G and look for BEL on the synthetic PTY"}

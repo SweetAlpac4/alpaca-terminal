@@ -61,8 +61,11 @@ job and crate if coverage does not justify maintenance.
 The scrollback feature branch verifies SDK streaming and measures page
 restoration in the offline checker. Keep it isolated while the existing
 Zig writer and renderer-lock duration remain unmeasured by the pilot.
-See [the audit](ARCHITECTURE.md#m2-offline-scrollback-inspection) and
-[paired results](BENCHMARK.md#m2-offline-scrollback).
+See [the audit](ARCHITECTURE.md#bounded-history-windows) and the
+[production-action reference](BENCHMARK.md#m2-production-zig-export-reference).
+The pinned SDK page-window joins fail fidelity. A native prototype needs to
+carry formatter state, preserve page ownership and pass the live gate on a
+provisioned build runner.
 
 Start in the checker. Snapshot only dirty data within the API's validity window.
 Compare output fidelity and bytes copied against upstream. Replay key releases,
