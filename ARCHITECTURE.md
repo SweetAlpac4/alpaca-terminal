@@ -425,3 +425,44 @@ page window with a reflow/eviction validity check. Preserve formatter
 state across windows and measure mutex holds, first-byte latency, memory,
 and behavior under writer backpressure and active PTY output. A failed
 window must yield a failed capture with no committed partial result.
+
+### Bounded history windows
+
+The offline row-range probe at 6241b273d found that concatenating independent
+SDK formatter selections changes byte output for plain, VT and HTML.
+PageListFormatter carries trailing row and cell state across page boundaries,
+normalizes a wide-character spacer at the selection end and flushes trailing
+VT rows once. Selection formatters recreated for each window cannot carry
+that state. The probe creates fresh endpoints after resize or history
+trimming and drops the formatter before either mutation.
+
+The Zig PageList already has `Node.pagePreservingState`. It lends a
+resident page while the caller owns exclusive access to the list, or
+decodes a compressed page into an independent aligned allocation.
+`PreservedPage.deinit` frees the second representation. This can avoid
+recommitting the source mapping and avoids a recompression pass altogether.
+The existing Zig unit test covers borrowed and owned pages and allocation
+failure. The pinned C formatter traverses `node.page()`, which restores
+the live mapping and frees the encoded copy. It does not expose the
+preserved representation. Restoring a node alone does not increment the
+PageList compression activity serial, so an idle pass may not be
+scheduled merely because an export finished.
+
+A production prototype would need to carry formatter state across
+windows and bound both page ownership and output staging. Encode one
+preserved page into bounded scratch or copy one page while locked,
+then deliver the staged bytes outside the renderer mutex. A resident
+borrow cannot cross unlock. A worker must never keep a PageList pin or
+C grid reference as an immutable lease. Tracked positions can move on
+reflow and become stale on eviction, while the compression activity serial
+tracks compression scheduling rather than snapshot validity.
+
+Before releasing the lock between windows, a native prototype needs a
+validated content revision for the relevant history prefix. Append-only PTY
+activity may leave that prefix unchanged. Trimming, erase, reflow,
+screen changes and closure can invalidate it. Cancel and discard the
+staged destination on uncertainty, cancellation or writer failure. A
+one-window staging cap also needs a policy for a page whose escaped VT or
+HTML representation exceeds the cap. Whole-screen clone is unsuitable
+for evaluating bounded overhead. The native experiment requires a fresh
+guarded application build for lock timing and UI-thread responsiveness.

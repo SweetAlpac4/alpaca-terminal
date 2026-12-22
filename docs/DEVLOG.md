@@ -382,3 +382,21 @@ version. Next work may start on the offline Rust harness only.
 - Roll back the prototype by reverting this evidence commit,
   016bff088 and 72ad85571, in that order. Codex assisted with the
   prototype, validation and records.
+
+## 2026-12-22 | M2 bounded history boundary
+
+- Resumed `feat/scrollback-export` at 324d780f0. The SDK-only
+  [run 51043827815](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51043827815)
+  at 6241b273d passed eleven tests. The new range fixture identifies a
+  fidelity failure when independently formatting and concatenating
+  physical-row windows in plain, VT or HTML. Fresh lookups follow the
+  current geometry after reflow and return empty after trimming.
+- [Ownership audit](../ARCHITECTURE.md#bounded-history-windows) identifies
+  the existing Zig preserved-page primitive, a borrow lifetime and
+  formatter state that cannot cross the current public C boundary.
+  The released GTK action can be timed externally. Comparing an
+  application candidate and instrumenting the mutex requires a fresh
+  build. The [capacity probe](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51043754255)
+  confirmed the private job lacks headroom, and no authorized
+  alternate builder is available. Keep the experiment on its feature
+  branch. Do not promote the SDK row-window path.
