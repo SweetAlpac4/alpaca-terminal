@@ -15,6 +15,7 @@ fn main() {
         include.clone(),
         "../../include/ghostty".into(),
         "abi.c".into(),
+        "history.c".into(),
         "verify.py".into(),
     ] {
         println!("cargo:rerun-if-changed={}", path.display());
@@ -47,10 +48,36 @@ fn main() {
         .unwrap();
     assert!(
         generated.status.success(),
-        "C allocation failure fixture failed: {:?}",
+        "C allocation or semantic metadata fixture failed: {:?}",
         generated.status
     );
     fs::write(out.join("constants.rs"), generated.stdout).unwrap();
+    let object = out.join("history.o");
+    assert!(Command::new("cc")
+        .args([
+            "-std=c2x",
+            "-O2",
+            "-Wall",
+            "-Werror",
+            "-c",
+            "history.c",
+            "-I"
+        ])
+        .arg(&include)
+        .arg("-o")
+        .arg(&object)
+        .status()
+        .unwrap()
+        .success());
+    assert!(Command::new("ar")
+        .arg("crs")
+        .arg(out.join("libalpaca_history.a"))
+        .arg(object)
+        .status()
+        .unwrap()
+        .success());
+    println!("cargo:rustc-link-search=native={}", out.display());
+    println!("cargo:rustc-link-lib=static=alpaca_history");
     println!("cargo:rustc-link-search=native={}", lib.display());
     println!("cargo:rustc-link-lib=dylib=ghostty-vt");
     println!("cargo:rustc-link-arg=-Wl,-rpath,{}", lib.display());

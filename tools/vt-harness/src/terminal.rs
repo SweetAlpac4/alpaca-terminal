@@ -1,6 +1,9 @@
-//! Private bindings for the six signatures checked by abi.c.
+//! Private bindings for the verified VT ABI.
 use std::ffi::c_void;
 use std::ptr::{self, NonNull};
+
+mod history;
+pub use history::{Format, History};
 
 include!(concat!(env!("OUT_DIR"), "/constants.rs"));
 
@@ -26,6 +29,9 @@ pub enum Error {
     MissingHandle,
     Processing,
     ReplyLimit,
+    ExportLimit,
+    Writer(std::io::ErrorKind),
+    WriterPanic,
 }
 
 fn check(rc: i32) -> Result<(), Error> {

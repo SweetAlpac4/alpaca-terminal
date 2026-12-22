@@ -1,7 +1,8 @@
 mod terminal;
 
 use std::io::{self, Read};
-use terminal::{Error, Terminal};
+use std::time::Instant;
+use terminal::{Error, Format, History, Terminal};
 
 #[derive(Debug, PartialEq)]
 struct Trace {
@@ -43,6 +44,44 @@ fn hex(bytes: &[u8]) -> String {
     text
 }
 
+fn scrollback_benchmark(mode: &str, format: Format) -> Result<(), String> {
+    let mut terminal = Terminal::new(80, 24).map_err(|e| format!("{e:?}"))?;
+    let row = "\x1b[38;2;10;20;30m0123456789 e\u{301}界 🤖 <&> abcdefghijklmnopqrstuvwxyz 0123456789\x1b[0m\r\n";
+    let block = row.repeat(512);
+    for _ in 0..256 {
+        terminal
+            .feed(block.as_bytes())
+            .map_err(|e| format!("{e:?}"))?;
+    }
+    let mut history = History::new(&mut terminal, format, true)
+        .map_err(|e| format!("{e:?}"))?
+        .ok_or("no history in benchmark")?;
+    // Synchronize the memory probe after parsing, before any export allocations.
+    println!("ready");
+    let mut start = String::new();
+    io::stdin()
+        .take(16)
+        .read_to_string(&mut start)
+        .map_err(|e| e.to_string())?;
+    if start != "start\n" {
+        return Err("benchmark did not start".into());
+    }
+    let begin = Instant::now();
+    let bytes = match mode {
+        "allocated" => history
+            .allocated()
+            .map(|out| std::hint::black_box(out.bytes()).len()),
+        "stream" => history.stream(&mut io::sink()),
+        _ => return Err("choose allocated or stream".into()),
+    }
+    .map_err(|e| format!("{e:?}"))?;
+    println!(
+        r#"{{"mode":"{mode}","bytes":{bytes},"export_ns":{}}}"#,
+        begin.elapsed().as_nanos()
+    );
+    Ok(())
+}
+
 fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     if args.is_empty() {
@@ -73,8 +112,18 @@ fn main() -> Result<(), String> {
             t.cursor().map_err(|e| format!("{e:?}"))?,
             hex(t.replies())
         );
+    } else if args.len() == 3 && args[0] == "--scrollback-benchmark" {
+        let format = match args[2].to_str() {
+            Some("plain") => Format::Plain,
+            Some("vt") => Format::Vt,
+            Some("html") => Format::Html,
+            _ => return Err("choose plain, vt or html".into()),
+        };
+        scrollback_benchmark(args[1].to_str().ok_or("invalid mode")?, format)?;
     } else {
-        return Err("usage: alpaca-vt-harness [--stdin]".into());
+        return Err(
+            "usage: alpaca-vt-harness [--stdin | --scrollback-benchmark MODE FORMAT]".into(),
+        );
     }
     Ok(())
 }
