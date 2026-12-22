@@ -507,6 +507,9 @@ locked capture until a bounded, owned snapshot has comparable evidence.
 The GTK binding is synchronous. Close and resize events from its main
 loop wait for the binding to return. A decode allocation failure or any
 writer error unwinds through the same lock and temporary-file cleanup.
-The completed file is retained only after successful path delivery. The
-Linux `ALPACA_EXPORT_PROBE` modes `live`, `preserved` and `oom` support
-private trial comparisons of mutex duration and allocation failure.
+The completed file is retained only after successful path delivery.
+The separate instrumented artifact at `038b0421b` supplies the Linux
+`ALPACA_EXPORT_PROBE` modes for private comparisons. Production source
+uses the preserved formatter directly. See the
+[promotion audit](docs/M2-PROMOTION.md) for ownership, error cleanup
+and the validation boundary.

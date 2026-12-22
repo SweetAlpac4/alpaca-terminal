@@ -565,3 +565,38 @@ version. Next work may start on the offline Rust harness only.
   was restored. Test binaries remain in private prefixes. For rollback
   revert the integration and follow-up code in reverse order,
   `038b0421b` then `a1cbbd824`.
+
+## 2026-12-22 | M2 promotion review and M3 feasibility
+
+- Reviewed `feat/scrollback-export` at `912d7b97a` against develop,
+  including native ownership, test-only SDK code and the two sealed
+  archives. Verified the same checksummed executable paths used in the
+  earlier native trials. Source `485be5306` removes the experimental
+  environment modes from the GTK action. Syntax and formatting checks
+  passed. `038b0421b` remains the exact instrumented build for the
+  comparisons. The production cleanup awaits an exact-source rebuild.
+- The [resident follow-up](../BENCHMARK.md#resident-latency-follow-up-with-cpu-affinity)
+  completed two fixed 24-pair series with application and controller
+  affinity and thermal samples. Archive input p95 was 96.83 → 99.36 ms
+  with a paired-bootstrap difference interval of −8.92 to +6.90 ms.
+  The isolated live/preserved comparison yielded 116.17 → 101.07 ms.
+  Sustained host I/O PSI leaves dedicated-host and physical-session
+  tail validation open.
+- An isolated FUSE sink held each write response for 2 ms. The
+  [slow trials](../BENCHMARK.md#slow-and-backpressured-export-writes)
+  matched the production bytes for fixed history under concurrent PTY
+  activity. Median mutex holds were 2777.04 and 2782.59 ms in the
+  live/preserved comparison. Both injected filesystem errors removed
+  the partial output. Quit requested during the write waited for the
+  completed export on both artifacts. A bounded producer queue does
+  not solve this inherited stall once the queue fills.
+- The [promotion report](M2-PROMOTION.md) records the remaining exact
+  artifact and timing gates, the error and cancellation behavior, and
+  rollback order. The [M3 audit](M3-FEASIBILITY.md) proposes an offline
+  pinned-SDK viewport replay as a frontend dependency exercise.
+  The experiment has no GTK or shipping Rust changes.
+- The Codespace stayed shut down and `SweetAlpac4` is active. No
+  native rebuild was needed for these comparisons. Only the C FUSE
+  fixture was compiled locally with extracted Ubuntu headers. The
+  mounts and their helper processes were cleaned up. Codex assisted
+  with the fixture, source review and evidence.

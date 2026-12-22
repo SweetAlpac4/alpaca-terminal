@@ -1,0 +1,15 @@
+2026-12-22T14:07:01+00:00
+some avg10=4.04 avg60=4.40 avg300=4.23 total=605706056
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+some avg10=71.25 avg60=71.94 avg300=70.27 total=8066519056
+full avg10=49.96 avg60=49.87 avg300=48.83 total=5802086612
+some avg10=0.00 avg60=0.00 avg300=0.00 total=36164166
+full avg10=0.00 avg60=0.00 avg300=0.00 total=33849330
+powersave
+powersave
+powersave
+powersave
+0
+0
+0
+0

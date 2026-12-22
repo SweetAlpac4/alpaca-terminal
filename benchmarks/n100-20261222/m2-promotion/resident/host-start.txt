@@ -1,0 +1,18 @@
+Linux 7.0.0-48-generic
+2026-12-22T14:01:31+00:00
+MemAvailable:    3286944 kB
+SwapFree:        3151024 kB
+some avg10=1.81 avg60=1.97 avg300=3.20 total=588431523
+full avg10=0.00 avg60=0.00 avg300=0.00 total=0
+some avg10=62.05 avg60=64.42 avg300=66.58 total=7828243443
+full avg10=47.01 avg60=48.36 avg300=47.67 total=5638933640
+some avg10=0.00 avg60=0.00 avg300=0.00 total=36159590
+full avg10=0.00 avg60=0.00 avg300=0.00 total=33846241
+powersave
+powersave
+powersave
+powersave
+0
+0
+0
+0

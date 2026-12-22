@@ -746,3 +746,108 @@ final flush and path delivery already occur outside the mutex. The 4 KiB
 writer's intermediate flushes stay inside it to preserve the capture.
 These trials use tmpfs. Slow filesystem sinks and physical-session
 latency remain follow-up work before broader promotion.
+
+### Resident latency follow-up with CPU affinity
+
+Rechecked both sealed archives and executable digests and enrolled
+two fixed 24-pair series on the N100. The first compared develop
+`1c5641488` to the retained `038b0421b` binary in its default mode.
+The second used that instrumented binary for both live and preserved
+mode. Each series used alternating launch order, fresh profiles,
+private Xvfb, resident history and the same 90,000-row fixture.
+Xvfb and the controller used CPUs 0–1. The app and its PTY child used
+CPUs 2–3. The app mask was checked on each launch.
+
+| Comparison | Baseline min / p50 / p95 / max (ms) | Candidate min / p50 / p95 / max (ms) | Paired median delta, 95% bootstrap interval (ms) | Candidate minus baseline p95, 95% bootstrap interval (ms) |
+|---|---|---|---|---|
+| Archive → archive | 57.97 / 87.55 / 96.83 / 101.52 | 65.40 / 85.75 / 99.36 / 100.35 | −5.77 [−11.73, +2.35] | +2.53 [−8.92, +6.90] |
+| Same binary, live → preserved | 63.44 / 88.67 / 116.17 / 119.84 | 60.92 / 89.34 / 101.07 / 104.74 | −3.30 [−12.78, +6.48] | −15.09 [−21.80, +4.04] |
+
+p95 uses nearest rank. The seeded bootstrap resamples 10,000 complete
+pairs and gives descriptive intervals conditional on these observations.
+A 24-pair sample and possible serial dependence limit tail inference.
+The earlier 11.55 ms archive tail gap was larger than the 2.53 ms gap
+observed here. Both intervals cross zero.
+
+The laptop remained a shared desktop. Affinity constrains the test
+processes while background tasks can still use those cores. CPU
+governors remained `powersave`. Sampled package temperature was
+58–71 °C for the archive series and 60–77 °C for the mode series.
+Package throttle counters remained at zero and available memory stayed
+at or above 2,964,040 KiB. Global I/O PSI `some avg10` was 62.05% at batch
+start and 71.25% at batch end. These results narrow the discrepancy
+under the recorded conditions. Dedicated-host tail validation remains open.
+[Raw paired reports and host samples](benchmarks/n100-20261222/m2-promotion/resident)
+
+### Slow and backpressured export writes
+
+A private FUSE filesystem with a tmpfs backing directory handled only
+the export destination. The fixture set direct I/O so each application
+write waited for the filesystem response. The control used zero added
+delay. The slow run added 2 ms to each write. Both ran the retained
+app builds in private Xvfb with identical profiles and alternating
+order. The FUSE daemon's memory is outside the application PSS.
+
+| Fixture | Pairs | Incremental PSS, MiB | Export, ms | Mutex hold, ms | Input, ms | PTY throughput, MiB/s |
+|---|---:|---|---|---|---|---|
+| FUSE zero delay, overwrite | 4 | 47.11 → 0.41 | 221.56 → 214.69 | 195.76 → 188.03 | 228.00 → 223.99 | 7.99 → 7.88 |
+| FUSE 2 ms/write, overwrite | 6 | 47.11 → 0.41 | 2813.26 → 2807.04 | 2777.04 → 2782.59 | 2816.48 → 2810.91 | 0.66 → 0.66 |
+| FUSE 2 ms/write, append | 4 | 47.11 → 26.97 | 2851.75 → 2850.37 | unavailable → 2799.36 | 2855.78 → 2859.75 | 0.92 → 0.94 |
+
+Entries are medians. Overwrite compares live → preserved within the
+instrumented artifact and preserves the exported history bytes while
+PTY parsing continues. Append compares develop → preserved and can
+capture different prefixes. One append candidate reached 44.78 MiB/s
+and completed the parser fence before the first file byte was observed.
+It remains in the raw report. The other candidate append measurements
+were 0.89–0.95 MiB/s. Delayed overwrite mutex ranges were
+2757.43–2864.56 ms for live and 2753.78–2861.50 ms for preserved.
+Median absolute peak PSS on the delayed overwrite run was 274.45 MiB
+for live and 227.20 MiB for preserved.
+
+All direct and delayed overwrite exports matched the verified
+5,055,630-byte digest. On the delayed mount, a quit chord was sent
+after 74,296 bytes on develop and 86,654 bytes on the candidate.
+It took 3.04 and 2.94 seconds to close the processes. Both left a
+complete matching result and both children exited. The GTK action
+serializes quit behind export. The filesystem returned `EIO` or
+`ECANCELED` at offset 66,036 in two trials each. Both result types
+surfaced as writer failure, removed the incomplete export, and
+accepted the following PTY key. The canceled-write fault models a
+backend refusal. User-triggered cancellation of the synchronous
+operation remains unavailable.
+
+The delay dominated hold and input latency on both paths. Preserved
+streaming retained its memory benefit under backpressure. The
+artificial mount demonstrates an inherited responsiveness limit.
+It leaves the prevalence of comparable latency on real filesystems
+open. See the [promotion audit](docs/M2-PROMOTION.md) for bounded
+alternatives and their tradeoffs.
+[Raw reports and injected filesystem errors](benchmarks/n100-20261222/m2-promotion/slow)
+
+#### Reproduce the follow-up
+
+Use the exact retained executable pair above. From the repository root,
+source the private-tool environment described in the handover. Run
+these commands with `BENCH` set to the absolute feature checkout's
+benchmark directory and a new `SCRATCH` path.
+
+```sh
+taskset -c 0,1 "$BENCH/../scripts/alpaca/x11.sh" python3 -B "$BENCH/export-action.py" \
+  "$REFERENCE" "$SCRATCH/archive.jsonl" --candidate "$CANDIDATE" \
+  --host-samples --app-cpus 2,3 --pairs 24 --recovery 0
+taskset -c 0,1 "$BENCH/../scripts/alpaca/x11.sh" python3 -B "$BENCH/export-action.py" \
+  "$CANDIDATE" "$SCRATCH/modes.jsonl" --candidate "$CANDIDATE" \
+  --reference-probe live --probe preserved --host-samples --app-cpus 2,3 \
+  --pairs 24 --pair-offset 1 --recovery 0
+python3 -B "$BENCH/summarize-native-export.py" "$SCRATCH" --input-uncertainty
+cc -std=c17 -O2 -Wall -Wextra -Werror -I"$FUSE_SDK/usr/include" \
+  "$BENCH/slow-export-fs.c" -Wl,-l:libfuse3.so.4 -o "$SCRATCH/slow-export-fs"
+bash "$BENCH/run-slow-export.sh" "$SCRATCH/slow-export-fs" \
+  "$REFERENCE" "$CANDIDATE" "$SCRATCH/slow"
+```
+
+`FUSE_SDK` is the extraction root of Ubuntu's matching
+`libfuse3-dev` package. This trial used version `3.18.2-1` and the
+already installed runtime library and user mount helper. The driver
+creates and unmounts its own disposable directories.
