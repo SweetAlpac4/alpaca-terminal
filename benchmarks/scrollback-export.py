@@ -42,6 +42,7 @@ def run(binary, mode, history, emit, rows, load, export):
                     if time.monotonic() > deadline:
                         raise TimeoutError(f"export timed out: {command}")
                 retained = sample(proc.pid)
+                observed.append(retained)
                 time.sleep(1)
                 settled = sample(proc.pid)
                 proc.stdin.write(b"x")

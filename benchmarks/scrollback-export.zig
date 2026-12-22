@@ -64,6 +64,14 @@ pub fn main(init: std.process.Init) !void {
         .cols = 79,
         .rows = 21,
         .max_scrollback_bytes = 50_000_000,
+        .colors = .{
+            // Defaults from the isolated Xvfb GTK reference. The formatter
+            // emits the foreground and background OSCs at page boundaries.
+            .foreground = .init(.{ .r = 0xff, .g = 0xff, .b = 0xff }),
+            .background = .init(.{ .r = 0x28, .g = 0x2c, .b = 0x34 }),
+            .cursor = .unset,
+            .palette = .default,
+        },
     });
     defer terminal.deinit(init.gpa);
     var stream = terminal.vtStream();
