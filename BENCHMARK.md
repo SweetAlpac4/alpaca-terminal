@@ -423,3 +423,46 @@ measurements describe the optional registration process only.
 include artifact hashes, resource samples and per-process memory data.
 Reproduce with `python3 -B benchmarks/registration-timing.py RUST PREVIOUS CURRENT NEW_OUTPUT --work SCRATCH`.
 Put SCRATCH on the same filesystem for both candidates.
+
+## M2 offline scrollback
+
+The Rust harness replayed 131,072 synthetic lines into an 80×24 C VT
+terminal with a 50,000,000-byte history limit. Each formatter processed
+6,124,228 bytes of retained VT output, including styles. Twelve pairs ran
+in alternating order for each of two starting states, once with resident
+history and once after an explicit, completed compression pass. Every
+trial started a fresh process. The benchmark compared the SDK's allocation
+API with the same SDK's synchronous writer and a discard sink. Output was
+never saved. Timing includes two history endpoint lookups, formatting and
+allocation cleanup, after the pre-export memory sample. CPU totals include
+the replay and any compression done before export.
+
+Medians [minimum, maximum]. Memory values are MiB.
+
+| History | Output path | Export ms | Process CPU ms | Peak sampled PSS | Peak sampled USS |
+|---|---|---:|---:|---:|---:|
+| Resident | Allocated | 42.60 [40.65, 46.82] | 284.43 [278.38, 293.25] | 54.67 [54.57, 54.68] | 54.65 [54.56, 54.66] |
+| Resident | Streaming | 36.54 [34.90, 38.97] | 279.62 [275.64, 286.31] | 48.78 [48.77, 48.84] | 48.76 [48.76, 48.83] |
+| Compressed | Allocated | 63.62 [61.03, 67.92] | 322.39 [316.82, 340.41] | 56.43 [55.57, 56.93] | 56.41 [55.55, 56.91] |
+| Compressed | Streaming | 59.39 [56.35, 63.16] | 321.36 [315.64, 326.44] | 50.85 [50.25, 51.12] | 50.83 [50.23, 51.10] |
+
+Resident runs started at about 48.46 MiB PSS. Compressed runs started at
+about 3.66 MiB; their median sampled PSS increase was 52.76 MiB allocated
+and 47.18 MiB streaming. The streaming callback avoided materializing the
+full output. Both paths restored compressed pages. All invocations yielded
+samples. Brief memory peaks may be missed. The system was running its normal
+desktop and available RAM before each pair stayed at or above 3,205,604 KiB.
+No renderer, PTY or file I/O was involved in the timed phase. The actual
+GTK export already streams to a 4 KiB writer under a mutex, so this comparison
+does not establish a latency or memory benefit over that application path.
+
+[Resident raw runs](benchmarks/n100-20261222/scrollback-vt-uncompressed.jsonl)
+and [compressed raw runs](benchmarks/n100-20261222/scrollback-vt-compressed.jsonl)
+include per-trial CPU, PSS/USS, sample counts and hashes. Reproduce using the
+[verified SDK procedure](tools/vt-harness/README.md#scrollback-experiment).
+
+The [resident pilot](benchmarks/n100-20261222/scrollback-pilot-uncompressed.jsonl)
+and [compressed pilot](benchmarks/n100-20261222/scrollback-pilot-compressed.jsonl)
+used a prior build of the same benchmark workload. Lower available RAM
+and broader timing variation coincided in that run. Compressed allocation
+had a 133.08 ms maximum. The memory difference repeated in both series.

@@ -58,6 +58,12 @@ job and crate if coverage does not justify maintenance.
 
 ### M2 — Read-only export and input experiments
 
+The scrollback feature branch verifies SDK streaming and measures page
+restoration in the offline checker. Keep it isolated while the existing
+Zig writer and renderer-lock duration remain unmeasured by the pilot.
+See [the audit](ARCHITECTURE.md#m2-offline-scrollback-inspection) and
+[paired results](BENCHMARK.md#m2-offline-scrollback).
+
 Start in the checker. Snapshot only dirty data within the API's validity window.
 Compare output fidelity and bytes copied against upstream. Replay key releases,
 compose, paste, mouse capture and Kitty negotiation through both paths. Gate on

@@ -342,3 +342,43 @@ version. Next work may start on the offline Rust harness only.
   to the runs in COMPATIBILITY.md. No physical menu or power-loss sign-off.
 - Proceed with an offline M2 scrollback export experiment on its own
   branch and the verified SDK. Codex assisted with the code and evidence.
+
+## 2026-12-22 | M2 offline scrollback
+
+- Branched `feat/scrollback-export` from validated launcher work at
+  e2402736a. The prototype at 72ad85571 borrows the pinned SDK's history
+  selection through a C adapter. At `016bff0884843f3934d036b953c020c1f88f1712`
+  it compares allocated and streamed formatting with the same history
+  limit and verifies the same fixture after a full compression pass.
+  The existing GTK export, renderer and PTY path can be used as before.
+- The first SDK-only CI run 51039948328 failed Clippy on a test-only
+  import. Moved the import to the test module. The
+  [repeat SDK run 51040377501](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51040377501)
+  passed formatting, Clippy, nine tests, build and ctypes parity with
+  Rust 1.100.1 and the retained SHA-verified alpha SDK. The local Rust
+  1.99.1 run passed the same nine tests plus the C fixtures and replay
+  comparisons on both verified SDKs. LeakSanitizer reported no leaks in
+  those Rust test runs. There was no local Zig build.
+- Synthetic fixtures check Unicode and wide cells, color and bold, HTML
+  escaping, soft wraps and reflow, alternate-screen exclusion, restoration
+  and compressed history. A bounded sink refuses overflow and propagates
+  a broken writer or a contained callback panic. The C fixture receives
+  optional command text and exit status on synthetic OSC 133 and checks
+  the latest OSC 7 directory. The shipped Zsh hook sends no command text
+  at output start. These observations do not reconstruct past commands.
+- On the N100, 12 resident and 12 compressed alternating pairs each
+  formatted 6,124,228 bytes. Median sampled PSS fell from 54.67 to
+  48.78 MiB for resident history and 56.43 to 50.85 MiB for compressed
+  history. After compression the streaming path still increased median
+  PSS by 47.18 MiB while the engine restored pages. Median export times
+  were 42.60 → 36.54 ms and 63.62 → 59.39 ms. Raw counter samples and
+  the earlier pilot are in [BENCHMARK.md](../BENCHMARK.md#m2-offline-scrollback).
+- The SDK test has no renderer mutex or live PTY. GTK already uses a
+  bounded writer. The production acceptance gate needs an equivalent
+  comparison under active rendering, including lock duration, memory
+  and cancellation during reflow. Leave M2 on its feature branch.
+  Try a bounded owned history window next and measure it against the
+  existing Zig action. No real scrollback was read or retained.
+- Roll back the prototype by reverting this evidence commit,
+  016bff088 and 72ad85571, in that order. Codex assisted with the
+  prototype, validation and records.

@@ -378,3 +378,50 @@ interruption a matching desktop-only entry can be completed or removed.
 Both reject mismatches. The Rust build uses the standard library plus
 Linux libc calls for directory locking, user identity and executability.
 See [build and recovery](tools/launcher-registration/README.md).
+
+## M2 offline scrollback inspection
+
+`Surface.writeScreenFile` resolves a selection in the active Zig PageList
+and calls ScreenFormatter under `renderer_state.mutex`. Its 4 KiB file
+writer may flush during traversal. The final flush happens after unlock.
+PTY writes, resize, renderer updates and compression also need the
+terminal lock. Moving the same synchronous callback into a Rust caller
+would leave traversal, page restoration and destination backpressure in
+that critical section.
+
+The verified C SDK can resolve the first and last retained history rows
+with two history-tagged grid lookups. The offline adapter uses that
+selection with the SDK formatter while its Rust owner exclusively borrows
+the terminal. The formatter and borrowed callback bytes die within this
+window. The callback uses a bounded byte count and stops on sink failure.
+It does not retain page pointers or output. In plain text the SDK can
+unwrap soft wraps. VT retains styling and HTML escapes text. The fixture
+covers a resize before export rather than resize concurrent with export.
+
+The renderer's dirty-row state describes work for presentation. It does
+not identify all retained history pages or an immutable history revision.
+Tracked grid pins follow some mutations but are not leases on page data.
+A whole-screen `Screen.clone` copies page content, and the C snapshot
+encoder serializes terminal state while the caller prevents mutations.
+Both have different memory or lock costs from borrowing a few history
+endpoints. Even a read-only view can restore compressed history pages.
+The [measurements](BENCHMARK.md#m2-offline-scrollback) quantify that cost.
+
+Zsh integration emits OSC 133 prompt, input, output and completion events,
+and OSC 7 for the working directory. The C parser can report four event
+types synchronously, with optional command text and exit code, and the
+current reported working directory is queryable separately. The bundled
+Zsh preexec sends a bare output-start marker. The application handler
+posts start/stop surface messages and the screen stores prompt/cell
+semantics. Neither is a historical command record with a stable ID,
+command line, exit status and directory per row. The same control
+sequences can be written by ordinary PTY programs. Future consumers
+would need to capture metadata at ingestion, bound its lifetime and
+tolerate missing, repeated or inaccurate events.
+
+A next comparison should stay in a private test process using equivalent
+fixtures and the existing Zig formatter as baseline. Try a bounded owned
+page window with a reflow/eviction validity check. Preserve formatter
+state across windows and measure mutex holds, first-byte latency, memory,
+and behavior under writer backpressure and active PTY output. A failed
+window must yield a failed capture with no committed partial result.

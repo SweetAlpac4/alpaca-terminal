@@ -50,3 +50,30 @@ Rebuild the harness when moving the prefix. Do not override its loader
 path with another SDK. For a new pin review the installed headers, exported
 symbols, feature flags, C layouts, callback contract and failing fixtures
 before changing the hashes. Never infer ABI compatibility from the SONAME.
+
+## Scrollback experiment
+
+The source on the M2 feature branch adds a synthetic history benchmark and
+fixtures for plain, VT and HTML output. The C adapter constructs a selection
+with the verified SDK headers. Rust borrows the terminal exclusively for the
+lifetime of the formatter and caps streamed output at 32 MiB. If the sink
+fails or panics, partial output is invalid. The app has no runtime hooks for
+this experiment. The benchmark writes timings and counts only.
+
+After the SDK and the usual checks above are verified, use a release build
+for paired measurements. Run from the repository root with new output
+paths.
+
+```sh
+export CARGO_BUILD_JOBS=1
+export CARGO_TARGET_DIR="${CARGO_TARGET_DIR:-$PWD/tools/vt-harness/target}"
+cargo build --manifest-path tools/vt-harness/Cargo.toml --release --locked --offline
+bench="$CARGO_TARGET_DIR/release/alpaca-vt-harness"
+python3 -B benchmarks/scrollback.py "$bench" "$GHOSTTY_VT_PREFIX" resident.jsonl
+python3 -B benchmarks/scrollback.py "$bench" "$GHOSTTY_VT_PREFIX" compressed.jsonl --compressed
+```
+
+See [measurements](../../BENCHMARK.md#m2-offline-scrollback) for what the
+comparison covers. The C fixture checks synthetic OSC 133 events, optional
+command and status fields, and an OSC 7 working-directory report. The
+experiment does not collect commands or save real scrollback.

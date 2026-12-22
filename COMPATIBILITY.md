@@ -266,3 +266,16 @@ through GTK passed on private Wayland and Xvfb. Both opened the verified
 alpha executable under the Alpaca bus name, used its resource prefix,
 and exited with their test PTY. Physical menu appearance and display
 integration in a dedicated login remain on the manual checklist.
+
+## Offline M2 scrollback checks
+
+On both verified C VT libraries, the streamed and allocated bytes agreed
+for fixture history in plain text, VT and HTML. The fixture checks combining
+marks, CJK, emoji, truecolor and bold attributes, HTML escaping, preserved
+or joined soft wraps, resize/reflow, and empty alternate-screen history
+with primary restoration. A complete compression pass preserved the same
+fixture bytes. A separate synthetic C fixture received OSC 133 phases with
+and without optional command and status fields, and read the latest OSC 7
+directory. These tests exercise the offline checker. Live scrollback
+export timing, history access during concurrent output and command metadata
+association with retained rows remain open.
