@@ -1,0 +1,2 @@
+A Wayland export rehearsal returned the follow-up PTY key but no export path on the first candidate. The report contains the completed baseline trial only.
+The Xvfb long-resident batch stopped before pair 8 because the Wayland helper was imported by the isolated Python child. The archived report joins all seven complete pairs and the three valid pairs from the continuation.

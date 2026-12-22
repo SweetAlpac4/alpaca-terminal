@@ -1,0 +1,115 @@
+{
+  "provenance": [
+    "source=a1cbbd8249481a261761b786f29f99120b8fec22",
+    "upstream=83fb95624b0439ee660c2679b43b38c8b63769cd",
+    "environment=sha256:10658d6b259fc7becc718bf40ea802140e2b25069343231ec82ee3fed7b3b2bb",
+    "base=ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+    "infrastructure=sha256:e43e65df0c81d441269106bea05100e182db983ad3eed8739884b7186c07e12d",
+    "tree=17ed71def15d725927f169a9cdcbb3134ee1dce2",
+    "d5455bd8a3f355b79bf4294dd1d85c19f505fb3295effbb590379084c321cef6  scripts/alpaca/tools.sh",
+    "f34dd0801b0d7004d12788abe99c6997756699ffaeb14f2804e18d14bbaae76f  scripts/alpaca/build.sh",
+    "d336cc3ea5ffda6153dde382c8a52d27f7169742ece8140e077047c8272c7fcb  .github/workflows/linux.yml",
+    "0.17.0",
+    "0.20.4",
+    "rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)"
+  ],
+  "manifest": [
+    "6a045b024ae690dc6baa44d07f634b9633b5df99feb6fe7069da2bee532218cf  app.tar.gz",
+    "5846ff35297159dd72975ca5413bd23b54a8d8dd7e6d88dfee3c2da3d5e39a59  NOTICES.tar.gz",
+    "2612f5a236f507ea802e2edd21494629f471a93e688084d6568af6906ed62c5e  provenance.txt",
+    "5a4d7c8e0a71145304f52453464b7a0cc0a1ff7b5d7431f50e13eb5aaf315e23  packages.tsv",
+    "cf72627ff81aef345d0a9f3807eb80f1035e0f80fe2932d12d94efc02fd68104  os-release"
+  ],
+  "seal": "1a67cd4754e00b4da8745198ea36145b120ab7527109dcab28ab101653b08745  SHA256SUMS",
+  "stages": [
+    {
+      "stage": "app",
+      "phase": "start",
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 15010324,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 10803412,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "704077824",
+          "memory.peak": "706785280",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    },
+    {
+      "stage": "app",
+      "phase": "end",
+      "status": 0,
+      "elapsed_seconds": 269.229848223,
+      "user_seconds": 310.686257,
+      "system_seconds": 19.671312,
+      "max_child_rss_kib": 1357460,
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 14900352,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 10518480,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "2997436416",
+          "memory.peak": "4303691776",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    }
+  ],
+  "executable_sha256": "b643e22290878106f5d2b165d89dd18b02c80a53dd4a5a3a260f466786638bb0",
+  "remote_smoke_identity_input": [
+    {
+      "binary": "alpaca-terminal",
+      "exit_status": 0,
+      "spans": {
+        "primary": {
+          "cyan": 420,
+          "red": 0,
+          "green": 0
+        },
+        "kitty": {
+          "cyan": 0,
+          "red": 882,
+          "green": 882
+        },
+        "restored": {
+          "cyan": 420,
+          "red": 0,
+          "green": 0
+        }
+      }
+    },
+    {
+      "app_id": "io.github.SweetAlpac4.AlpacaTerminal",
+      "independent_owners": 1,
+      "config": "isolated"
+    },
+    {
+      "binary": "alpaca-terminal",
+      "mouse": "\u001b[<0;15;7M\u001b[<0;15;7m",
+      "key": "\u001b[97u",
+      "selection_copy_paste": true
+    }
+  ],
+  "remote_sdk_tests": 12,
+  "local_focused_vt_tests": 40,
+  "xmllint_package": "libxml2-utils\t2.15.2+dfsg-0.1ubuntu0.3"
+}

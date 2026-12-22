@@ -624,3 +624,55 @@ Controls also showed a median 5.04 MiB increase. These results establish
 the cost of the production action on the current verified build. The
 offline candidate timings cover the formatter and file writer and have
 a separate measurement boundary.
+
+### Native GTK preserved-page comparison
+
+The reference is the verified develop artifact at `1c5641488`. The
+candidate artifact is built from `a1cbbd824` with both GTK display
+backends. The isolated Xvfb driver uses the production paste action and
+the same fixture, fresh profile, display size, software GL settings and
+filesystem for both executables. It alternates reference-first and
+candidate-first pairs. The compression-enabled cases use a 1.5-second
+settling interval with the normal application compressor.
+
+The driver times from before xdotool injection to path receipt and to
+the following Ctrl+G reply from the synthetic child. Input figures
+include the injection helper and GTK event dispatch. Active append
+throughput ends at the parser's cursor-report fence. The active
+overwrite fixture exercises concurrent PTY parsing with fixed history
+bytes. The active append fixture can capture different prefixes,
+depending on where the mutex is acquired. Byte parity is required for
+the idle and overwrite comparisons. The harness deletes each consumed
+test export, checks private permissions, and verifies child exit.
+
+The production reference executable has no lock probe. Lock timings use
+the candidate executable in both `live` and `preserved` probe modes.
+The probe measures just after acquisition to just before release and
+logs after unlocking. The ordinary baseline/candidate runs leave the
+probe off. CPU comes from terminal process ticks. Sampled PSS comes from
+`smaps_rollup`. Incremental and retained PSS subtract that launch's
+pre-export reading. Peaks can fall between samples. The p95 is the
+nearest-rank observation and can coincide with the maximum in short
+series.
+
+```sh
+bash benchmarks/run-native-export.sh VERIFIED_APP CANDIDATE_APP NEW_OUTPUT
+python3 -B benchmarks/summarize-native-export.py NEW_OUTPUT
+```
+
+#### Rejected per-page mapping
+
+The first GTK integration at `a1cbbd824` allocated and freed one
+mapping per compressed page. Its [raw reports](benchmarks/n100-20261222/m2-native-per-page)
+show a large memory reduction alongside a latency regression. Ten
+compressed idle pairs showed median incremental peak PSS of 47.11 and
+0.41 MiB (develop and first candidate). Median export completion was
+104.76 and 192.28 ms. Median input latency was 106.36 and 197.96 ms.
+The traced live/preserved comparison in the same executable held the
+mutex for medians of 91.50 and 190.60 ms.
+
+In twenty active append pairs, median input latency increased from
+108.51 to 208.69 ms, and p95 increased from 119.82 to 238.74 ms.
+Median PTY throughput fell from 19.59 to 11.21 MiB/s. This
+implementation failed the responsiveness gate. The next candidate
+reuses a single aligned mapping between compressed pages.
