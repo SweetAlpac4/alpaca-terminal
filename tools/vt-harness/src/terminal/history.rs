@@ -15,6 +15,8 @@ struct Writer {
 }
 
 unsafe extern "C" {
+    #[cfg(test)]
+    fn alpaca_history_page_end(term: Handle, first: u32, end: *mut u32) -> i32;
     fn alpaca_history_new(
         term: Handle,
         emit: i32,
@@ -381,5 +383,37 @@ mod tests {
         assert!(History::new_range(&mut terminal, Format::Plain, true, 0, 1)
             .unwrap()
             .is_none());
+    }
+
+    #[test]
+    fn physical_page_windows_need_cross_page_linebreak_state() {
+        let mut terminal = Terminal::new(80, 24).unwrap();
+        terminal.set_scrollback_budget(12_000_000).unwrap();
+        terminal.feed(&b"hard break\r\n".repeat(2400)).unwrap();
+        terminal.feed(&[b'w'; 80].repeat(2400)).unwrap();
+        terminal.feed(&b"\r\n".repeat(32)).unwrap();
+        let whole = dump(&mut terminal, Format::Plain, true);
+        let mut windows = Vec::new();
+        let mut row = 0;
+        loop {
+            let mut end = 0;
+            // SAFETY: this synchronous metadata lookup holds an exclusive
+            // terminal borrow. The C helper returns a row, never a node.
+            check(unsafe { alpaca_history_page_end(terminal.handle.as_ptr(), row, &mut end) })
+                .unwrap();
+            if end == row {
+                break;
+            }
+            let mut bytes = Vec::new();
+            let mut page = History::new_range(&mut terminal, Format::Plain, true, row, end - row)
+                .unwrap()
+                .unwrap();
+            page.stream(&mut bytes).unwrap();
+            windows.push(bytes);
+            row = end;
+        }
+        assert!(windows.len() > 2);
+        assert_ne!(windows.concat(), whole);
+        assert_ne!(windows.join(&b'\n'), whole);
     }
 }

@@ -2,6 +2,40 @@
 // header. The caller owns the terminal borrow until the formatter is freed.
 #include <ghostty/vt/formatter.h>
 
+// Diagnostic for this pinned SDK only. Compare opaque node identities within
+// one terminal borrow. The caller receives a row boundary, never a node.
+GhosttyResult alpaca_history_page_end(GhosttyTerminal terminal, uint32_t first, uint32_t *end) {
+    size_t rows = 0;
+    GhosttyResult rc = ghostty_terminal_get(terminal, GHOSTTY_TERMINAL_DATA_SCROLLBACK_ROWS, &rows);
+    if (rc != GHOSTTY_SUCCESS) return rc;
+    if (rows > UINT32_MAX) return GHOSTTY_LIMIT_EXCEEDED;
+    if (first >= rows) {
+        *end = first;
+        return GHOSTTY_SUCCESS;
+    }
+
+    GhosttyGridRef start = GHOSTTY_INIT_SIZED(GhosttyGridRef);
+    GhosttyPoint point = {
+        .tag = GHOSTTY_POINT_TAG_HISTORY,
+        .value.coordinate = {.y = first},
+    };
+    rc = ghostty_terminal_grid_ref(terminal, point, &start);
+    if (rc != GHOSTTY_SUCCESS) return rc;
+    uint32_t lo = first + 1;
+    uint32_t hi = (uint32_t)rows;
+    while (lo < hi) {
+        uint32_t mid = lo + (hi - lo) / 2;
+        GhosttyGridRef ref = GHOSTTY_INIT_SIZED(GhosttyGridRef);
+        point.value.coordinate.y = mid;
+        rc = ghostty_terminal_grid_ref(terminal, point, &ref);
+        if (rc != GHOSTTY_SUCCESS) return rc;
+        if (ref.node == start.node) lo = mid + 1;
+        else hi = mid;
+    }
+    *end = lo;
+    return GHOSTTY_SUCCESS;
+}
+
 GhosttyResult alpaca_history_new(GhosttyTerminal terminal,
                                  int32_t emit,
                                  bool unwrap,
