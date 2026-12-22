@@ -15,6 +15,7 @@ fn main() {
         include.clone(),
         "../../include/ghostty".into(),
         "abi.c".into(),
+        "keyboard.c".into(),
         "verify.py".into(),
     ] {
         println!("cargo:rerun-if-changed={}", path.display());
@@ -51,6 +52,32 @@ fn main() {
         generated.status
     );
     fs::write(out.join("constants.rs"), generated.stdout).unwrap();
+    let object = out.join("keyboard.o");
+    assert!(Command::new("cc")
+        .args([
+            "-std=c2x",
+            "-O2",
+            "-Wall",
+            "-Werror",
+            "-c",
+            "keyboard.c",
+            "-I"
+        ])
+        .arg(&include)
+        .arg("-o")
+        .arg(&object)
+        .status()
+        .unwrap()
+        .success());
+    assert!(Command::new("ar")
+        .arg("crs")
+        .arg(out.join("libalpaca_keyboard.a"))
+        .arg(object)
+        .status()
+        .unwrap()
+        .success());
+    println!("cargo:rustc-link-search=native={}", out.display());
+    println!("cargo:rustc-link-lib=static=alpaca_keyboard");
     println!("cargo:rustc-link-search=native={}", lib.display());
     println!("cargo:rustc-link-lib=dylib=ghostty-vt");
     println!("cargo:rustc-link-arg=-Wl,-rpath,{}", lib.display());

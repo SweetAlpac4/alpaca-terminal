@@ -1,5 +1,5 @@
 // Pinned x86-64 Linux ABI. Compile and run before building any Rust code.
-#include <ghostty/vt/terminal.h>
+#include <ghostty/vt/key.h>
 #include <stdio.h>
 
 #define CHECK(symbol, signature) \
@@ -20,6 +20,25 @@ CHECK(&ghostty_terminal_vt_write, void (*)(GhosttyTerminal, const uint8_t *, siz
 CHECK(&ghostty_terminal_get, GhosttyResult (*)(GhosttyTerminal, GhosttyTerminalData, void *));
 CHECK(&ghostty_terminal_set, GhosttyResult (*)(GhosttyTerminal, GhosttyTerminalOption, const void *));
 CHECK((GhosttyTerminalWritePtyFn)0, void (*)(GhosttyTerminal, void *, const uint8_t *, size_t));
+
+LAYOUT(GhosttyKeyEncoder, 8);
+LAYOUT(GhosttyKeyEvent, 8);
+LAYOUT(GhosttyKeyAction, 4);
+LAYOUT(GhosttyKey, 4);
+LAYOUT(GhosttyMods, 2);
+CHECK(&ghostty_key_encoder_new, GhosttyResult (*)(const GhosttyAllocator *, GhosttyKeyEncoder *));
+CHECK(&ghostty_key_encoder_free, void (*)(GhosttyKeyEncoder));
+CHECK(&ghostty_key_encoder_setopt_from_terminal, void (*)(GhosttyKeyEncoder, GhosttyTerminal));
+CHECK(&ghostty_key_encoder_encode, GhosttyResult (*)(GhosttyKeyEncoder, GhosttyKeyEvent, char *, size_t, size_t *));
+CHECK(&ghostty_key_event_new, GhosttyResult (*)(const GhosttyAllocator *, GhosttyKeyEvent *));
+CHECK(&ghostty_key_event_free, void (*)(GhosttyKeyEvent));
+CHECK(&ghostty_key_event_set_action, void (*)(GhosttyKeyEvent, GhosttyKeyAction));
+CHECK(&ghostty_key_event_set_key, void (*)(GhosttyKeyEvent, GhosttyKey));
+CHECK(&ghostty_key_event_set_mods, void (*)(GhosttyKeyEvent, GhosttyMods));
+CHECK(&ghostty_key_event_set_consumed_mods, void (*)(GhosttyKeyEvent, GhosttyMods));
+CHECK(&ghostty_key_event_set_utf8, void (*)(GhosttyKeyEvent, const char *, size_t));
+CHECK(&ghostty_key_event_set_composing, void (*)(GhosttyKeyEvent, bool));
+CHECK(&ghostty_key_event_set_unshifted_codepoint, void (*)(GhosttyKeyEvent, uint32_t));
 
 // A real allocation failure without creating memory pressure.
 static void *deny(void *ctx, size_t n, uint8_t align, uintptr_t ra) { return NULL; }
@@ -44,5 +63,15 @@ int main(void) {
     EMIT(CURSOR_X, GHOSTTY_TERMINAL_DATA_CURSOR_X);
     EMIT(CURSOR_Y, GHOSTTY_TERMINAL_DATA_CURSOR_Y);
     EMIT(PROCESSING_ERROR, GHOSTTY_TERMINAL_DATA_VT_PROCESSING_ERROR);
+    EMIT(KEY_A, GHOSTTY_KEY_A);
+    EMIT(KEY_C, GHOSTTY_KEY_C);
+    EMIT(KEY_UNKNOWN, GHOSTTY_KEY_UNIDENTIFIED);
+    EMIT(KEY_UP, GHOSTTY_KEY_ARROW_UP);
+    EMIT(ACTION_PRESS, GHOSTTY_KEY_ACTION_PRESS);
+    EMIT(ACTION_RELEASE, GHOSTTY_KEY_ACTION_RELEASE);
+    EMIT(ACTION_REPEAT, GHOSTTY_KEY_ACTION_REPEAT);
+    EMIT(MOD_SHIFT, GHOSTTY_MODS_SHIFT);
+    EMIT(MOD_CTRL, GHOSTTY_MODS_CTRL);
+    EMIT(OUT_OF_SPACE, GHOSTTY_OUT_OF_SPACE);
     return 0;
 }

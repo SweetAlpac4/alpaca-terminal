@@ -1,4 +1,6 @@
-//! Private bindings for the six signatures checked by abi.c.
+//! Private VT bindings checked by abi.c.
+
+pub mod keyboard;
 use std::ffi::c_void;
 use std::ptr::{self, NonNull};
 

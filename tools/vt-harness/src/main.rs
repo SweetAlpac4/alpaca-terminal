@@ -73,8 +73,15 @@ fn main() -> Result<(), String> {
             t.cursor().map_err(|e| format!("{e:?}"))?,
             hex(t.replies())
         );
+    } else if args.len() == 1 && args[0] == "--input-check" {
+        terminal::keyboard::check_fixture()?;
+        println!(r#"{{"keyboard_fixture":"passed"}}"#);
+    } else if args.len() == 1 && args[0] == "--input-benchmark" {
+        terminal::keyboard::measure()?;
     } else {
-        return Err("usage: alpaca-vt-harness [--stdin]".into());
+        return Err(
+            "usage: alpaca-vt-harness [--stdin | --input-check | --input-benchmark]".into(),
+        );
     }
     Ok(())
 }
