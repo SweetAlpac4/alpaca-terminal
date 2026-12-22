@@ -58,14 +58,13 @@ job and crate if coverage does not justify maintenance.
 
 ### M2 — Read-only export and input experiments
 
-The scrollback feature branch verifies SDK streaming and measures the Zig
-preserved-page path. [Offline trials](BENCHMARK.md#preserved-zig-pages)
-retain formatter state across physical pages and show a memory benefit
-for compressed history. The existing GTK action is the
-[application reference](BENCHMARK.md#m2-production-zig-export-reference).
-The next guarded GTK trial must establish byte parity, lock time, PTY
-throughput and input latency under the same workload. Keep whole-output
-staging in the experiment given its resident-history overhead.
+The scrollback feature branch validates Zig preserved-page export in
+GTK. [Native trials](BENCHMARK.md#reusable-aligned-mapping) match the
+production file bytes and show lower peak PSS and shorter lock holds on
+compressed history. Retain the resident tail measurements and follow
+up with matched physical-session and slow-filesystem trials before
+broader promotion. Whole-output staging stays offline given its
+resident-history overhead.
 
 Start in the checker. Snapshot only dirty data within the API's validity window.
 Compare output fidelity and bytes copied against upstream. Replay key releases,

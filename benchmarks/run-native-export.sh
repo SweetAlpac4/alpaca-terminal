@@ -39,7 +39,7 @@ run writer-failure "$candidate" --rows 512 --pairs 2 \
 # then compare both lock durations with the same traced candidate executable.
 compare short-resident --rows 512 --pairs 8 --recovery 1
 compare short-compressed --rows 512 --compressed --pairs 8 --recovery 1
-compare long-resident --pairs 10 --recovery 1 5
+compare long-resident --pairs 10 --recovery 1
 compare long-compressed --compressed --pairs 10 --recovery 1 5
 compare active-compressed --compressed --active --pairs 20 --recovery 1
 run lock-resident "$candidate" --candidate "$candidate" --reference-probe live \

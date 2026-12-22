@@ -17,6 +17,8 @@ def distribution(values):
 def summarize(report):
     with report.open() as rows:
         meta = json.loads(next(rows))
+        if "cpu_tick_rate" not in meta:
+            return None
         ticks = meta["cpu_tick_rate"]
         variants = defaultdict(lambda: defaultdict(list))
         for line in rows:
@@ -45,7 +47,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     args = parser.parse_args()
-    print(json.dumps({path.stem: summarize(path) for path in sorted(args.directory.glob("*.jsonl"))}, indent=2))
+    reports = {}
+    for path in sorted(args.directory.glob("*.jsonl")):
+        result = summarize(path)
+        if result is not None:
+            reports[path.stem] = result
+    print(json.dumps(reports, indent=2))
 
 
 if __name__ == "__main__":

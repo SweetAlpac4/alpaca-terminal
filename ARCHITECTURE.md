@@ -473,8 +473,7 @@ The offline Zig experiment shares PageListFormatter's traversal and
 trailing state. It acquires each page under one mutex, formats it, then
 releases its scratch storage before walking to the next page. The
 wide-character endpoint lookup also uses a preserved page. Resident
-pages are borrowed only during the locked traversal. The existing
-application action still uses the live-page path.
+pages are borrowed only during the locked traversal.
 
 The staging variant keeps the same continuous traversal and writes owned
 formatted bytes after unlock. The file writer needs neither a pin nor a
@@ -485,3 +484,29 @@ output and formatting still holds the mutex. The
 resident history. Keep whole-output staging in the experiment only.
 Releasing between bounded windows still requires a validated history
 revision and a policy for concurrent mutation or eviction.
+
+### GTK file export
+
+Screen, history and selection file actions use the shared
+`PageListFormatter` for selection geometry, styles and trailing state.
+A history selection starts and ends under the renderer mutex, as do
+the active-screen check and color lookups. The same lock serializes PTY
+output, pruning, resize and compression until formatting finishes.
+Resident pages are borrowed. Compressed pages use an aligned scratch
+mapping that grows only when a larger page is encountered. Each decode
+view ends before the buffer is reused. The exporter needs no
+history-sized allocation.
+
+File creation, the final buffered flush and path delivery occur outside
+the mutex. Buffer spills during formatting can still block while it is
+held. Releasing the lock for each spill would expose borrowed page and
+palette data to mutations. The whole-output staging experiment paid a
+memory and throughput cost. Keep the 4 KiB writer and the continuous
+locked capture until a bounded, owned snapshot has comparable evidence.
+
+The GTK binding is synchronous. Close and resize events from its main
+loop wait for the binding to return. A decode allocation failure or any
+writer error unwinds through the same lock and temporary-file cleanup.
+The completed file is retained only after successful path delivery. The
+Linux `ALPACA_EXPORT_PROBE` modes `live`, `preserved` and `oom` support
+private trial comparisons of mutex duration and allocation failure.

@@ -627,9 +627,9 @@ a separate measurement boundary.
 
 ### Native GTK preserved-page comparison
 
-The reference is the verified develop artifact at `1c5641488`. The
-candidate artifact is built from `a1cbbd824` with both GTK display
-backends. The isolated Xvfb driver uses the production paste action and
+The reference is the verified develop artifact at `1c5641488`. Both
+candidate artifacts build both GTK display backends. The isolated Xvfb
+driver uses the production paste action and
 the same fixture, fresh profile, display size, software GL settings and
 filesystem for both executables. It alternates reference-first and
 candidate-first pairs. The compression-enabled cases use a 1.5-second
@@ -676,3 +676,73 @@ In twenty active append pairs, median input latency increased from
 Median PTY throughput fell from 19.59 to 11.21 MiB/s. This
 implementation failed the responsiveness gate. The next candidate
 reuses a single aligned mapping between compressed pages.
+
+#### Reusable aligned mapping
+
+The revised GTK artifact at `038b0421b` reuses one scratch mapping
+while preserving the cold pages. [Raw reports](benchmarks/n100-20261222/m2-native-reused)
+include the exact executable hashes, source provenance and resource
+samples. The long idle VT fixtures matched develop byte for byte,
+including all page-boundary color escapes. The selection HTML, resized
+and pruned plain history, full screen, repeated actions, alternate-screen
+empty-history behavior and the concurrent overwrite fixture passed.
+Both injected failure modes left no partial file and accepted the
+next PTY key. Two accelerated Wayland export pairs also matched bytes.
+
+Each table cell gives reference → candidate. Memory is median MiB.
+Timing is in ms. The input measurement is p50 / p95 / maximum.
+
+| Idle history | Pairs | Peak PSS | Incremental peak PSS | Retained at 1 s | Export p50 | Input p50 / p95 / max | CPU p50 |
+|---|---:|---:|---:|---:|---:|---|---:|
+| Short resident | 8 | 227.70 → 227.49 | 0.03 → 0.03 | 5.04 → 5.03 | 17.32 → 11.93 | 21.98 / 35.39 / 35.39 → 15.87 / 33.24 / 33.24 | 40 → 40 |
+| Short compressed | 8 | 228.47 → 228.00 | 0.41 → 0.03 | 5.03 → 5.03 | 17.59 → 17.85 | 23.00 / 38.27 / 38.27 → 21.99 / 29.52 / 29.52 | 40 → 40 |
+| Long resident | 10 | 274.88 → 274.84 | 0.03 → 0.03 | 5.04 → 5.05 | 84.79 → 87.29 | 86.51 / 94.87 / 94.87 → 89.17 / 105.35 / 105.35 | 145 → 155 |
+| Long compressed | 10 | 274.33 → 227.62 | 47.11 → 0.41 | 5.04 → 5.05 | 107.17 → 84.24 | 109.57 / 121.46 / 121.46 → 86.65 / 104.63 / 104.63 | 170 → 140 |
+
+At five seconds, long compressed median retained PSS was 5.05 MiB
+above pre-export for both builds. The largest memory difference is
+the working set during cold export. Native Wayland comparisons have
+different grid dimensions and use paced virtual keys. Their timings
+are scoped to functional parity.
+
+A fresh ten-pair resident rerun reversed the median input timing
+difference, from 87.36 ms on develop to 85.62 ms on the candidate.
+Combined across twenty resident pairs, input p50 / p95 / maximum
+was 87.05 / 92.70 / 94.87 → 86.28 / 104.25 / 105.35 ms. The tail
+increase in the executable comparison warrants separate inspection
+from the cold-history result.
+
+A twelve-pair control against develop used the revised executable's
+live-page probe. Its maximum input time was 100.49 ms against
+94.19 ms on develop. In twenty resident pairs using the same revised
+binary in both modes, live → preserved input p50 / p95 / maximum was
+80.40 / 98.09 / 109.61 → 77.03 / 89.80 / 91.54 ms. Lock holds were
+65.88 / 78.17 / 85.97 → 62.12 / 76.29 / 76.43 ms. The isolated
+formatter comparison favored preserved mode. Keep the longer observed
+resident tail in view when assessing dedicated-host results.
+
+In twenty active append pairs, median sampled peak PSS was 274.63 →
+254.96 MiB, with incremental peaks of 47.11 → 26.82 MiB. Median
+retained PSS at one second was 0.03 MiB above pre-export for both.
+Median export completion was 101.83 → 89.92 ms. Input p50 / p95 /
+maximum was 107.72 / 116.92 / 123.12 → 99.43 / 117.48 / 126.63 ms.
+Median parser-fenced throughput was 20.46 → 21.38 MiB/s, with ranges
+of 16.90–25.41 and 15.24–27.21 MiB/s. Median process CPU was 195 →
+210 ms. The paired CPU delta had a 5 ms median and a −60 to +50 ms
+range at 10 ms tick resolution. Ten pairs used more CPU on the
+candidate, eight used less, and two tied.
+
+Same-binary renderer mutex holds in eight alternating pairs per row.
+Values are median [minimum, maximum] in ms.
+
+| Long history | Live-page probe | Reusable preserved-page probe |
+|---|---:|---:|
+| Resident idle | 64.90 [45.60, 78.17] | 65.77 [54.38, 76.43] |
+| Compressed idle | 88.21 [71.89, 101.69] | 68.50 [60.82, 79.27] |
+| Compressed active | 83.16 [74.05, 91.70] | 68.15 [58.87, 73.68] |
+
+The revised source clears the tested feature-branch gates. File creation,
+final flush and path delivery already occur outside the mutex. The 4 KiB
+writer's intermediate flushes stay inside it to preserve the capture.
+These trials use tmpfs. Slow filesystem sinks and physical-session
+latency remain follow-up work before broader promotion.

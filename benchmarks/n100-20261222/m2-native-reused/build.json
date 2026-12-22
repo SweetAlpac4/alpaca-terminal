@@ -1,0 +1,226 @@
+{
+  "provenance": [
+    "source=038b0421b0652f3d884012e8db9afa418658b494",
+    "upstream=83fb95624b0439ee660c2679b43b38c8b63769cd",
+    "environment=sha256:10658d6b259fc7becc718bf40ea802140e2b25069343231ec82ee3fed7b3b2bb",
+    "base=ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd",
+    "infrastructure=sha256:902cca2d6d7310c2551a173e1298a09cf98c25a9cbe5ed4adf81fc520d2b7b17",
+    "tree=c7f076d672b70b50ada4a472f712c10d44b88da3",
+    "d5455bd8a3f355b79bf4294dd1d85c19f505fb3295effbb590379084c321cef6  scripts/alpaca/tools.sh",
+    "f34dd0801b0d7004d12788abe99c6997756699ffaeb14f2804e18d14bbaae76f  scripts/alpaca/build.sh",
+    "d336cc3ea5ffda6153dde382c8a52d27f7169742ece8140e077047c8272c7fcb  .github/workflows/linux.yml",
+    "0.17.0",
+    "0.20.4",
+    "rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)"
+  ],
+  "manifest": [
+    "7b8adf2d0546266b9394cc4253c846ca9e3d44514bc98a8a16429c51bdd3a842  app.tar.gz",
+    "fbda327aa89d1e70b446330c76a60646ae5896644ffcffc2d4376301ac5f48f3  NOTICES.tar.gz",
+    "f14667ae79b9e59df86a6e93d336a4ddfff50624eea83b980d9dc1ab2b195a68  provenance.txt",
+    "5a4d7c8e0a71145304f52453464b7a0cc0a1ff7b5d7431f50e13eb5aaf315e23  packages.tsv",
+    "cf72627ff81aef345d0a9f3807eb80f1035e0f80fe2932d12d94efc02fd68104  os-release"
+  ],
+  "seal": "61181658dc143dfb4dc3298a6293e594f19aa31a24123514d9e5cfe0f32e131a  SHA256SUMS",
+  "stages": [
+    {
+      "stage": "app",
+      "phase": "start",
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 15022948,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 10291816,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "733716480",
+          "memory.peak": "736395264",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    },
+    {
+      "stage": "app",
+      "phase": "end",
+      "status": 0,
+      "elapsed_seconds": 181.55099014500001,
+      "user_seconds": 316.479467,
+      "system_seconds": 19.172279,
+      "max_child_rss_kib": 1351332,
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 14929476,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 10058896,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "2726854656",
+          "memory.peak": "4506963968",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    },
+    {
+      "stage": "focused-vt",
+      "phase": "start",
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 14929372,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 10058896,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "2721763328",
+          "memory.peak": "4506963968",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    },
+    {
+      "stage": "focused-vt",
+      "phase": "end",
+      "status": 0,
+      "elapsed_seconds": 10.766352262000055,
+      "user_seconds": 12.091527,
+      "system_seconds": 1.169257,
+      "max_child_rss_kib": 369580,
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 14950172,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 9945976,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "2859446272",
+          "memory.peak": "4506963968",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    }
+  ],
+  "executable_sha256": "b7bb79894e1eb75a707e2ade6df0f25e9fd5af11411b94717ea79497f57bf03f",
+  "remote_smoke_identity_input": [
+    {
+      "binary": "alpaca-terminal",
+      "exit_status": 0,
+      "spans": {
+        "primary": {
+          "cyan": 420,
+          "red": 0,
+          "green": 0
+        },
+        "kitty": {
+          "cyan": 0,
+          "red": 882,
+          "green": 882
+        },
+        "restored": {
+          "cyan": 420,
+          "red": 0,
+          "green": 0
+        }
+      }
+    },
+    {
+      "app_id": "io.github.SweetAlpac4.AlpacaTerminal",
+      "independent_owners": 1,
+      "config": "isolated"
+    },
+    {
+      "binary": "alpaca-terminal",
+      "mouse": "\u001b[<0;15;7M\u001b[<0;15;7m",
+      "key": "\u001b[97u",
+      "selection_copy_paste": true
+    }
+  ],
+  "remote_focused_vt_tests": 40,
+  "remote_sdk_tests": 12,
+  "xmllint_package": "libxml2-utils\t2.15.2+dfsg-0.1ubuntu0.3",
+  "laptop": {
+    "backend_checks": {
+      "runtime-wayland": {
+        "matched_pixel_cases": [
+          "red",
+          "replace",
+          "animate",
+          "delete"
+        ],
+        "confirmed_child_exits": 12,
+        "minimum_available_kib": 2829440
+      },
+      "runtime-xwayland": {
+        "matched_pixel_cases": [
+          "red",
+          "replace",
+          "animate",
+          "delete"
+        ],
+        "confirmed_child_exits": 12,
+        "minimum_available_kib": 2834208
+      }
+    },
+    "matching_icons": 18,
+    "session": "wayland",
+    "xvfb": {
+      "smoke": {
+        "binary": "alpaca-terminal",
+        "exit_status": 0,
+        "spans": {
+          "primary": {
+            "cyan": 420,
+            "red": 0,
+            "green": 0
+          },
+          "kitty": {
+            "cyan": 0,
+            "red": 882,
+            "green": 882
+          },
+          "restored": {
+            "cyan": 420,
+            "red": 0,
+            "green": 0
+          }
+        }
+      },
+      "identity": {
+        "app_id": "io.github.SweetAlpac4.AlpacaTerminal",
+        "independent_owners": 2,
+        "config": "isolated"
+      },
+      "input": {
+        "binary": "alpaca-terminal",
+        "mouse": "\u001b[<0;15;7M\u001b[<0;15;7m",
+        "key": "\u001b[97u",
+        "selection_copy_paste": true
+      }
+    }
+  }
+}

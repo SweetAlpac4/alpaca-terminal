@@ -306,3 +306,21 @@ compressed. The long VT fixture matched the verified develop GTK
 export byte for byte when both used the same foreground and background.
 Live candidate input, concurrent reflow and cancellation remain open.
 [Preserved-page results](BENCHMARK.md#preserved-zig-pages)
+
+## GTK preserved-page export
+
+The `038b0421b` test build matched the verified develop export in
+isolated Xvfb for plain, VT and HTML fixtures. This covered hard and
+soft wraps, Unicode and styles, full screen, selection and scrollback,
+repeated exports, pruning, resize and concurrent PTY cell overwrite.
+The alternate screen produced no history file. Refusing decode storage
+and limiting the file writer each left no partial output and preserved
+PTY input. The same compressed-history fixture also matched in two
+private Intel Wayland export pairs.
+
+The candidate and pinned Ghostty matched Kitty replacement, animation
+and deletion pixels on private Intel Wayland and XWayland. Tab and split
+reflow passed and all 24 fixture child processes were gone afterwards.
+The local Xvfb smoke, identity and input checks passed. These checks use
+virtual displays and the paste-path delivery action.
+[Native reports](benchmarks/n100-20261222/m2-native-reused)

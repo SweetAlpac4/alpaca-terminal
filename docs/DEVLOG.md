@@ -512,3 +512,56 @@ version. Next work may start on the offline Rust harness only.
   latency, renderer lock timing and cancellation remain open.
 - Revert this evidence commit, `1eabbb419` and `84b24b6f0` to remove
   the experiment and records.
+
+## 2026-12-22 | M2 native GTK scrollback export
+
+- On `feat/scrollback-export`, merge `633f2a311` synchronized the
+  verified develop baseline `1c5641488` while preserving the prototype
+  history. `a1cbbd824` wired the preserved Zig formatter into the real
+  GTK action for history, screen and selection. A Linux probe records
+  mutex duration and supports live-page and allocation-failure
+  comparisons. The ordinary actions use the preserved traversal.
+- The [first native batch](../BENCHMARK.md#rejected-per-page-mapping)
+  exposed a cold-history latency regression despite a large memory
+  reduction. Long compressed median input latency increased from
+  106.36 to 197.96 ms. The same-binary probe showed a median mutex hold
+  increase from 91.50 to 190.60 ms. `038b0421b` replaces per-page
+  mappings with a lazily grown aligned buffer. The formatter keeps
+  ownership and one continuous capture under the same mutex.
+- Reused the existing Codespace, its Ubuntu 26.04 builder and all Zig
+  caches. The derivative image's package inventory adds
+  `libxml2-utils` and otherwise matches the verified develop inventory.
+  The initial and revised app builds took 269.23 and 181.55 seconds
+  with zero cgroup OOM kills. The revised filtered VT binary passed
+  40 loaded tests, including the two-cold-page fixture with one
+  permitted scratch allocation. Remote Xvfb checks and the 12 matching
+  SDK tests passed. Both archived test builds transferred with sealed
+  manifests and verified upstream and MIT provenance.
+- Corrected a Wayland helper import in the isolated Python PTY fixture
+  and resumed the interrupted resident series after seven completed
+  pairs. The Wayland fixture's paced key injection passed two native
+  export pairs with the revised candidate. The first candidate's
+  incomplete Wayland rehearsal is retained with the initial reports.
+- The revised build passed byte parity for Xvfb history, screen and
+  selection fixtures, plus repeated exports, concurrent PTY overwrite,
+  pruning and resize. Allocation refusal and the writer size limit
+  kept partial files private and removed them on failure. The local
+  Intel Wayland and XWayland wrappers matched Kitty frames and
+  confirmed all 24 fixture PTY processes exited.
+- [Ten revised compressed idle pairs](../BENCHMARK.md#reusable-aligned-mapping)
+  reduced median incremental PSS from 47.11 to 0.41 MiB and export time
+  from 107.17 to 84.24 ms. The same-binary probe showed a 68.50 ms
+  median mutex hold versus 88.21 ms on the live path. Active p95
+  input was 116.92 versus 117.48 ms across twenty pairs.
+- The revised archive's observed resident input tail was higher than
+  develop's across both ten-pair batches. The twenty-pair same-binary
+  comparison reversed that direction when isolating formatter mode.
+  Keep this discrepancy open for a dedicated host. The tested native
+  integration and reproducible evidence stay on the feature branch.
+  Next review the resident tail and test slow writer paths and a
+  physical desktop session before broader promotion. Codex assisted
+  with implementation, validation and records.
+- The Codespace API reported `Shutdown`; the primary CLI account
+  was restored. Test binaries remain in private prefixes. For rollback
+  revert the integration and follow-up code in reverse order,
+  `038b0421b` then `a1cbbd824`.
