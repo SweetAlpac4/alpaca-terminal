@@ -275,3 +275,14 @@ Wayland and 1,815 on XWayland. All 24 recorded PTY children were gone at
 recheck and both wrappers returned zero. These short trials supplement
 the earlier alpha evidence. Physical display and long-session coverage
 remain open. [Raw reports](benchmarks/n100-20261222).
+
+## Offline input adapter checks
+
+The pinned SDK probe checked the same legacy arrow, application cursor
+mode, Ctrl+C and Kitty press/release sequences observed on the verified
+Ghostty and Alpaca GTK artifacts under private Xvfb. It also checks
+synthetic repeat, composition suppression, committed UTF-8, consumed
+modifiers and an undersized destination. Those synthetic events start
+after platform key construction. The probe has yet to cover actual IME
+composition, modifier changes during focus transfer, mouse capture,
+bracketed paste or Wayland interaction. [Raw PTY bytes](benchmarks/n100-20261222/input/gtk-x11.jsonl)

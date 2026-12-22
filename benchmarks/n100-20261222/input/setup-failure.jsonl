@@ -1,0 +1,1 @@
+{"fixture":"gtk-x11","result":"failed","observation":"reference child exited without a report in the expected temporary directory","recovery":"pass an absolute report path, preserve child exceptions and reproduce the private tool environment"}

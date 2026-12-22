@@ -378,3 +378,30 @@ interruption a matching desktop-only entry can be completed or removed.
 Both reject mismatches. The Rust build uses the standard library plus
 Linux libc calls for directory locking, user identity and executability.
 See [build and recovery](tools/launcher-registration/README.md).
+
+## Offline keyboard encoder pilot
+
+GTK translates keycodes and keyvals, tracks repeat and modifier consumption,
+and filters input through GtkIMMulticontext. Preedit and commit have
+different lifetimes. The GTK bridge supplies the translated event to
+Surface.keyCallback. Surface applies shortcuts, keyboard-disabled modes
+and focus policies before encoding. Surface.encodeKeyOpts snapshots
+options under the renderer mutex, then the existing Zig encoder writes
+to the PTY request buffer. Focus loss can synthesize releases. Direct
+text and paste are separate routes and bracketed paste is applied from
+the live terminal mode after paste safety and confirmation checks.
+
+Mouse input has its own capture, selection and position policy. The mouse
+encoder needs live tracking modes and grid geometry. A key encoder alone
+does not cover those decisions. Kitty keyboard flags are part of active
+screen state, so synchronizing a stale snapshot can change what gets sent
+to the application across mode changes or screen switches.
+
+The isolated Rust boundary starts after GTK event construction. It owns
+the SDK's encoder and event handles, uses static fixture text and gives
+the SDK a bounded caller-owned buffer. A separate mode refresh copies live
+options from an exclusively owned, thread-confined VT terminal. It uses
+the same Zig key encoder the native Surface calls. It does not implement
+a GTK IME, shortcuts, mouse capture, paste, focus transitions or a renderer
+mutex. The C batch control isolates loop and call-path costs with the
+same shared library and already-created objects.

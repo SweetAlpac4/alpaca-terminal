@@ -50,3 +50,13 @@ Rebuild the harness when moving the prefix. Do not override its loader
 path with another SDK. For a new pin review the installed headers, exported
 symbols, feature flags, C layouts, callback contract and failing fixtures
 before changing the hashes. Never infer ABI compatibility from the SONAME.
+
+## Keyboard encoder experiment
+
+On the input feature branch, run `alpaca-vt-harness --input-check` for
+the fixed SDK fixture or `--input-benchmark` from an optimized build for
+the paired caller timings. Both commands use synthetic events and verified
+headers. The timing control runs the same SDK operation in a C loop.
+`scripts/alpaca/x11.sh python3 -B benchmarks/key-pty.py BINARY` checks
+the overlapping byte sequences through a verified Linux GUI artifact
+in a private Xvfb and PTY. [Measurements](../../BENCHMARK.md#offline-keyboard-encoder-pilot)

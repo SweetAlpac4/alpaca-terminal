@@ -423,3 +423,26 @@ measurements describe the optional registration process only.
 include artifact hashes, resource samples and per-process memory data.
 Reproduce with `python3 -B benchmarks/registration-timing.py RUST PREVIOUS CURRENT NEW_OUTPUT --work SCRATCH`.
 Put SCRATCH on the same filesystem for both candidates.
+
+## Offline keyboard encoder pilot
+
+Each of twelve rotated blocks ran 200,000 repeats of the same Kitty key
+event per mode on the N100. All calls encoded the same bytes, using the
+verified alpha SDK and a 64-byte destination. C and Rust reused the same
+encoder and event handles. Cached runs synchronized options once before
+timing. Refresh runs copied options from the same resident terminal before
+each event. The only clock wraps the loop, and output lengths are checked.
+
+| Caller and mode | ns/event median [min, max] |
+|---|---:|
+| Native C loop, cached | 58.30 [53.76, 63.07] |
+| Per-event Rust call, cached | 59.43 [54.77, 63.23] |
+| Native C loop, mode refresh | 63.71 [60.62, 70.75] |
+| Per-event Rust calls, mode refresh | 61.93 [58.12, 67.90] |
+
+The paired cached Rust minus C difference was +0.57 [-3.07, 6.62]
+ns/event. Rust mode refresh added a paired median of +2.49
+[-1.30, 7.65] ns/event. The signs vary. This benchmark includes loop
+and wrapper cost and no lock acquisition, GTK event processing or PTY
+write. It cannot quantify real synchronization contention or support
+a latency improvement claim. [Raw microbenchmark](benchmarks/n100-20261222/input/encoder.jsonl)

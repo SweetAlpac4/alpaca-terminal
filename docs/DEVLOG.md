@@ -367,3 +367,29 @@ version. Next work may start on the offline Rust harness only.
   animation and zero colored spans after deletion. Minimum available
   memory in the passing captures was 2,644,300 KiB. Revert this
   documentation commit to drop the follow-up records.
+
+## 2026-12-22 | Offline input adapter pilot
+
+- Started `feat/input-adapter` from clean develop d6ac5d359 after
+  documenting the M2 fidelity and native build blockers. At 6a2ebe544,
+  added checked key-event and encoder bindings, fixture byte comparisons
+  and a C-loop control. [SDK CI 51044783701](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51044783701)
+  passed formatting, Clippy, seven tests, build and ctypes replay.
+  The Rust ownership stays within a separate developer process.
+- Verified six grouped cases on each of the verified Ghostty and Alpaca
+  GTK/Xvfb artifacts. The first manual pair passed. A repeat in a reduced
+  tool environment exited without a reference result. Made the report
+  path absolute, preserved child errors and repeated in the private tool
+  environment. The saved pair matched. No installed terminal or clipboard
+  was used. See the [byte records](../benchmarks/n100-20261222/input).
+- The N100 [rotated encoder trials](../BENCHMARK.md#offline-keyboard-encoder-pilot)
+  measured 58.30 ns/event in the cached C loop and 59.43 with per-event
+  Rust calls. Copying terminal options each time cost a paired median
+  +2.49 ns in Rust. This does not include the native mutex or frontend
+  queue. No meaningful runtime speedup has been demonstrated.
+- Leave this independently reversible on the feature branch. A future
+  runtime candidate needs real Wayland/IME, focus and mouse or paste
+  evidence appropriate to its scope, plus a provisioned exact app build
+  and input/throughput measurements under load. Revert the evidence,
+  PTY wrapper follow-up and 6a2ebe544 to remove the pilot. Codex assisted
+  with the implementation and tests.

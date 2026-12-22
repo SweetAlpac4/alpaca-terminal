@@ -64,6 +64,11 @@ compose, paste, mouse capture and Kitty negotiation through both paths. Gate on
 byte-equivalent replies, unchanged latency and a demonstrated benefit. Keep
 native paths selectable and discard any adapter that fails.
 
+An [offline keyboard pilot](ARCHITECTURE.md#offline-keyboard-encoder-pilot)
+on a separate branch verifies the existing encoder's bytes over the proposed
+boundary. Live mode refresh has a small measured SDK cost. GTK and renderer
+synchronization still need an application-level comparison before promotion.
+
 ### M3 — Native frontend feasibility
 
 First obtain a supported Linux surface boundary or explicitly cost a narrow
