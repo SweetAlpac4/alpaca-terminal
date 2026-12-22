@@ -381,3 +381,45 @@ compare correctness only. The production experiment proposed in
 [the roadmap](ROADMAP.md#first-production-candidate) has its own
 installation workload. Do not use the terminal startup table to infer
 an installer speedup.
+
+## Launcher registration
+
+Twelve alternating pairs on the N100 used separate disposable homes on ext4.
+Both implementations used the same two verified alpha trees, one from the
+published archive and one from the alpha CI archive. The paths differed and
+the terminal binaries had the same hash. Python 3.14.4, Rust 1.99.1 and
+desktop-file-utils 0.28 ran with four CPUs. Available RAM stayed above
+2,388,192 KiB during the paired trials. There was no cold boot or cache flush.
+First use here means an empty registration profile.
+
+Wall and CPU times are medians in ms [minimum, maximum]. Replacement and
+rollback each include both the removal and installation invocation.
+
+| Phase | Python wall | Rust wall | Python CPU | Rust CPU |
+|---|---:|---:|---:|---:|
+| First install | 81.51 [69.34, 102.13] | 10.44 [7.97, 13.06] | 75.58 [64.26, 95.06] | 5.43 [3.55, 8.33] |
+| First removal | 70.39 [67.28, 86.30] | 3.85 [3.01, 5.36] | 66.81 [64.37, 81.08] | 1.69 [1.06, 3.00] |
+| Warm install | 76.37 [72.10, 88.20] | 10.66 [7.26, 19.54] | 70.62 [67.01, 81.68] | 6.04 [3.35, 9.94] |
+| Replacement | 152.61 [141.48, 163.75] | 15.04 [10.63, 19.57] | 143.04 [132.91, 154.41] | 8.10 [4.48, 11.16] |
+| Rollback | 145.92 [143.26, 169.23] | 15.41 [12.01, 19.21] | 137.29 [134.70, 156.87] | 8.12 [5.58, 11.18] |
+| Removal after rollback | 73.79 [66.24, 77.34] | 4.97 [3.44, 5.67] | 69.90 [63.16, 74.22] | 2.22 [1.48, 2.73] |
+
+CPU uses wait4 and includes the reaped desktop validator. The sampled
+helper-only warm-install peaks were 9,483.5 [9,470, 9,504] KiB PSS and
+8,748 [8,744, 8,776] KiB USS for Python. Rust recorded 520.5 [513, 541] KiB
+PSS and 508 [500, 528] KiB USS. All 192 invocations yielded at least one
+reading. Short memory peaks can fall between smaps_rollup reads.
+USS sums private pages. The validator's mappings are excluded.
+
+The stripped executable was 426,104 bytes or 205,450 bytes compressed with
+gzip level 9. The Python file was 6,842 bytes or 2,285 bytes compressed.
+The latter size excludes the interpreter. Rust ran with a validator-only
+PATH and uses libc, libgcc_s and the system loader. The app archive still
+uses the Python helper by default. Both helpers completed every measured
+operation and all 80 injected interruption or error cases recovered. These
+measurements describe the optional registration process only.
+
+[Raw paired samples](benchmarks/n100-20261222/registration.jsonl)
+include artifact hashes, resource samples and per-process memory data.
+Reproduce with `python3 -B benchmarks/registration-timing.py RUST PREVIOUS CURRENT NEW_OUTPUT --work SCRATCH`.
+Put SCRATCH on the same filesystem for both candidates.

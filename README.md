@@ -48,6 +48,9 @@ python3 scripts/alpaca/desktop.py install /absolute/path/to/app
 python3 scripts/alpaca/desktop.py uninstall /absolute/path/to/app
 ```
 
+The standalone Rust helper is an optional alternative for x86-64 Linux.
+See [build and recovery](tools/launcher-registration/README.md).
+
 Shell completions in this prefix still target Ghostty. Leave them private.
 The development pkg-config files also contain the original builder paths.
 This is an application test tree. It is unsuitable for installing an SDK.

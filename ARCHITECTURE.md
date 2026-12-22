@@ -366,3 +366,15 @@ release-fast, baseline CPU, default desktop VT features at Ghostty
   through ctypes on the same library. This tests binding agreement on one
   engine. It cannot substitute for independent engine tests, whole-screen
   equivalence or GTK validation.
+
+## Optional native launcher registration
+
+Launcher registration is a separate process with no VT or GTK linkage.
+The Python and Rust tools operate on the same executable symlink and
+desktop file, with the alpha layout and absolute private-prefix paths.
+They lock managed directories and publish a complete, validated desktop
+file before creating the link. Uninstall removes the link first, so after
+interruption a matching desktop-only entry can be completed or removed.
+Both reject mismatches. The Rust build uses the standard library plus
+Linux libc calls for directory locking, user identity and executability.
+See [build and recovery](tools/launcher-registration/README.md).

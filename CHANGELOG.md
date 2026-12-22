@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added recoverable per-user launcher registration and an optional native
+  Rust helper for x86-64 Linux. The Python installer and existing layout
+  remain supported.
+
 - Added a developer-only Rust VT replay tool with C signature and schema
   checks, bounded PTY replies and paired C API fixtures in Linux CI.
   No application or SDK change in the published alpha.

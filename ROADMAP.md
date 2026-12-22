@@ -17,7 +17,8 @@ Milestones are gates, not a calendar. Status and evidence live in
 ## Candidates after Phase 1
 
 The Linux alpha shipped at b7c6862cc. The first isolated Rust harness
-passed on ba2763512 after that release. No production code has migrated.
+passed on ba2763512 after that release. The optional launcher pilot runs
+outside the terminal process.
 Every experiment needs an owner, a baseline, a failure test and an off switch.
 Order favors actionable evidence at low risk.
 
@@ -113,6 +114,12 @@ the Rust prototype. Keep Python if it meets the same needs more cheaply.
 | Input encoding | Lower dispatch cost if profiling identifies a bottleneck | Public encoders exist. GTK composition and live modes still span runtimes | Added boundary on every key or pointer event | High IME, focus and shortcut risk. Mode snapshots need synchronization | Select existing encoder per build |
 
 ### Pilot boundary and acceptance
+
+The [launcher pilot](tools/launcher-registration/README.md) passed the
+paired registration and recovery checks. Use Rust as an opt-in helper
+when avoiding a Python dependency has value. Keep Python as the packaged
+default given its smaller payload and existing distribution path. Continue
+with isolated M2 experiments. See [local results](BENCHMARK.md#launcher-registration).
 
 1. Make a separate optional executable with install and uninstall for an
    explicit private prefix. Keep the terminal, configuration, system paths,

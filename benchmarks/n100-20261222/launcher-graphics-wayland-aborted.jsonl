@@ -1,0 +1,3 @@
+{"backend": "wayland", "binary": "ghostty", "event": "opacity", "center": "7f7f7f", "monotonic_ns": 2961364548644, "cpu_ticks": 93, "threads": 22, "fds": 26, "rss_kib": 228064, "pss_kib": 147433, "uss_kib": 133652, "private_hugetlb_kib": 0, "anon_pss_kib": 123980, "available_kib": 2109012, "swap_free_kib": 4071704, "i915": [{"drm-engine-render": "7633912 ns", "drm-resident-system0": "66068 KiB", "drm-shared-system0": "20 MiB"}]}
+{"backend": "wayland", "binary": "ghostty", "event": "red", "spans": [1890, 0]}
+{"backend": "wayland", "binary": "ghostty", "event": "replace", "spans": [0, 1890]}

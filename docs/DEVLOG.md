@@ -298,3 +298,47 @@ version. Next work may start on the offline Rust harness only.
   Python baseline under the [production pilot](../ROADMAP.md#first-production-candidate).
   No production rewrite authorized by this experiment. Preserve the beta
   test backlog and investigate retained memory independently.
+
+## 2026-12-22 | Launcher registration pilot
+
+- Started from clean develop at `4bb3a6029`. PR #1 was already merged
+  and the latest checker-only run, 50832164092, passed at ba2763512.
+  The owner uses the published alpha daily, reports that it feels the
+  same as Ghostty, and has found no issues that disrupt daily use.
+  The individual compatibility rows remain open where indicated.
+- On `feat/launcher-registration`, tested
+  `db8c220843b5c32968606320f85bf7ef4bfa23bc`.
+  The alpha script published the link before validation, left a truncated
+  entry on some failures, and could leave one file that neither alpha
+  install nor uninstall could recover. The corrected Python and independent
+  Rust helper stage a complete entry, validate before publishing, and
+  order the link so the recoverable visible state is a desktop-only entry.
+  They keep the alpha file layout, refuse conflicting content and cross-remove
+  unmodified output. Revert db8c22084 and this evidence commit to roll back
+  the source change. Existing registrations can be removed by either helper.
+- [Launcher CI](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51038283636)
+  passed formatting, Clippy with warnings denied, release build and 80
+  injected SIGKILL/EIO cases. Local runs also checked both directions of
+  interoperation with the verified alpha script, missing assets and validator,
+  altered files, symlinks, read-only paths, competing installers, prefix
+  switching, unchanged settings and Rust with a validator-only PATH.
+  The legacy helper does not participate in the new locks.
+- The [paired N100 trials](../BENCHMARK.md#launcher-registration) used 12
+  alternating pairs, the same local ext4 filesystem and verified published
+  and CI alpha prefixes. Warm install median wall time was 76.37 ms for
+  Python and 10.66 ms for Rust. Sampled warm USS was 8,748 and 508 KiB.
+  Gzip payloads were 2,285 and 205,450 bytes. Rust saves the Python
+  runtime prerequisite for this operation. Keep it source-built and opt-in
+  because the Python payload is smaller and already packaged.
+- The repository resource check reported 2,220 MiB available at the start.
+  No Zig compilation took place locally. GTK launched the registered ID
+  through both helpers on private Wayland and Xvfb. The real alpha runtime
+  had the expected bus owner and resource root and its synthetic child exited.
+  The isolated Xvfb smoke and coexistence runs on verified binaries passed.
+  Broader fresh headless Wayland tab and graphics trials hit the existing
+  2 GiB memory guard on the reference, so their diagnostic rows are kept
+  as incomplete. All three tab-probe children were absent afterwards.
+  Previously verified Wayland and XWayland pixel evidence remains scoped
+  to the runs in COMPATIBILITY.md. No physical menu or power-loss sign-off.
+- Proceed with an offline M2 scrollback export experiment on its own
+  branch and the verified SDK. Codex assisted with the code and evidence.

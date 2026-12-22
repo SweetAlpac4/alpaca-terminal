@@ -248,3 +248,21 @@ handles, repeated teardown, changed header and stdin limit were exercised.
 No leak was reported in local LeakSanitizer runs of the five Rust tests
 on both libraries. Coverage excludes allocator paths outside those tests,
 full cell and attribute comparisons and the terminal process itself.
+
+## Owner report on the published alpha
+
+The owner uses 0.1.0-alpha.1 as a daily driver and reports that it feels
+the same as Ghostty, with no issues that interfere with daily work.
+This is manual user feedback. The unchecked compatibility rows remain open.
+
+## Transactional launcher pilot
+
+The updated Python and native Rust helpers installed and removed each
+other's entries and the original alpha layout in temporary homes. They
+passed 80 injected SIGKILL and EIO cases, concurrent install tests, missing
+icon and validator checks, read-only directories, stale and modified file
+refusals and symlink conflicts. [Real desktop ID launches](benchmarks/n100-20261222)
+through GTK passed on private Wayland and Xvfb. Both opened the verified
+alpha executable under the Alpaca bus name, used its resource prefix,
+and exited with their test PTY. Physical menu appearance and display
+integration in a dedicated login remain on the manual checklist.
