@@ -5839,10 +5839,6 @@ const WriteScreenLoc = enum {
     selection, // Selected text
 };
 
-// Opt-in for the Linux native export comparison. Normal exports use the
-// preserved formatter without tracing or a fault-injection allocator.
-const WriteScreenProbe = enum { live, preserved, oom };
-
 fn writeScreenFile(
     self: *Surface,
     loc: WriteScreenLoc,
@@ -5882,30 +5878,12 @@ fn writeScreenFile(
     var file_writer = file.writer(global.io(), &buf);
     var buf_writer = &file_writer.interface;
 
-    const probe: ?WriteScreenProbe = if (comptime builtin.os.tag == .linux)
-        if (global.environ().getPosix("ALPACA_EXPORT_PROBE")) |value|
-            std.meta.stringToEnum(WriteScreenProbe, value)
-        else
-            null
-    else
-        null;
     const io = global.io();
 
     // Write the scrollback contents. This requires a lock.
     {
         self.renderer_state.mutex.lockUncancelable(io);
-        const locked = if (probe != null) std.Io.Clock.awake.now(io) else null;
-        defer {
-            const hold_ns = if (locked) |start|
-                start.durationTo(std.Io.Clock.awake.now(io)).nanoseconds
-            else
-                0;
-            self.renderer_state.mutex.unlock(io);
-            if (probe) |mode| std.log.scoped(.scrollback_export).info(
-                "mode={s} lock_ns={d}",
-                .{ @tagName(mode), hold_ns },
-            );
-        }
+        defer self.renderer_state.mutex.unlock(io);
 
         const screen = self.io.terminal.screens.active;
         const pages = &screen.pages;
@@ -5959,14 +5937,7 @@ fn writeScreenFile(
         // Keep the selection, page borrows and palette coherent until all
         // contents have been formatted. Only one aligned decode is live
         // at a time and its lifetime ends before we advance to the next page.
-        if (probe == .live) {
-            try formatter.format(buf_writer);
-        } else {
-            try formatter.formatPreservingPages(
-                buf_writer,
-                if (probe == .oom) .failing else std.heap.page_allocator,
-            );
-        }
+        try formatter.formatPreservingPages(buf_writer, std.heap.page_allocator);
     }
     try buf_writer.flush();
 
