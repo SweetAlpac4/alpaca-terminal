@@ -16,7 +16,9 @@ def verify(condition, message):
         raise RuntimeError(message)
 
 
-def exercise(home, previous, current):
+def exercise(home, previous, current, helper=None):
+    if helper is None:
+        helper = [sys.executable, ROOT / "scripts/alpaca/desktop.py"]
     env = dict(HOME=str(home), PATH="/usr/bin:/bin", XDG_DATA_HOME=str(home / "data"),
                XDG_CONFIG_HOME=str(home / "config"))
     link = home / ".local/bin/alpaca-terminal"
@@ -27,7 +29,7 @@ def exercise(home, previous, current):
     config.write_text(sentinel)
 
     def register(command, prefix, expected):
-        result = subprocess.run([sys.executable, ROOT / "scripts/alpaca/desktop.py", command, prefix],
+        result = subprocess.run([*helper, command, prefix],
                                 env=env, cwd=home, capture_output=True, timeout=8)
         verify(result.returncode == expected, (command, result.stderr))
 
@@ -55,8 +57,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("previous", type=Path)
     parser.add_argument("current", type=Path)
+    parser.add_argument("--helper", type=Path, help="executable registration helper")
     args = parser.parse_args()
     if args.previous.samefile(args.current):
         parser.error("supply distinct prefixes")
     with tempfile.TemporaryDirectory() as tmp:
-        exercise(Path(tmp), args.previous.resolve(), args.current.resolve())
+        exercise(Path(tmp), args.previous.resolve(), args.current.resolve(),
+                 [args.helper.resolve()] if args.helper else None)
