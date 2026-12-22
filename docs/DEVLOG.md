@@ -367,3 +367,22 @@ version. Next work may start on the offline Rust harness only.
   animation and zero colored spans after deletion. Minimum available
   memory in the passing captures was 2,644,300 KiB. Revert this
   documentation commit to drop the follow-up records.
+
+## 2026-12-22 | Native Actions capacity check
+
+- Branched `fix/ci-capacity` from d6ac5d359. At
+  `52ea2be2d26b3872c253895c30dc668079345317`, added a probe dispatch
+  and per-stage resource telemetry, with the guard, flags and test
+  suite intact. Local telemetry passed command-success and exit-code
+  propagation checks. Revert the code and evidence commits to roll back.
+- [Probe 51043754255](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51043754255)
+  passed the resource job and saw 6,998 MiB available, two affinity CPUs,
+  3,071 MiB swap free and 12,035 MiB free disk. The container cgroup had
+  no separate memory cap. The host itself has less RAM than the guard
+  requires. Both native job and SDK job were skipped in this dispatch.
+- [Capacity audit](CI-CAPACITY.md) records the earlier 4-CPU/15 GiB
+  successful jobs, the cache hit on the blocked private attempts,
+  measured limits and stage telemetry scope. No suitable no-cost builder
+  is available in this workspace and no paid service or visibility
+  change was made. Keep the isolated SDK checks and require an exact
+  native build before promotion. Codex assisted with this audit.
