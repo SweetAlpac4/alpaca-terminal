@@ -156,7 +156,10 @@ def measure(proc, record, home, export, active, recovery, case, ready):
     first_byte = None
     buffer = home / "output"
     launch = time.monotonic_ns()
-    keys = subprocess.Popen(["xdotool", "key", "--delay", "0", "ctrl+shift+y", "ctrl+g"])
+    keys = subprocess.Popen(
+        ["wtype", "-M", "ctrl", "-M", "shift", "-k", "y", "-m", "shift", "-k", "g"]
+        if wayland() else ["xdotool", "key", "--delay", "0", "ctrl+shift+y", "ctrl+g"]
+    )
     deadline = time.monotonic() + 10
     record.settimeout(.002)
     publishes = export and case.failure is None and not case.alternate
@@ -225,6 +228,8 @@ def trial(binary, rows, export, active, compressed, recovery, case=Case(), probe
         runtime = home / "runtime"
         runtime.mkdir(mode=0o700)
         env["XDG_RUNTIME_DIR"] = str(runtime)
+        if wayland():
+            env["WAYLAND_DISPLAY"] = str(Path(os.environ["XDG_RUNTIME_DIR"]) / os.environ["WAYLAND_DISPLAY"])
         if probe:
             env["ALPACA_EXPORT_PROBE"] = probe
             env["GHOSTTY_LOG"] = "1"
@@ -273,7 +278,9 @@ def trial(binary, rows, export, active, compressed, recovery, case=Case(), probe
                 results = []
                 for index in range(case.repeat):
                     if case.scope == "selection":
-                        subprocess.run(["xdotool", "key", "ctrl+shift+a"], check=True, timeout=5)
+                        select = ["wtype", "-M", "ctrl", "-M", "shift", "-k", "a"] if wayland() else [
+                            "xdotool", "key", "ctrl+shift+a"]
+                        subprocess.run(select, check=True, timeout=5)
                     result = measure(proc, record, home, export, active, recovery, case, ready)
                     results.append(dict(result, cycle=index + 1, original_geometry=original))
                 record.sendto(b"stop", str(home / "control"))
@@ -308,7 +315,24 @@ def ignore_xfsz():
     signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
 
 
+def wayland():
+    return os.environ.get("GDK_BACKEND") == "wayland"
+
+
 def focus(pid):
+    if wayland():
+        def focused(node):
+            if node.get("focused") and node.get("pid") == pid:
+                return True
+            return any(focused(child) for child in node["nodes"] + node["floating_nodes"])
+
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            tree = json.loads(subprocess.check_output(["swaymsg", "-t", "get_tree"], timeout=5))
+            if focused(tree):
+                return None
+            time.sleep(.05)
+        raise RuntimeError("wrong test Wayland window focused")
     window = subprocess.check_output(["xdotool", "search", "--sync", "--onlyvisible", "--pid", str(pid)],
                                      text=True, timeout=5).splitlines()[0]
     subprocess.run(["xdotool", "windowfocus", "--sync", window], check=True, timeout=5)
@@ -330,6 +354,7 @@ def main():
     parser.add_argument("--reference-probe", choices=["live", "preserved"])
     parser.add_argument("--rows", type=int, default=90_000)
     parser.add_argument("--pairs", type=int, default=4)
+    parser.add_argument("--pair-offset", type=int, default=0)
     parser.add_argument("--active", action="store_true")
     parser.add_argument("--compressed", action="store_true")
     parser.add_argument("--recovery", nargs="+", type=int, default=[1, 5, 15, 30, 60])
@@ -342,7 +367,7 @@ def main():
     parser.add_argument("--failure", choices=["oom", "writer"])
     parser.add_argument("--alternate", action="store_true")
     args = parser.parse_args()
-    if args.rows < 32 or args.rows > 160_000 or args.pairs < 1:
+    if args.rows < 32 or args.rows > 160_000 or args.pairs < 1 or args.pair_offset < 0:
         parser.error("choose 32 to 160000 rows and at least one pair")
     if args.repeat < 1 or (args.active and args.repeat != 1):
         parser.error("active trials require one export per launch")
@@ -354,7 +379,14 @@ def main():
         parser.error("OOM probes require --probe oom and compressed history")
     if args.alternate and (args.scope != "scrollback" or args.active or args.failure):
         parser.error("the alternate-screen probe checks the idle history action")
-    require_xvfb()
+    if wayland():
+        from native import private as require_private_sway
+
+        if args.resize:
+            parser.error("the forced resize fixture uses Xvfb")
+        require_private_sway()
+    else:
+        require_xvfb()
     case = Case(args.scope, args.emit, args.repeat, args.resize, args.limit_lines,
                 args.active_kind, args.failure, args.alternate)
     baseline = args.binary.resolve(strict=True)
@@ -376,8 +408,9 @@ def main():
     with args.output.open("x") as out:
         print(json.dumps(dict(binary_sha256=digests[variants[0][0]], binaries=digests, case=asdict(case),
                               rows=args.rows, compression_enabled=args.compressed,
-                              cpu_tick_rate=os.sysconf("SC_CLK_TCK"), backend="xvfb")), file=out, flush=True)
-        for index in range(args.pairs):
+                              cpu_tick_rate=os.sysconf("SC_CLK_TCK"),
+                              backend="wayland" if wayland() else "xvfb")), file=out, flush=True)
+        for index in range(args.pair_offset, args.pair_offset + args.pairs):
             for name, binary, export, probe in variants if index % 2 == 0 else reversed(variants):
                 ram = memory_kib(Path("/proc/meminfo"))["MemAvailable"]
                 if ram < 2 * 1024**2:
