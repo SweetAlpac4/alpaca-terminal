@@ -1,4 +1,4 @@
-<img src="images/alpaca/128.png" width="88" alt="Alpaca Terminal">
+<img src="images/alpaca/96.png" width="96" alt="Alpaca Terminal">
 
 # Alpaca Terminal
 
@@ -36,6 +36,9 @@ tar xzf app.tar.gz
 ./app/bin/alpaca-terminal +version
 ./app/bin/alpaca-terminal
 ```
+
+The Linux icon set uses the owner-supplied Mayrell pixel artwork.
+See the [icon source and contact sheet](images/alpaca/README.md).
 
 The desktop ID is `io.github.SweetAlpac4.AlpacaTerminal`. For a local menu
 entry, use desktop-file-utils, keep the private directory at a permanent

@@ -267,6 +267,15 @@ alpha executable under the Alpaca bus name, used its resource prefix,
 and exited with their test PTY. Physical menu appearance and display
 integration in a dedicated login remain on the manual checklist.
 
+The follow-up Intel run used both verified binaries with the existing
+private compositor harness. Two AB/BA pairs per backend exercised Kitty
+pixels, replacement, animation and deletion, and one tab/split cycle
+per launch. Each solid frame produced 1,890 matching spans per color on
+Wayland and 1,815 on XWayland. All 24 recorded PTY children were gone at
+recheck and both wrappers returned zero. These short trials supplement
+the earlier alpha evidence. Physical display and long-session coverage
+remain open. [Raw reports](benchmarks/n100-20261222).
+
 ## Offline M2 scrollback checks
 
 On both verified C VT libraries, the streamed and allocated bytes agreed
