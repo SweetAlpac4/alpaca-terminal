@@ -928,15 +928,38 @@ pub const PageListFormatter = struct {
         self: PageListFormatter,
         writer: *std.Io.Writer,
     ) std.Io.Writer.Error!void {
+        self.formatPages(writer, null) catch |err| switch (err) {
+            error.OutOfMemory => unreachable,
+            error.WriteFailed => return error.WriteFailed,
+        };
+    }
+
+    /// Format under exclusive access without restoring compressed live pages.
+    /// Each compressed page needs one temporary decode buffer.
+    pub fn formatPreservingPages(
+        self: PageListFormatter,
+        writer: *std.Io.Writer,
+        alloc: Allocator,
+    ) (std.Io.Writer.Error || Allocator.Error)!void {
+        return self.formatPages(writer, alloc);
+    }
+
+    inline fn formatPages(
+        self: PageListFormatter,
+        writer: *std.Io.Writer,
+        alloc: ?Allocator,
+    ) (std.Io.Writer.Error || Allocator.Error)!void {
         const tl: PageList.Pin = self.top_left orelse self.list.getTopLeft(.screen);
         var br: PageList.Pin = self.bottom_right orelse self.list.getBottomRight(.screen).?;
 
         // If the end is a spacer head, move it onto the wrapped wide char,
         // which may be on another page.
-        if (self.opts.unwrap and !self.rectangle and
-            br.rowAndCell().cell.wide == .spacer_head)
-        {
-            br = br.rightWrap(1) orelse br;
+        if (self.opts.unwrap and !self.rectangle) {
+            var page = try exportPage(br.node, alloc);
+            defer page.deinit();
+            if (page.page().getRowAndCell(br.x, br.y).cell.wide == .spacer_head) {
+                br = br.rightWrap(1) orelse br;
+            }
         }
 
         var page_state: ?PageFormatter.TrailingState = null;
@@ -945,7 +968,9 @@ pub const PageListFormatter = struct {
             assert(chunk.start < chunk.end);
             assert(chunk.end > 0);
 
-            var formatter: PageFormatter = .init(chunk.node.page(), self.opts);
+            var page = try exportPage(chunk.node, alloc);
+            defer page.deinit();
+            var formatter: PageFormatter = .init(page.page(), self.opts);
             formatter.start_y = chunk.start;
             formatter.end_y = chunk.end - 1;
             formatter.trailing_state = page_state;
@@ -1004,6 +1029,11 @@ pub const PageListFormatter = struct {
                 }
             }
         }
+    }
+
+    inline fn exportPage(node: *PageList.List.Node, alloc: ?Allocator) Allocator.Error!PageList.List.Node.PreservedPage {
+        if (alloc) |a| return node.pagePreservingState(a);
+        return .{ .borrowed = node.page() };
     }
 };
 
@@ -4640,6 +4670,70 @@ test "PageList selection ending on spacer head" {
             formatter.rectangle = case.rectangle;
             try formatter.format(&builder.writer);
             try testing.expectEqualStrings("1A", builder.writer.buffered());
+        }
+    }
+}
+
+test "PageList preserved export across hard and soft page joins" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
+    for ([_]bool{ false, true }) |soft| {
+        var t = try Terminal.init(testing.io, alloc, .{
+            .cols = 80,
+            .rows = 3,
+            .max_scrollback_bytes = 12_000_000,
+        });
+        defer t.deinit(alloc);
+
+        var stream = t.vtStream();
+        defer stream.deinit();
+        const pages = &t.screens.active.pages;
+        const first = pages.pages.first.?;
+        const last_row = first.capacity().rows - 1;
+        for (0..last_row) |_| stream.nextSlice(".\r\n");
+        stream.nextSlice(if (soft) "\x1b[79G\x1b[1mA⚡Z" else "\x1b[79G\x1b[1mA\r\n⚡Z");
+        const second = first.next.?;
+        for (0..2 * @as(usize, last_row)) |_| stream.nextSlice("\r\n.");
+        _ = t.compress(.full);
+        try testing.expectEqual(.compressed, first.storage());
+
+        for ([_]Format{ .plain, .vt, .html }) |emit| {
+            for ([_]bool{ false, true }) |on_spacer| {
+                if (on_spacer and !soft) continue;
+                var formatter: PageListFormatter = .init(pages, .{
+                    .emit = emit,
+                    .unwrap = true,
+                    .trim = false,
+                });
+                formatter.top_left = .{ .node = first, .y = last_row, .x = 78 };
+                formatter.bottom_right = if (on_spacer)
+                    .{ .node = first, .y = last_row, .x = 79 }
+                else
+                    .{ .node = second, .y = 0, .x = 2 };
+
+                var staged: std.Io.Writer.Allocating = .init(alloc);
+                defer staged.deinit();
+                try formatter.formatPreservingPages(&staged.writer, alloc);
+                try testing.expectEqual(.compressed, first.storage());
+
+                var failing: std.testing.FailingAllocator = .init(alloc, .{ .fail_index = 0 });
+                try testing.expectError(
+                    error.OutOfMemory,
+                    formatter.formatPreservingPages(&staged.writer, failing.allocator()),
+                );
+                try testing.expectEqual(.compressed, first.storage());
+
+                var live: std.Io.Writer.Allocating = .init(alloc);
+                defer live.deinit();
+                try formatter.format(&live.writer);
+                try testing.expectEqualStrings(live.written(), staged.written());
+                if (emit == .plain) try testing.expectEqualStrings(
+                    if (on_spacer) "A⚡" else if (soft) "A⚡Z" else "A\n⚡Z",
+                    staged.written(),
+                );
+                _ = t.compress(.full);
+                try testing.expectEqual(.compressed, first.storage());
+            }
         }
     }
 }

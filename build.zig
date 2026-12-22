@@ -58,6 +58,20 @@ pub fn build(b: *std.Build) !void {
         &deps,
     );
 
+    if (config.emit_lib_vt) {
+        const export_bench = b.addExecutable(.{
+            .name = "scrollback-export-bench",
+            .root_module = b.createModule(.{
+                .root_source_file = b.path("benchmarks/scrollback-export.zig"),
+                .target = config.target,
+                .optimize = config.optimize,
+                .imports = &.{.{ .name = "ghostty-vt", .module = mod.vt }},
+            }),
+        });
+        const step = b.step("bench-scrollback-export", "Build the offline scrollback export benchmark");
+        step.dependOn(&b.addInstallArtifact(export_bench, .{}).step);
+    }
+
     // All our steps which we'll hook up later. The steps are shown
     // up here just so that they are more self-documenting.
     const run_step = b.step("run", "Run the app");
