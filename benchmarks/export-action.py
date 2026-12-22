@@ -157,7 +157,8 @@ def measure(proc, record, home, export, active, recovery, case, ready):
     buffer = home / "output"
     launch = time.monotonic_ns()
     keys = subprocess.Popen(
-        ["wtype", "-M", "ctrl", "-M", "shift", "-k", "y", "-m", "shift", "-k", "g"]
+        ["wtype", "-M", "ctrl", "-M", "shift", "-s", "80", "-k", "y",
+         "-s", "80", "-m", "shift", "-k", "g"]
         if wayland() else ["xdotool", "key", "--delay", "0", "ctrl+shift+y", "ctrl+g"]
     )
     deadline = time.monotonic() + 10
