@@ -941,19 +941,48 @@ pub const PageListFormatter = struct {
     }
 
     /// Format under exclusive access without restoring compressed live pages.
-    /// Each compressed page needs one temporary decode buffer.
+    /// Reuse an aligned decode buffer bounded by the largest compressed
+    /// page visited by this traversal.
     pub fn formatPreservingPages(
         self: PageListFormatter,
         writer: *std.Io.Writer,
         alloc: Allocator,
     ) (std.Io.Writer.Error || Allocator.Error)!void {
-        return self.formatPages(writer, alloc);
+        var scratch: DecodeScratch = .{ .alloc = alloc };
+        defer scratch.deinit();
+        return self.formatPages(writer, &scratch);
     }
+
+    const DecodeScratch = struct {
+        const alignment: std.mem.Alignment = .fromByteUnits(std.heap.page_size_min);
+
+        alloc: Allocator,
+        fixed: std.heap.FixedBufferAllocator = .init(&.{}),
+
+        fn read(self: *DecodeScratch, node: *PageList.List.Node) Allocator.Error!PageList.List.Node.PreservedPage {
+            if (node.pageIfResident()) |page| return .{ .borrowed = page };
+            if (self.fixed.buffer.len < node.backingLen()) {
+                self.deinit();
+                self.fixed = .init(&.{});
+                self.fixed = .init(try self.alloc.alignedAlloc(u8, alignment, node.backingLen()));
+            }
+            // The previous read has been deinitialized. Reuse the mapping
+            // for this decode instead of creating a mapping per page.
+            assert(self.fixed.end_index == 0);
+            return node.pagePreservingState(self.fixed.allocator());
+        }
+
+        fn deinit(self: *DecodeScratch) void {
+            if (self.fixed.buffer.len == 0) return;
+            const memory: []align(std.heap.page_size_min) u8 = @alignCast(self.fixed.buffer);
+            self.alloc.free(memory);
+        }
+    };
 
     inline fn formatPages(
         self: PageListFormatter,
         writer: *std.Io.Writer,
-        alloc: ?Allocator,
+        scratch: ?*DecodeScratch,
     ) (std.Io.Writer.Error || Allocator.Error)!void {
         const tl: PageList.Pin = self.top_left orelse self.list.getTopLeft(.screen);
         var br: PageList.Pin = self.bottom_right orelse self.list.getBottomRight(.screen).?;
@@ -961,7 +990,7 @@ pub const PageListFormatter = struct {
         // If the end is a spacer head, move it onto the wrapped wide char,
         // which may be on another page.
         if (self.opts.unwrap and !self.rectangle) {
-            var page = try exportPage(br.node, alloc);
+            var page = try exportPage(br.node, scratch);
             defer page.deinit();
             if (page.page().getRowAndCell(br.x, br.y).cell.wide == .spacer_head) {
                 br = br.rightWrap(1) orelse br;
@@ -974,7 +1003,7 @@ pub const PageListFormatter = struct {
             assert(chunk.start < chunk.end);
             assert(chunk.end > 0);
 
-            var page = try exportPage(chunk.node, alloc);
+            var page = try exportPage(chunk.node, scratch);
             defer page.deinit();
             var formatter: PageFormatter = .init(page.page(), self.opts);
             formatter.start_y = chunk.start;
@@ -1037,8 +1066,8 @@ pub const PageListFormatter = struct {
         }
     }
 
-    inline fn exportPage(node: *PageList.List.Node, alloc: ?Allocator) Allocator.Error!PageList.List.Node.PreservedPage {
-        if (alloc) |a| return node.pagePreservingState(a);
+    inline fn exportPage(node: *PageList.List.Node, scratch: ?*DecodeScratch) Allocator.Error!PageList.List.Node.PreservedPage {
+        if (scratch) |buffer| return buffer.read(node);
         return .{ .borrowed = node.page() };
     }
 };
@@ -4699,9 +4728,11 @@ test "PageList preserved export across hard and soft page joins" {
         for (0..last_row) |_| stream.nextSlice(".\r\n");
         stream.nextSlice(if (soft) "\x1b[79G\x1b[1mA⚡Z" else "\x1b[79G\x1b[1mA\r\n⚡Z");
         const second = first.next.?;
-        for (0..2 * @as(usize, last_row)) |_| stream.nextSlice("\r\n.");
+        for (0..3 * @as(usize, last_row)) |_| stream.nextSlice("\r\n.");
         _ = t.compress(.full);
         try testing.expectEqual(.compressed, first.storage());
+        try testing.expectEqual(.compressed, second.storage());
+        try testing.expectEqual(first.backingLen(), second.backingLen());
 
         for ([_]Format{ .plain, .vt, .html }) |emit| {
             for ([_]bool{ false, true }) |on_spacer| {
@@ -4719,7 +4750,10 @@ test "PageList preserved export across hard and soft page joins" {
 
                 var staged: std.Io.Writer.Allocating = .init(alloc);
                 defer staged.deinit();
-                try formatter.formatPreservingPages(&staged.writer, alloc);
+                var once: std.testing.FailingAllocator = .init(alloc, .{ .fail_index = 1 });
+                try formatter.formatPreservingPages(&staged.writer, once.allocator());
+                try testing.expectEqual(@as(usize, 1), once.allocations);
+                try testing.expectEqual(@as(usize, 1), once.deallocations);
                 try testing.expectEqual(.compressed, first.storage());
 
                 var failing: std.testing.FailingAllocator = .init(alloc, .{ .fail_index = 0 });

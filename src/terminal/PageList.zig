@@ -236,6 +236,11 @@ const Node = struct {
         return self.metadata().capacity;
     }
 
+    /// Return the backing length without restoring compressed contents.
+    pub inline fn backingLen(self: *const Node) usize {
+        return self.metadata().memory.len;
+    }
+
     /// Return the embedded Page metadata without restoring its memory.
     inline fn metadata(self: *const Node) *const Page {
         return switch (self.data) {

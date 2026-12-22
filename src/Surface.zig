@@ -5962,10 +5962,9 @@ fn writeScreenFile(
         if (probe == .live) {
             try formatter.format(buf_writer);
         } else {
-            var failing: std.testing.FailingAllocator = .init(std.heap.page_allocator, .{ .fail_index = 0 });
             try formatter.formatPreservingPages(
                 buf_writer,
-                if (probe == .oom) failing.allocator() else std.heap.page_allocator,
+                if (probe == .oom) .failing else std.heap.page_allocator,
             );
         }
     }
