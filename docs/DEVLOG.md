@@ -342,3 +342,28 @@ version. Next work may start on the offline Rust harness only.
   to the runs in COMPATIBILITY.md. No physical menu or power-loss sign-off.
 - Proceed with an offline M2 scrollback export experiment on its own
   branch and the verified SDK. Codex assisted with the code and evidence.
+
+### Launcher integration CI follow-up
+
+- The launcher check passed on [develop at e2402736a](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51038784706).
+  Both attempts of the [full Linux workflow](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51038784483)
+  stopped at the resource guard before Zig compilation. The private
+  runner reported two CPUs and 6,924/6,819 MiB available. The guard
+  requires 9,216 MiB. The repository reported zero registered self-hosted
+  runners. The verified alpha app and pinned upstream artifacts were
+  reused. No fresh combined VT suite or app archive was produced on develop.
+- In the first XWayland recheck the runner shell lacked xdotool on PATH.
+  The incomplete capture reached the reference graphics assertions and
+  then stopped before tab input. The reference child was gone afterwards.
+  Used the previously extracted xdotool 3.20160805.1 and its libxdo from
+  the private tool tree on the repeat.
+- As local memory became available, rechecked Ghostty
+  `ee7d1c5e0b412641583f8c3572111548aac5a484b9ef6784792d19a3eadac930`
+  and the alpha executable `77ac9915d485935549e6783b9515bd9f0dc57273dd8c357278d66a80ac6dae8b`
+  in private Intel Wayland and XWayland. Both fixed-wrapper AB/BA runs
+  with `benchmarks/native.py --cycles 1` returned zero. Each backend
+  confirmed twelve hangups, and all 24 test PIDs were gone at recheck.
+  Both executables rendered matching Kitty spans through replacement and
+  animation and zero colored spans after deletion. Minimum available
+  memory in the passing captures was 2,644,300 KiB. Revert this
+  documentation commit to drop the follow-up records.
