@@ -698,13 +698,11 @@ pub const ScreenFormatter = struct {
 
             .selection => |selection_| {
                 // Emit our pagelist contents according to our selection.
-                var list_formatter: PageListFormatter = .init(&self.screen.pages, self.opts);
+                var list_formatter: PageListFormatter = if (selection_) |sel|
+                    .initSelection(self.screen, self.opts, sel)
+                else
+                    .init(&self.screen.pages, self.opts);
                 list_formatter.pin_map = self.pin_map;
-                if (selection_) |sel| {
-                    list_formatter.top_left = sel.topLeft(self.screen);
-                    list_formatter.bottom_right = sel.bottomRight(self.screen);
-                    list_formatter.rectangle = sel.rectangle;
-                }
                 try list_formatter.format(writer);
             },
         }
@@ -922,6 +920,14 @@ pub const PageListFormatter = struct {
             .rectangle = false,
             .pin_map = null,
         };
+    }
+
+    pub fn initSelection(screen: *const Screen, opts: Options, sel: Selection) PageListFormatter {
+        var formatter: PageListFormatter = .init(&screen.pages, opts);
+        formatter.top_left = sel.topLeft(screen);
+        formatter.bottom_right = sel.bottomRight(screen);
+        formatter.rectangle = sel.rectangle;
+        return formatter;
     }
 
     pub fn format(
