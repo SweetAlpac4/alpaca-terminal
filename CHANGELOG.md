@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Updated the Linux application and launcher icons and the README logo
+  with the mint terminal frame and grayscale Mayrell artwork.
+
 - Added recoverable per-user launcher registration and an optional native
   Rust helper for x86-64 Linux. The Python installer and existing layout
   remain supported.

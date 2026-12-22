@@ -367,3 +367,26 @@ version. Next work may start on the offline Rust harness only.
   animation and zero colored spans after deletion. Minimum available
   memory in the passing captures was 2,644,300 KiB. Revert this
   documentation commit to drop the follow-up records.
+
+## 2026-12-22 | Mayrell branding
+
+- Started `feat/alpaca-branding` from develop d6ac5d359. At 46a139a5d,
+  used the owner-supplied image as the source, masked the exterior by its
+  mint rim, and generated eleven PNG sizes. The three smallest sizes use
+  source rim coverage to keep the frame visible. Reviewed the
+  [contact sheet](../images/alpaca/contact-sheet.png) on light and dark.
+- Checked regenerated pixels with Pillow 12.1.1 and Zig formatting.
+  The standalone GTK resource generator and GLib packed 18 icon
+  entries. The desktop template passed desktop-file-validate, and
+  installer/uninstaller checks resolved the 256 px icon in a disposable
+  home. A synthetic prefix through package.sh round-tripped all 18
+  hicolor files byte for byte. AppStream reported the pre-existing
+  developer ID warning and missing content-rating info on the unchanged
+  metadata.
+- This validates assets, resource generation and packaging with a
+  synthetic prefix. Native window appearance and a rebuilt release
+  archive await normal application validation. Skipped automatic full
+  Linux CI for this asset update and used no full Zig build. A draft
+  promotion to main awaits a validated release candidate.
+- For rollback revert this documentation commit, then 46a139a5d.
+  Codex assisted with the asset tooling and validation.
