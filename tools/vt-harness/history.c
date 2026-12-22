@@ -5,11 +5,18 @@
 GhosttyResult alpaca_history_new(GhosttyTerminal terminal,
                                  int32_t emit,
                                  bool unwrap,
+                                 uint32_t first_row,
+                                 uint32_t row_limit,
                                  GhosttyFormatter *out) {
     *out = NULL;
     size_t rows = 0;
     GhosttyResult rc = ghostty_terminal_get(terminal, GHOSTTY_TERMINAL_DATA_SCROLLBACK_ROWS, &rows);
-    if (rc != GHOSTTY_SUCCESS || rows == 0) return rc;
+    if (rc != GHOSTTY_SUCCESS || first_row >= rows) return rc;
+    // Zero requests the whole remaining history. A nonzero limit selects
+    // physical rows, which can split wrapped lines and formatter state.
+    if (row_limit != 0 && row_limit < rows - first_row) {
+        rows = (size_t)first_row + row_limit;
+    }
     if (rows - 1 > UINT32_MAX) return GHOSTTY_LIMIT_EXCEEDED;
 
     uint16_t cols = 0;
@@ -20,7 +27,10 @@ GhosttyResult alpaca_history_new(GhosttyTerminal terminal,
     GhosttySelection selection = GHOSTTY_INIT_SIZED(GhosttySelection);
     selection.start = (GhosttyGridRef)GHOSTTY_INIT_SIZED(GhosttyGridRef);
     selection.end = (GhosttyGridRef)GHOSTTY_INIT_SIZED(GhosttyGridRef);
-    GhosttyPoint first = {.tag = GHOSTTY_POINT_TAG_HISTORY};
+    GhosttyPoint first = {
+        .tag = GHOSTTY_POINT_TAG_HISTORY,
+        .value.coordinate = {.y = first_row},
+    };
     GhosttyPoint last = {
         .tag = GHOSTTY_POINT_TAG_HISTORY,
         .value.coordinate = {.x = cols - 1, .y = (uint32_t)(rows - 1)},

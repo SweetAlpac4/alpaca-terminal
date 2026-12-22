@@ -15,7 +15,14 @@ struct Writer {
 }
 
 unsafe extern "C" {
-    fn alpaca_history_new(term: Handle, emit: i32, unwrap: bool, out: *mut Handle) -> i32;
+    fn alpaca_history_new(
+        term: Handle,
+        emit: i32,
+        unwrap: bool,
+        first_row: u32,
+        row_limit: u32,
+        out: *mut Handle,
+    ) -> i32;
     fn ghostty_formatter_format(formatter: Handle, writer: Writer) -> i32;
     fn ghostty_formatter_format_alloc(
         formatter: Handle,
@@ -27,6 +34,7 @@ unsafe extern "C" {
     fn ghostty_free(allocator: *const c_void, output: *mut u8, len: usize);
 }
 
+#[derive(Clone, Copy)]
 pub enum Format {
     Plain,
     Vt,
@@ -94,11 +102,28 @@ impl<'a> History<'a> {
         format: Format,
         unwrap: bool,
     ) -> Result<Option<Self>, Error> {
+        Self::new_range(terminal, format, unwrap, 0, 0)
+    }
+
+    fn new_range(
+        terminal: &'a mut Terminal,
+        format: Format,
+        unwrap: bool,
+        first_row: u32,
+        row_limit: u32,
+    ) -> Result<Option<Self>, Error> {
         let mut handle = ptr::null_mut();
         // SAFETY: the helper resolves its selection against this exclusively borrowed
         // live terminal. Its stack selection is consumed by formatter construction.
         check(unsafe {
-            alpaca_history_new(terminal.handle.as_ptr(), format.raw(), unwrap, &mut handle)
+            alpaca_history_new(
+                terminal.handle.as_ptr(),
+                format.raw(),
+                unwrap,
+                first_row,
+                row_limit,
+                &mut handle,
+            )
         })?;
         Ok(NonNull::new(handle).map(|handle| Self {
             handle,
@@ -315,5 +340,46 @@ mod tests {
         let before = dump(&mut terminal, Format::Vt, true);
         terminal.compress_history().unwrap();
         assert_eq!(dump(&mut terminal, Format::Vt, true), before);
+    }
+
+    #[test]
+    fn separate_history_windows_lose_formatter_state() {
+        for format in [Format::Plain, Format::Vt, Format::Html] {
+            let mut terminal = synthetic();
+            let whole = dump(&mut terminal, format, true);
+            let mut joined = Vec::new();
+            let mut windows = 0;
+            // The fixture is small. Each formatter owns just its selection,
+            // and the Rust borrow ends before the next selection is resolved.
+            for row in 0..16 {
+                let Some(mut formatter) =
+                    History::new_range(&mut terminal, format, true, row, 1).unwrap()
+                else {
+                    break;
+                };
+                formatter.stream(&mut joined).unwrap();
+                windows += 1;
+            }
+            assert!(windows > 1);
+            assert_ne!(joined, whole);
+        }
+    }
+
+    #[test]
+    fn fresh_ranges_follow_current_geometry_and_trimmed_history() {
+        let mut terminal = synthetic();
+        assert!(History::new_range(&mut terminal, Format::Plain, true, 0, 1)
+            .unwrap()
+            .is_some());
+        terminal.resize(8, 3).unwrap();
+        let mut range = History::new_range(&mut terminal, Format::Plain, true, 0, 1)
+            .unwrap()
+            .unwrap();
+        assert!(range.stream(&mut io::sink()).unwrap() > 0);
+        drop(range);
+        terminal.set_scrollback_budget(0).unwrap();
+        assert!(History::new_range(&mut terminal, Format::Plain, true, 0, 1)
+            .unwrap()
+            .is_none());
     }
 }
