@@ -390,3 +390,51 @@ version. Next work may start on the offline Rust harness only.
   promotion to main awaits a validated release candidate.
 - For rollback revert this documentation commit, then 46a139a5d.
   Codex assisted with the asset tooling and validation.
+
+## 2026-12-23 | Day 3 · Runtime consolidation
+
+- Started from develop `1c5641488` and cherry-picked the cursor-only
+  change as `9515f5c204bc08b719e96b064037dc8379ab8239` on
+  `perf/cursor-scheduling`. Reviewed focus delivery, renderer thread
+  ownership and the libxev timer reset and expiry path. OpenGL texture
+  reuse remains on `perf/runtime-resource-lifecycle` at `d401bf7db`.
+- Reused the approved existing Codespace and cached Ubuntu 26.04
+  builder image. The guard admitted the app at 14,727 MiB available
+  and 8,400 MiB free disk. Build time was 293.51 seconds. The guarded
+  app passed 39 focused engine tests, Xvfb smoke, desktop identity and
+  mouse, keyboard and clipboard checks, plus five matching SDK tests.
+  The sealed archive SHA-256 is
+  `5905a986d241da64ffe44d005203c88fa3a08e61f7f5a13cd0b1be63a065d9ca`.
+  The archive includes the private application prefix. The verified
+  executable SHA-256 is
+  `b8aa2c9fac2159e1bc1700b65b1459a2fd155c12a45a05a25f31a5a269db583d`.
+  Verified the archive and notices and confirmed Codespace Shutdown.
+- M2 remains on `feat/scrollback-export`. Report commit `1127515da`
+  records clean source `7d91a961c`, exact parity and writer-failure
+  checks, 47.09 → 0.37 MiB Wayland compressed export PSS, the inherited
+  slow-writer quit stall and the resident key-latency blocker.
+  The two production source commits remain independent.
+- The isolated cursor build removed 10 renderer dispatches per three
+  seconds for both steady and hidden cursors on native Wayland and
+  XWayland. Blinking pixels, alternate screens, workspace restoration,
+  tab and split focus, Kitty redraws, glyphs and native shell workflows
+  passed. The four-pair sustained Wayland replay measured median
+  throughput of 59.51 → 60.15 MiB/s with paired differences ranging
+  from −1.24 to +2.84 MiB/s. The measurements establish no whole-process
+  CPU or PSS improvement relative to pinned Ghostty. See
+  [benchmarks](../BENCHMARK.md#day-3-session-2) and
+  [compatibility](../COMPATIBILITY.md#day-3-session-2).
+- The bounded Wayland trace balanced the observed GTK, GDK, GSK,
+  EGL and DMA-BUF lifetimes after window closure. The longer runs
+  attributed about three quarters of retained PSS to mappings with
+  the secondary malloc-heap layout. The remaining heap and GPU
+  allocations need attribution before any production lifecycle fix.
+  Retained the texture experiment on its original branch given mixed
+  GPU timing results.
+- The guarded Codespace build substitutes for a repeat attempt on the
+  private Linux Actions runner, previously measured below the 9 GiB
+  guard. For rollback, revert the `perf/cursor-scheduling` merge on
+  develop with `git revert -m 1 <merge-commit>`. On the feature branch,
+  revert its documentation and validation commit and then
+  `9515f5c204bc08b719e96b064037dc8379ab8239`. The isolated archive is
+  available for owner testing without an installation change.

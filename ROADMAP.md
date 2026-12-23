@@ -64,6 +64,12 @@ compose, paste, mouse capture and Kitty negotiation through both paths. Gate on
 byte-equivalent replies, unchanged latency and a demonstrated benefit. Keep
 native paths selectable and discard any adapter that fails.
 
+The clean compressed export candidate at `7d91a961c` reproduced the
+peak-memory benefit and passed output parity and writer-failure cleanup.
+Resident export input-tail performance remains the integration gate.
+The [promotion report](https://github.com/SweetAlpac4/alpaca-terminal/blob/1127515da/docs/M2-PROMOTION.md)
+records the exact artifact, measurements and inherited synchronous stall.
+
 ### M3 — Native frontend feasibility
 
 First obtain a supported Linux surface boundary or explicitly cost a narrow
@@ -80,6 +86,15 @@ surface loss, suspend, multi-window teardown, selection, ligatures and Kitty
 pixels. Require the entire compatibility matrix and paired performance gate
 before any promotion. Retain the GTK executable as rollback. Defer later
 ownership changes unless a measured problem warrants a separate proposal.
+
+### Runtime follow-up
+
+Day 3 validated cursor scheduling independently of texture reuse. Continue
+paired input and frame timing on supported desktops. Keep same-size OpenGL
+texture reuse on its experimental branch until isolated graphics measurements
+show a reproducible benefit. The window trace balanced observed GTK, GDK, GSK
+and EGL lifetimes. Heap and graphics residency remain open for attribution
+before further ownership changes. [Runtime evidence](BENCHMARK.md#day-3-session-2)
 
 ## Promotion milestones
 

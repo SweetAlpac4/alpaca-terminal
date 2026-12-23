@@ -11,7 +11,8 @@ repeat Alpaca checks with the revised config guidance. LazyVim was tested
 only against this follow-up and the reference. The paired tests used neither
 the installed Ghostty nor the user's profiles. Temporary HOME and XDG directories protect real settings.
 
-For newer coverage, see the [Session 02 results](#session-02-on-intel-graphics).
+For newer coverage, see [Session 02](#session-02-on-intel-graphics) and
+[the isolated cursor build](#day-3-session-2).
 The tables below preserve the initial probes and their scope.
 
 ## Desktop and terminal
@@ -180,6 +181,27 @@ benchmarks/headless.sh wayland python3 -B benchmarks/workflows.py "$base" "$app"
   --p10k "$P10K_THEME" --yazi "$YAZI_BIN" --ramtop "$RAMTOP_BIN" \
   --panel "$SONORA_PANEL" --sonora "$SONORA_MODULE_DIR" --codex "$CODEX_BIN"
 ```
+
+## Day 3 session 2
+
+The isolated cursor build at `9515f5c204bc08b719e96b064037dc8379ab8239`
+passed 39 focused engine tests and five matching SDK tests. A private
+bus confirmed two independent terminal owners and configuration
+isolation with pinned Ghostty. The Xvfb input suite passed keyboard,
+mouse, selection and clipboard round trips.
+
+| Area | Verified behavior |
+|---|---|
+| Native Wayland and XWayland | Both cursor phases restored after hide/show and workspace switching. The alternate screen showed a blinking underline, the inactive tab hid its cursor, and split focus routed key events to the expected PTY. Closing the tab, split and final surface reaped their children. |
+| GTK preedit | XWayland Unicode entry displayed preedit, committed λ and resumed both blink phases with the cursor mode held constant through commit. Wayland Compose displayed preedit and committed é. The Wayland fixture can leave a steady outline after commit on the baseline, which bounds its immediate rearm coverage. |
+| Kitty graphics | Native pixel checks passed on both backends for transparency, replacement, red/green animation and deletion. Pinfetch preview produced 1,610 matching red and green spans on Xvfb. |
+| Unicode, Nerd Font, emoji and ligatures | Glyph rasters matched pinned Ghostty on Xvfb. The selection check copied all 160 lines. |
+| Zsh, Powerlevel10k, tmux, Neovim and Fastfetch | Isolated prompt hooks, terminfo, tmux child and Fastfetch modules passed. LazyVim 15.15.0 displayed the UI, Unicode fixture and true colour with its minimal profile. |
+| Yazi, Sonora and Codex CLI | With isolated profiles on Wayland, Yazi navigated and returned the expected directory, Sonora redrew and quit, and Codex onboarding responded to input and exited. Live Spotify, authenticated Codex and personal plugins remain outside the fixture. |
+
+The [raw evidence](benchmarks/n100-20261223-session2) contains the run
+results. The M2 export branch has its own
+[compatibility and promotion report](https://github.com/SweetAlpac4/alpaca-terminal/blob/1127515da/docs/M2-PROMOTION.md).
 
 ## Manual acceptance checklist
 
