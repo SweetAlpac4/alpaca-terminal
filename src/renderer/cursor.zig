@@ -31,6 +31,12 @@ pub const StyleOptions = struct {
     blink_visible: bool = false,
 };
 
+/// Whether changing the blink phase can change the rendered cursor.
+pub fn blinks(state: *const terminal.RenderState, opts: StyleOptions) bool {
+    return opts.focused and !opts.preedit and state.cursor.viewport != null and
+        state.cursor.visible and state.cursor.blinking and !state.cursor.password_input;
+}
+
 /// Returns the cursor style to use for the current render state or null
 /// if a cursor should not be rendered at all.
 pub fn style(
@@ -155,4 +161,33 @@ test "cursor: always block with preedit" {
     try testing.expect(style(&state, .{ .preedit = true, .focused = true, .blink_visible = false }) == null);
     try testing.expect(style(&state, .{ .preedit = true, .focused = true, .blink_visible = true }) == null);
     try testing.expect(style(&state, .{ .preedit = true, .focused = false, .blink_visible = true }) == null);
+}
+
+test "cursor: only schedule blink when the phase can change the frame" {
+    const testing = std.testing;
+    var state: terminal.RenderState = .empty;
+    state.cursor.viewport = .{ .x = 0, .y = 0, .wide_tail = false };
+    state.cursor.blinking = true;
+
+    for ([_]bool{ false, true }) |focused| {
+        for ([_]bool{ false, true }) |preedit| {
+            for ([_]bool{ false, true }) |visible| {
+                state.cursor.visible = visible;
+                for ([_]bool{ false, true }) |password| {
+                    state.cursor.password_input = password;
+                    const off: StyleOptions = .{ .focused = focused, .preedit = preedit };
+                    var on = off;
+                    on.blink_visible = true;
+                    try testing.expectEqual(style(&state, off) != style(&state, on), blinks(&state, off));
+                }
+            }
+        }
+    }
+
+    state.cursor.password_input = false;
+    state.cursor.blinking = false;
+    try testing.expect(!blinks(&state, .{ .focused = true }));
+    state.cursor.blinking = true;
+    state.cursor.viewport = null;
+    try testing.expect(!blinks(&state, .{ .focused = true }));
 }

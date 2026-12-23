@@ -86,7 +86,7 @@ flags: packed struct {
     /// This is true when a blinking cursor should be visible and false
     /// when it should not be visible. This is toggled on a timer by the
     /// thread automatically.
-    cursor_blink_visible: bool = false,
+    cursor_blink_visible: bool = true,
 
     /// This is true when the inspector is active.
     has_inspector: bool = false,
@@ -236,16 +236,6 @@ fn threadMain_(self: *Thread) !void {
     // Send an initial wakeup message so that we render right away.
     try self.wakeup.notify();
 
-    // Start blinking the cursor.
-    self.cursor_h.run(
-        &self.loop,
-        &self.cursor_c,
-        cursorBlinkInterval(),
-        Thread,
-        self,
-        cursorTimerCallback,
-    );
-
     // Arm the animation timer in case the renderer already needs
     // animation wakes (e.g. custom shaders loaded at startup).
     self.armAnimationTimer();
@@ -318,17 +308,13 @@ fn drainMailbox(self: *Thread) !void {
                 // draw. Going through renderCallback also reschedules
                 // any Kitty graphics animation wakeup that lapsed
                 // while we were invisible.
-                if (v) _ = renderCallback(self, undefined, undefined, {});
+                if (v) {
+                    self.resetCursorBlink();
+                    _ = renderCallback(self, undefined, undefined, {});
+                }
 
                 // Notify the renderer so it can update any state.
                 self.renderer.setVisible(v);
-
-                // Note that we're explicitly today not stopping any
-                // cursor timers, draw timers, etc. These things have very
-                // little resource cost and properly maintaining their active
-                // state across different transitions is going to be bug-prone,
-                // so its easier to just let them keep firing and have them
-                // check the visible state themselves to control their behavior.
             },
 
             .focus => |v| focus: {
@@ -348,51 +334,10 @@ fn drainMailbox(self: *Thread) !void {
                 // the animation timer for the new state.
                 self.armAnimationTimer();
 
-                if (!v) {
-                    // If we're not focused, then we stop the cursor blink
-                    if (self.cursor_c.state() == .active and
-                        self.cursor_c_cancel.state() == .dead)
-                    {
-                        self.cursor_h.cancel(
-                            &self.loop,
-                            &self.cursor_c,
-                            &self.cursor_c_cancel,
-                            void,
-                            null,
-                            cursorCancelCallback,
-                        );
-                    }
-                } else {
-                    // If we're focused, we immediately show the cursor again
-                    // and then restart the timer.
-                    if (self.cursor_c.state() != .active) {
-                        self.flags.cursor_blink_visible = true;
-                        self.cursor_h.run(
-                            &self.loop,
-                            &self.cursor_c,
-                            cursorBlinkInterval(),
-                            Thread,
-                            self,
-                            cursorTimerCallback,
-                        );
-                    }
-                }
+                if (v) self.resetCursorBlink();
             },
 
-            .reset_cursor_blink => {
-                self.flags.cursor_blink_visible = true;
-                if (self.cursor_c.state() == .active) {
-                    self.cursor_h.reset(
-                        &self.loop,
-                        &self.cursor_c,
-                        &self.cursor_c_cancel,
-                        cursorBlinkInterval(),
-                        Thread,
-                        self,
-                        cursorTimerCallback,
-                    );
-                }
-            },
+            .reset_cursor_blink => self.resetCursorBlink(),
 
             .font_grid => |grid| {
                 self.renderer.setFontGrid(grid.grid);
@@ -557,6 +502,7 @@ fn renderCallback(
     // we're on the render thread, and do not try to update and draw
     // this frame.
     if (!t.renderer.display_realized) {
+        t.renderer.cursor_blinks = false;
         t.renderer.draw_mutex.lockUncancelable(global.io());
         defer t.renderer.draw_mutex.unlock(global.io());
 
@@ -570,11 +516,20 @@ fn renderCallback(
     if (!t.flags.visible) return .disarm;
 
     // Update our frame data
+    const was_blinking = t.renderer.cursor_blinks;
     t.renderer.updateFrame(
         t.state,
         t.flags.cursor_blink_visible,
     ) catch |err|
         log.warn("error rendering err={}", .{err});
+
+    if (!t.cursorShouldBlink()) {
+        t.flags.cursor_blink_visible = true;
+    } else if (t.cursor_c.state() != .active) {
+        t.cursor_h.run(&t.loop, &t.cursor_c, cursorBlinkInterval(), Thread, t, cursorTimerCallback);
+    } else if (!was_blinking) {
+        t.resetCursorBlink();
+    }
 
     // Draw
     t.drawFrame(false);
@@ -651,6 +606,24 @@ fn animationTimerCallback(
     }
 }
 
+fn cursorShouldBlink(self: *const Thread) bool {
+    return self.flags.focused and self.flags.visible and self.renderer.cursor_blinks;
+}
+
+fn resetCursorBlink(self: *Thread) void {
+    self.flags.cursor_blink_visible = true;
+    if (self.cursor_c.state() != .active) return;
+    self.cursor_h.reset(
+        &self.loop,
+        &self.cursor_c,
+        &self.cursor_c_cancel,
+        cursorBlinkInterval(),
+        Thread,
+        self,
+        cursorTimerCallback,
+    );
+}
+
 fn cursorTimerCallback(
     self_: ?*Thread,
     _: *xev.Loop,
@@ -673,43 +646,13 @@ fn cursorTimerCallback(
         return .disarm;
     };
 
-    t.flags.cursor_blink_visible = !t.flags.cursor_blink_visible;
-    t.wakeup.notify() catch {};
-
-    t.cursor_h.run(
-        &t.loop,
-        &t.cursor_c,
-        cursorBlinkInterval(),
-        Thread,
-        t,
-        cursorTimerCallback,
-    );
-    return .disarm;
-}
-
-fn cursorCancelCallback(
-    _: ?*void,
-    _: *xev.Loop,
-    _: *xev.Completion,
-    r: xev.Timer.CancelError!void,
-) xev.CallbackAction {
-    // This makes it easier to work across platforms where different platforms
-    // support different sets of errors, so we just unify it.
-    const CancelError = xev.Timer.CancelError || error{
-        Canceled,
-        NotFound,
-        Unexpected,
-    };
-
-    _ = r catch |err| switch (@as(CancelError, @errorCast(err))) {
-        error.Canceled => {}, // success
-        error.NotFound => {}, // completed before it could cancel
-        else => {
-            log.warn("error in cursor cancel callback err={}", .{err});
-            unreachable;
-        },
-    };
-
+    // A timer queued before a focus, visibility, or mode change can
+    // expire once. Only a rendered frame with a blinking cursor arms
+    // the next timer.
+    if (t.cursorShouldBlink()) {
+        t.flags.cursor_blink_visible = !t.flags.cursor_blink_visible;
+        t.wakeup.notify() catch {};
+    }
     return .disarm;
 }
 
