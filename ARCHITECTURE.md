@@ -314,6 +314,20 @@ measurable benefit on the target machine.
   `TERM_PROGRAM=ghostty`, `TERM_PROGRAM_VERSION=1.4.0` and the independent
   `ALPACA_TERMINAL_VERSION`. Revisit these values on every sync. Keep
   completions and development files out of shared prefixes.
+- Use `ALPACA_TERMINAL_VERSION` for application labels. The terminal can
+  extend its independent identity with Alpaca-prefixed metadata. Keep
+  `TERM=xterm-ghostty`, its terminfo and `COLORTERM` for capabilities.
+  Keep `TERM_PROGRAM` and `TERM_PROGRAM_VERSION` together as Ghostty
+  compatibility signals for terminal-aware applications and SSH
+  forwarding. `GHOSTTY_RESOURCES_DIR`, `GHOSTTY_BIN_DIR`,
+  `GHOSTTY_SHELL_FEATURES` and the shell-specific integration variables
+  are consumed by the bundled shell hooks. Renaming those keys or the
+  compatibility pair needs separate consumer validation.
+- A tmux server can keep application markers from the shell that started
+  it while a different emulator attaches later. Pinfetch's Rosé Pine
+  layout checks the live client in the pane's session first and uses
+  the version marker when live identity is unavailable. The
+  `PINFETCH_GHOSTTY` flag selects Pinfetch's panel transport.
 - No changes to parsing, input encoders, font shaping, GPU scheduling, PTY
   management or terminal state. The process backend change is confined to
   version metadata in the child environment. The fork targets Linux. Shared
