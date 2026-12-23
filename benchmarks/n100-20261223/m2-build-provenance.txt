@@ -1,0 +1,12 @@
+source=7d91a961c37f16abbcf3442468cdfa85d80ff62b
+upstream=83fb95624b0439ee660c2679b43b38c8b63769cd
+environment=sha256:10658d6b259fc7becc718bf40ea802140e2b25069343231ec82ee3fed7b3b2bb
+base=ubuntu@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
+infrastructure=m2-038b0421
+tree=d6a340b02783d7e363357a806876f55a437a63c4
+d5455bd8a3f355b79bf4294dd1d85c19f505fb3295effbb590379084c321cef6  scripts/alpaca/tools.sh
+f34dd0801b0d7004d12788abe99c6997756699ffaeb14f2804e18d14bbaae76f  scripts/alpaca/build.sh
+d336cc3ea5ffda6153dde382c8a52d27f7169742ece8140e077047c8272c7fcb  .github/workflows/linux.yml
+0.17.0
+0.20.4
+rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)

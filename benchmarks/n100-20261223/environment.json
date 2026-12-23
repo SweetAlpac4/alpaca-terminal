@@ -1,0 +1,31 @@
+{
+  "affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "cpu": "Intel N100",
+  "desktop": "wayland",
+  "kernel": "7.0.0-48-generic",
+  "packages": {
+    "libadwaita-1-0": "1.9.1-0ubuntu0.2",
+    "libc6": "2.43-2ubuntu2.8",
+    "libegl-mesa0": "26.0.8-1ubuntu0.3",
+    "libgtk-4-1": "4.22.4+ds-0ubuntu0.2",
+    "xwayland": "2:24.1.10-1"
+  },
+  "platform": "Ubuntu 26.04.1 LTS",
+  "private_compositor": {
+    "backend": "headless",
+    "drm": "i915",
+    "gsk": "gl",
+    "renderer": "gles2",
+    "size": [
+      1280,
+      800
+    ],
+    "sway": "1.11",
+    "wlroots": "0.19.2"
+  }
+}

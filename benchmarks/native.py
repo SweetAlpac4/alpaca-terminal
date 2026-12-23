@@ -1,6 +1,7 @@
 """Run under headless.sh. Exercise Kitty pixels and repeated PTY lifetimes."""
 import argparse
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -78,18 +79,27 @@ def frame():
     return rgb
 
 
-def graphics(proc, home, emit):
-    def color(expected):
+def graphics(proc, home, emit, repeats=1, image_size=24):
+    def color(expected, smaller_than=None):
         def match():
             rgb = frame()
             counts = [count_spans(rgb, bytes.fromhex(c)) for c in ("ff0000", "00ff00")]
-            if [n > 100 for n in counts] == expected and all(n == 0 or n > 100 for n in counts):
+            if ([n > 100 for n in counts] == expected and
+                    all(n == 0 or n > 100 for n in counts) and
+                    (smaller_than is None or sum(counts) < smaller_than)):
                 return counts
         return wait_for(proc, match)
 
-    def image(action, rgb):
-        return (b"\033[H\033_Ga=" + action + b",q=2,i=7,f=24,s=24,v=24;" +
-                base64.b64encode(rgb * 576) + b"\033\\")
+    def image(action, rgb, width=image_size):
+        payload = base64.b64encode(rgb * width * image_size)
+        control = b"a=" + action + f",q=2,i=7,f=24,s={width},v={image_size},".encode()
+        packets = [b"\033[H"]
+        for start in range(0, len(payload), 4096):
+            end = start + 4096
+            more = b"1" if end < len(payload) else b"0"
+            packets.extend((b"\033_G", control, b"m=", more, b";", payload[start:end], b"\033\\"))
+            control = b"a=f,q=2," if action.startswith(b"f") else b"q=2,"
+        return b"".join(packets)
 
     wait_for(proc, (home / "ready").exists)
     time.sleep(.5)
@@ -100,17 +110,29 @@ def graphics(proc, home, emit):
     emit("opacity", center=shade.hex(), **resources(proc.pid))
     red, green = [True, False], [False, True]
     with (home / "fifo").open("r+b", buffering=0) as out:
-        out.write(image(b"T,c=12,r=6", b"\xff\0\0"))
-        emit("red", spans=color(red))
-        out.write(image(b"T,c=12,r=6", b"\0\xff\0"))
-        emit("replace", spans=color(green))
-        out.write(image(b"f,z=250", b"\xff\0\0") + b"\033_Ga=a,i=7,q=2,r=1,z=250,s=3;\033\\")
-        emit("animate", frames=[color(x) for x in (red, green, red)], **resources(proc.pid))
-        out.write(b"\033_Ga=d,d=I,i=7,q=2;\033\\")
-        emit("delete", spans=color([False, False]))
-        time.sleep(1)
-        emit("settled", **resources(proc.pid))
-    check(proc.wait(timeout=10) == 0, "graphics child exit")
+        for index in range(1, repeats + 1):
+            out.write(image(b"T,c=12,r=6", b"\xff\0\0"))
+            emit("red", repeat=index, spans=color(red))
+            out.write(image(b"T,c=12,r=6", b"\0\xff\0"))
+            emit("replace", repeat=index, spans=color(green))
+            out.write(image(b"f,z=250", b"\xff\0\0") + b"\033_Ga=a,i=7,q=2,r=1,z=250,s=3;\033\\")
+            emit("animate", repeat=index, frames=[color(x) for x in (red, green, red)],
+                 **resources(proc.pid))
+            if repeats > 1:
+                # Replace the animation with a differently sized static
+                # image at the top, then scroll two placement rows away.
+                out.write(image(b"T,c=12,r=6", b"\0\xff\0", width=image_size // 2))
+                before = color(green)
+                out.write(b"\033[2S")
+                emit("scroll", repeat=index, before=before,
+                     after=color(green, smaller_than=sum(before)))
+            out.write(b"\033_Ga=d,d=I,i=7,q=2;\033\\")
+            emit("delete", repeat=index, spans=color([False, False]))
+            time.sleep(1)
+            emit("settled", repeat=index, **resources(proc.pid))
+    status = proc.wait(timeout=10)
+    check(status == 0, "graphics child exit")
+    emit("graphics_exit", status=status)
 
 
 def cycles(proc, home, emit, count):
@@ -160,10 +182,11 @@ def cycles(proc, home, emit, count):
     emit("exit", hangups=sorted(hangups))
 
 
-def trial(binary, home, emit, count):
+def trial(binary, home, emit, count, graphics_repeats, image_size):
     env = isolated_env(home)
     env.update(SHELL="/bin/sh")
-    for mode in ("graphics", "cycles"):
+    modes = ("graphics", "cycles") if count else ("graphics",)
+    for mode in modes:
         if mode == "graphics":
             os.mkfifo(home / "fifo")
             args = ["--background=000000", "--background-opacity=0.5",
@@ -177,7 +200,7 @@ def trial(binary, home, emit, count):
                                 env=env, cwd=home, stdin=subprocess.DEVNULL)
         try:
             if mode == "graphics":
-                graphics(proc, home, emit)
+                graphics(proc, home, emit, graphics_repeats, image_size)
             else:
                 cycles(proc, home, emit, count)
         finally:
@@ -189,17 +212,27 @@ def trial(binary, home, emit, count):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binaries", nargs=2, type=Path)
-    parser.add_argument("--cycles", type=int, default=10)
+    parser.add_argument("--cycles", type=int, default=10, help="tab/split cycles, 0 for graphics only")
+    parser.add_argument("--graphics-repeats", type=int, default=1)
+    parser.add_argument("--image-size", type=int, choices=(24, 256), default=24)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
-    if args.cycles < 1 or args.binaries[0].samefile(args.binaries[1]):
-        parser.error("supply distinct binaries and a positive cycle count")
+    if args.cycles < 0 or args.graphics_repeats < 1 or args.binaries[0].samefile(args.binaries[1]):
+        parser.error("supply distinct binaries, nonnegative cycles and positive graphics repeats")
     private()
+    candidates = list(zip(("reference", "candidate"), args.binaries))
+    hashes = {}
+    for label, binary in candidates:
+        with binary.open("rb") as stream:
+            hashes[label] = hashlib.file_digest(stream, "sha256").hexdigest()
     with args.output.open("x") as log:
-        for index, pair in enumerate((args.binaries, reversed(args.binaries)), 1):
-            for binary in pair:
+        for index, pair in enumerate((candidates, reversed(candidates)), 1):
+            for label, binary in pair:
                 def emit(event, **data):
                     print(json.dumps(dict(backend=os.environ["GDK_BACKEND"], trial=index,
-                                          binary=binary.name, event=event, **data)), file=log, flush=True)
+                                          binary=binary.name, label=label, event=event, **data)),
+                          file=log, flush=True)
+                emit("binary", sha256=hashes[label], image_size=args.image_size)
                 with tempfile.TemporaryDirectory() as tmp:
-                    trial(binary.absolute(), Path(tmp), emit, args.cycles)
+                    trial(binary.absolute(), Path(tmp), emit, args.cycles, args.graphics_repeats,
+                          args.image_size)
