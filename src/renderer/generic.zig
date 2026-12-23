@@ -12,6 +12,7 @@ const terminal = @import("../terminal/main.zig");
 const renderer = @import("../renderer.zig");
 const math = @import("../math.zig");
 const Surface = @import("../Surface.zig");
+const cursorpkg = @import("cursor.zig");
 const link = @import("link.zig");
 const cellpkg = @import("cell.zig");
 const noMinContrast = cellpkg.noMinContrast;
@@ -184,6 +185,9 @@ pub fn Renderer(comptime GraphicsAPI: type) type {
         /// matters when the images change but no cell does, for example
         /// when a program places an image.
         images_rebuilt: bool = false,
+
+        /// Renderer-thread state for the cursor blink timer.
+        cursor_blinks: bool = false,
 
         /// The current GPU uniform values.
         uniforms: shaderpkg.Uniforms,
@@ -1423,6 +1427,7 @@ pub fn Renderer(comptime GraphicsAPI: type) type {
                 // If we're in a synchronized output state, we pause all rendering.
                 if (state.terminal.modes.get(.synchronized_output)) {
                     log.debug("synchronized output started, skipping render", .{});
+                    self.cursor_blinks = false;
                     return;
                 }
 
@@ -1647,14 +1652,18 @@ pub fn Renderer(comptime GraphicsAPI: type) type {
                 self.draw_mutex.lockUncancelable(global.io());
                 defer self.draw_mutex.unlock(global.io());
 
+                // A newly blinking cursor starts in the visible phase.
+                const cursor_opts: cursorpkg.StyleOptions = .{
+                    .preedit = critical.preedit != null,
+                    .focused = self.focused,
+                    .blink_visible = cursor_blink_visible or !self.cursor_blinks,
+                };
+                self.cursor_blinks = cursorpkg.blinks(&self.terminal_state, cursor_opts);
+
                 // Build our GPU cells
                 self.rebuildCells(
                     critical.preedit,
-                    renderer.cursorStyle(&self.terminal_state, .{
-                        .preedit = critical.preedit != null,
-                        .focused = self.focused,
-                        .blink_visible = cursor_blink_visible,
-                    }),
+                    renderer.cursorStyle(&self.terminal_state, cursor_opts),
                     &critical.links,
                 ) catch |err| {
                     // This means we weren't able to allocate our buffer

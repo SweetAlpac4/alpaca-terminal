@@ -423,3 +423,142 @@ measurements describe the optional registration process only.
 include artifact hashes, resource samples and per-process memory data.
 Reproduce with `python3 -B benchmarks/registration-timing.py RUST PREVIOUS CURRENT NEW_OUTPUT --work SCRATCH`.
 Put SCRATCH on the same filesystem for both candidates.
+
+## Day 3 session 2
+
+### Isolated cursor build
+
+The guarded build tested `9515f5c204bc08b719e96b064037dc8379ab8239`
+from develop `1c5641488`. The runtime executable SHA-256 is
+`b8aa2c9fac2159e1bc1700b65b1459a2fd155c12a45a05a25f31a5a269db583d`.
+The build includes cursor scheduling only. OpenGL texture reuse and the
+original [Day 3 evidence](https://github.com/SweetAlpac4/alpaca-terminal/blob/d401bf7db/BENCHMARK.md#day-3-runtime-lifecycle)
+are retained on the original performance branch.
+
+The renderer thread owns the libxev timer and both completion records.
+It arms the 600 ms interval after rendering an eligible viewport
+snapshot. A queued expiration checks visibility, focus and the last
+rendered state before changing phase. Only the render path arms the
+next expiration. When a mode or focus update restores eligibility,
+the renderer draws the visible phase and rearms. A reset of an active
+timer uses libxev's cancellation completion. Surface teardown joins
+the renderer before releasing its loop and timers.
+
+The N100 used the same private Intel Sway compositor and the existing
+scratch shader cache. Two alternating pairs on each backend measured
+three-second plateaus after checking real cursor pixels.
+
+| Backend and state | Develop dispatches | Cursor build dispatches | Develop renderer CPU ms | Cursor build renderer CPU ms |
+|---|---:|---:|---:|---:|
+| Wayland steady | 10 | 0 | 2.99 [2.56, 3.43] | 0 |
+| Wayland hidden | 10 | 0 | 2.71 [2.59, 2.82] | 0 |
+| XWayland steady | 10 | 0 | 3.48 [3.42, 3.54] | 0 |
+| XWayland hidden | 10 | 0 | 2.94 [2.83, 3.05] | 0 |
+
+Blinking and workspace restoration showed both cursor phases. The
+process continued to service unrelated work, including termios.
+Scheduler dispatches and renderer thread CPU time came from
+`/proc/PID/task/TID/schedstat`. Whole-process CPU ticks are reported
+separately and have 10 ms granularity.
+
+The earlier matched five-second trials on the same binaries measured
+16 [16, 18] Ghostty dispatches on Wayland and 17 [17, 19] on XWayland
+across steady and hidden samples. Those results provide historical
+context for the shorter standalone runs. [Wayland baseline](https://github.com/SweetAlpac4/alpaca-terminal/blob/d401bf7db/benchmarks/n100-20261223/cursor-wayland.jsonl)
+[XWayland baseline](https://github.com/SweetAlpac4/alpaca-terminal/blob/d401bf7db/benchmarks/n100-20261223/cursor-xwayland.jsonl)
+
+Two alternating pairs per backend verified PTY routing when a tab
+closed and split focus moved. Time from launching the local injector
+to the child reading one byte was 10.37 [4.27, 16.77] → 8.68
+[4.68, 16.31] ms on Wayland and 12.12 [7.04, 19.44] → 13.33
+[6.66, 24.94] ms on XWayland. Each binary contributed 32 keys per
+backend. These small samples include injector process startup and
+do not measure physical input-to-pixel latency.
+
+The initial PTY replay used 10.125 MiB of output per launch and eight
+alternating pairs per backend. The table covers seven warm pairs.
+Startup ends at the PTY child's ready response.
+
+| Backend and metric | Develop | Cursor build |
+|---|---:|---:|
+| Wayland startup ms | 368.69 [361.60, 380.34] | 367.74 [360.41, 384.76] |
+| Wayland output MiB/s | 57.68 [54.10, 64.76] | 55.62 [46.32, 67.09] |
+| Wayland idle PSS MiB | 74.97 [74.86, 75.06] | 71.65 [71.54, 71.73] |
+| XWayland startup ms | 440.15 [423.10, 453.96] | 445.18 [425.70, 464.98] |
+| XWayland output MiB/s | 58.39 [50.91, 64.52] | 61.08 [57.18, 66.47] |
+| XWayland idle PSS MiB | 75.36 [75.30, 75.49] | 72.04 [71.80, 72.14] |
+
+Paired bootstrap intervals crossed zero for both startup and output.
+The Wayland output interval was [−6.43, +2.67] MiB/s. The three-second
+whole-process idle medians were 0.33% of one core on Wayland and
+0.67% → 0.33% on XWayland. These intervals are too short to attribute a
+whole-process CPU change to cursor scheduling.
+
+To follow up the Wayland first-burst result, four alternating pairs
+each emitted six 10.125 MiB batches per launch. The median of the
+per-launch medians was 59.51 [56.89, 61.39] MiB/s on develop and
+60.15 [58.36, 61.53] MiB/s on the candidate. The paired median was
++0.64 MiB/s with a paired range of [−1.24, +2.84]. One late candidate
+batch dropped to 38.53 MiB/s during elevated system-wide I/O pressure.
+The sustained replay did not reproduce the first-burst slowdown.
+
+In three warm Wayland pairs with pinned Ghostty, startup medians were
+370.36 → 364.14 ms. First-burst output medians were
+60.37 → 56.48 MiB/s and paired differences ranged from −5.04 to
++1.65 MiB/s. Idle PSS was 71.46 → 71.65 MiB. The measurements establish
+neither a throughput advantage nor an overall RAM reduction against
+Ghostty. The observed scheduler savings apply to the renderer thread
+under the steady and hidden cursor workloads.
+
+Raw samples, binary hashes and commands are in the
+[session 2 evidence](benchmarks/n100-20261223-session2).
+
+### M2 promotion gate
+
+The exact clean artifact at `7d91a961c` passed export parity, file-limit
+failure cleanup, and FUSE error and cancellation cleanup. Wayland peak
+incremental PSS for compressed history was 47.09 → 0.37 MiB. The
+inherited slow-writer quit delay remained about 2.99 seconds on both
+builds. In the 16-pair resident series, median export time was
+78.88 → 82.33 ms and empirical p95 key delivery was
+95.41 → 114.10 ms. The paired bootstrap interval for the p95
+difference was [+1.69, +24.86] ms. At 16 pairs the empirical p95 is
+the largest observed sample. Resident-tail non-regression remains the
+promotion gate. [M2 report and raw evidence](https://github.com/SweetAlpac4/alpaca-terminal/blob/1127515da/docs/M2-PROMOTION.md)
+
+### Window retention follow-up
+
+The prior warm 50-cycle Wayland window runs retained 39.93 MiB on
+Ghostty and 36.70 MiB on develop. Secondary malloc-heap-layout
+mappings accounted for 30.67 and 27.45 MiB of that growth. The main
+heap accounted for another 9.53 and 9.46 MiB. Both builds had one
+fewer FD and two fewer threads than at their startup samples. Heap
+residency describes pages held by the allocator and can include
+live allocations as well as reusable capacity.
+
+Each new GTK toplevel owns a GDK surface and a GSK presentation
+renderer. A tab or split can reuse its window's presentation path.
+An Alpaca window disposes its template, config and tab bindings.
+Its finalize method releases the per-window Wayland decoration,
+blur and slide state. Unrealizing a terminal widget disconnects
+scale notifications and releases its GDK texture. Each terminal
+surface joins its renderer and I/O workers, releases graphics
+resources and its per-surface EGL context, and drops the shared
+font-grid reference. The app holds the shared device until app
+deinitialization. GTK and Mesa can retain internal heap capacity
+after the application-visible objects go away.
+
+A bounded native Wayland probe traced three window cycles and three tab
+cycles on each executable. Observed live application windows and
+terminal widgets returned to one each. Observed GDK toplevels, GSK
+renderers and public EGL contexts likewise returned to one each.
+Observed DMA-BUF texture counts returned to or below the startup count.
+Only the window workload constructed additional GDK toplevels and GSK
+renderers. In the window workload, 10-second retained PSS was 14.12 MiB
+on Ghostty and 12.85 MiB on develop. App-visible i915 system residency
+separately rose by 44.56 and 59.04 MiB. The short trace measures public
+object lifetimes and cannot account for every Mesa or GTK allocation
+or buffer reference. The longer mapping data and earlier arena
+experiment support allocator retention as a contributor. The trace
+does not identify a production ownership defect or a justified fix.
+Global arena caps, forced trimming and cleanup timers were excluded.

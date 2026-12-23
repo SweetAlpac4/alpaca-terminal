@@ -101,6 +101,11 @@ so further work such as resolving styles can overlap I/O. The I/O thread
 has a synchronized-output reset timer. Preserve this separation for programs
 that update the screen in batches.
 
+The renderer owns the cursor timer and evaluates eligibility on the
+viewport snapshot. Focused, visible cursors arm a 600 ms tick when the
+blink phase changes their appearance. Steady, hidden and IME preedit
+states allow a pending tick to expire without scheduling another.
+
 ### Fonts and glyphs
 
 The Linux default in `src/font/backend.zig` uses Fontconfig for discovery

@@ -1,0 +1,48 @@
+{"pair": 1, "label": "reference", "event": "binary", "sha256": "8979e6ba4fe3fc08be5641eed01610f74480a895fb1b629a3782bf9192e90ee5", "backend": "x11"}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "initial", "observed": [false, true]}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "alternate_blinking_underline", "observed": [false, true]}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "inactive_tab", "observed": [false]}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "restored_tab", "observed": [false, true]}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "right_split", "observed": [true]}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "unfocused_left", "observed": [true]}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "left_split", "observed": [false, true]}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "unfocused_right", "observed": [false, true]}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "restored_split", "observed": [false, true]}
+{"pair": 1, "label": "reference", "event": "key_to_pty", "ns": [11204914, 7231670, 16276688, 7583504, 14639762, 8427737, 13943483, 13484354, 16214461, 9488221, 15525523, 10265956, 14720389, 15981709, 16201078, 11165459]}
+{"pair": 1, "label": "reference", "event": "exit", "children": 3}
+{"pair": 1, "label": "candidate", "event": "binary", "sha256": "b8aa2c9fac2159e1bc1700b65b1459a2fd155c12a45a05a25f31a5a269db583d", "backend": "x11"}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "initial", "observed": [false, true]}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "alternate_blinking_underline", "observed": [false, true]}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "inactive_tab", "observed": [false]}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "restored_tab", "observed": [false, true]}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "right_split", "observed": [false, true]}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "unfocused_left", "observed": [false, true]}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "left_split", "observed": [false, true]}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "unfocused_right", "observed": [false, true]}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "restored_split", "observed": [false, true]}
+{"pair": 1, "label": "candidate", "event": "key_to_pty", "ns": [9763096, 13553812, 13315288, 18928243, 14318242, 6663273, 14242762, 9587544, 16710324, 7704482, 17336323, 13087348, 11907390, 14764570, 17292590, 13326815]}
+{"pair": 1, "label": "candidate", "event": "exit", "children": 3}
+{"pair": 2, "label": "candidate", "event": "binary", "sha256": "b8aa2c9fac2159e1bc1700b65b1459a2fd155c12a45a05a25f31a5a269db583d", "backend": "x11"}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "initial", "observed": [false, true]}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "alternate_blinking_underline", "observed": [false, true]}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "inactive_tab", "observed": [false]}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "restored_tab", "observed": [false, true]}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "right_split", "observed": [false, true]}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "unfocused_left", "observed": [false, true]}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "left_split", "observed": [false, true]}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "unfocused_right", "observed": [false, true]}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "restored_split", "observed": [false, true]}
+{"pair": 2, "label": "candidate", "event": "key_to_pty", "ns": [22657118, 10404039, 18188641, 12144199, 19924645, 12837707, 13337251, 10601636, 12198296, 14654143, 9980479, 18848357, 8378802, 18848029, 8889413, 24938093]}
+{"pair": 2, "label": "candidate", "event": "exit", "children": 3}
+{"pair": 2, "label": "reference", "event": "binary", "sha256": "8979e6ba4fe3fc08be5641eed01610f74480a895fb1b629a3782bf9192e90ee5", "backend": "x11"}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "initial", "observed": [false, true]}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "alternate_blinking_underline", "observed": [false, true]}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "inactive_tab", "observed": [false]}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "restored_tab", "observed": [false, true]}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "right_split", "observed": [true]}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "unfocused_left", "observed": [true]}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "left_split", "observed": [false, true]}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "unfocused_right", "observed": [false, true]}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "restored_split", "observed": [false, true]}
+{"pair": 2, "label": "reference", "event": "key_to_pty", "ns": [19442800, 13348686, 11146451, 7269035, 14768737, 8574562, 14235228, 7299194, 12172720, 7040364, 15041195, 9092654, 12737647, 11277442, 12067204, 10022176]}
+{"pair": 2, "label": "reference", "event": "exit", "children": 3}

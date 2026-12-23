@@ -1,0 +1,94 @@
+{
+  "ghostty": {
+    "default": {
+      "cell_px": [
+        11,
+        25
+      ],
+      "ligatures": {
+        "sha256": "2cf9166c6171da6dede061133ca8500e68ecbf476842f6bc625460eb20773e02",
+        "ink": 650,
+        "color": 0
+      },
+      "nerd": {
+        "sha256": "6c975f0e3ef478edc6856d3e71538a72d59debe1c82f35a4b2da8315a7c8219e",
+        "ink": 459,
+        "color": 0
+      },
+      "emoji": {
+        "sha256": "8286b382f96a1eccecdd711ba546075746c9e321e46eb94b35fa64626688a0bf",
+        "ink": 264,
+        "color": 240
+      },
+      "copied_lines": 160
+    },
+    "disabled": {
+      "cell_px": [
+        11,
+        25
+      ],
+      "ligatures": {
+        "sha256": "52c81a04b47257726c29a352b28e1dc294f9f1e17a1f9c3beb7fe7fdda76bb4c",
+        "ink": 494,
+        "color": 0
+      },
+      "nerd": {
+        "sha256": "6c975f0e3ef478edc6856d3e71538a72d59debe1c82f35a4b2da8315a7c8219e",
+        "ink": 459,
+        "color": 0
+      },
+      "emoji": {
+        "sha256": "8286b382f96a1eccecdd711ba546075746c9e321e46eb94b35fa64626688a0bf",
+        "ink": 264,
+        "color": 240
+      },
+      "copied_lines": 160
+    }
+  },
+  "alpaca-terminal": {
+    "default": {
+      "cell_px": [
+        11,
+        25
+      ],
+      "ligatures": {
+        "sha256": "2cf9166c6171da6dede061133ca8500e68ecbf476842f6bc625460eb20773e02",
+        "ink": 650,
+        "color": 0
+      },
+      "nerd": {
+        "sha256": "6c975f0e3ef478edc6856d3e71538a72d59debe1c82f35a4b2da8315a7c8219e",
+        "ink": 459,
+        "color": 0
+      },
+      "emoji": {
+        "sha256": "8286b382f96a1eccecdd711ba546075746c9e321e46eb94b35fa64626688a0bf",
+        "ink": 264,
+        "color": 240
+      },
+      "copied_lines": 160
+    },
+    "disabled": {
+      "cell_px": [
+        11,
+        25
+      ],
+      "ligatures": {
+        "sha256": "52c81a04b47257726c29a352b28e1dc294f9f1e17a1f9c3beb7fe7fdda76bb4c",
+        "ink": 494,
+        "color": 0
+      },
+      "nerd": {
+        "sha256": "6c975f0e3ef478edc6856d3e71538a72d59debe1c82f35a4b2da8315a7c8219e",
+        "ink": 459,
+        "color": 0
+      },
+      "emoji": {
+        "sha256": "8286b382f96a1eccecdd711ba546075746c9e321e46eb94b35fa64626688a0bf",
+        "ink": 264,
+        "color": 240
+      },
+      "copied_lines": 160
+    }
+  }
+}
