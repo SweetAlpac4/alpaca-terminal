@@ -406,6 +406,15 @@ pub inline fn imageTextureOptions(
     };
 }
 
+/// Only the rendered target is exported to GDK. Image textures are
+/// sampled on this context, whose previous frame is finished before
+/// the next frame's upload. Reuse their storage when the size matches.
+pub fn updateImageTexture(texture: Texture, width: usize, height: usize, pixels: []const u8) bool {
+    if (texture.width != width or texture.height != height) return false;
+    texture.replaceRegion(0, 0, width, height, pixels) catch return false;
+    return true;
+}
+
 /// Initializes a Texture suitable for the provided font atlas.
 pub fn initAtlasTexture(
     self: *const OpenGL,

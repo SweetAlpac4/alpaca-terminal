@@ -792,6 +792,20 @@ pub const Image = union(enum) {
         // converts in place and is idempotent.
         try p.prepForUpload(alloc);
 
+        // Backends with completed draws and private image textures can
+        // update the current storage. Keep replacement allocation as the
+        // fallback for size changes or a failed update.
+        if (comptime @hasDecl(GraphicsAPI, "updateImageTexture")) {
+            if (self.* == .replace) {
+                const texture = self.replace.texture;
+                if (GraphicsAPI.updateImageTexture(texture, p.width, p.height, p.dataSlice())) {
+                    alloc.free(p.dataSlice());
+                    self.* = .{ .ready = texture };
+                    return;
+                }
+            }
+        }
+
         // Create our texture
         const texture = Texture.init(
             api.imageTextureOptions(.rgba, true),
@@ -801,11 +815,8 @@ pub const Image = union(enum) {
         ) catch return error.UploadFailed;
         errdefer comptime unreachable;
 
-        // Uploaded. We can now clear our data and change our state.
-        //
-        // NOTE: For the `replace` state, this will free the old texture.
-        //       We don't currently actually replace the existing texture
-        //       in-place but that is an optimization we can do later.
+        // The new texture owns its data. Release the pending pixels and
+        // any superseded storage.
         self.deinit(alloc);
         self.* = .{ .ready = texture };
     }
