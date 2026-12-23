@@ -81,6 +81,19 @@ pixels. Require the entire compatibility matrix and paired performance gate
 before any promotion. Retain the GTK executable as rollback. Defer later
 ownership changes unless a measured problem warrants a separate proposal.
 
+### Native runtime lifecycle
+
+The [Day 3 measurements](BENCHMARK.md#day-3-runtime-lifecycle) isolate
+surface churn from rendering and PTY work. Use fresh and warmed Mesa
+shader caches, label them in raw results and compare recovery within a
+process across repeat counts. Track anonymous PSS, file descriptors,
+threads and DRM residency independently. The guarded candidate's
+cursor and graphics pixel checks passed on both Linux backends.
+Review the cursor change independently from texture reuse. Measure
+Wayland graphics timing and physical input latency before promoting
+the combined candidate. The scrollback export and frontend feasibility
+branches retain their own promotion gates.
+
 ## Promotion milestones
 
 - **Alpha** validates the Linux application, core behavior, independent

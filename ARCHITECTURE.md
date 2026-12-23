@@ -101,6 +101,11 @@ so further work such as resolving styles can overlap I/O. The I/O thread
 has a synchronized-output reset timer. Preserve this separation for programs
 that update the screen in batches.
 
+The Day 3 cursor scheduler evaluates eligibility on the renderer thread.
+The viewport snapshot carries the current cursor modes and determines
+whether a change in the blink phase can change a frame. Focus and
+visibility gate the timer, and an eligible frame arms the next tick.
+
 ### Fonts and glyphs
 
 The Linux default in `src/font/backend.zig` uses Fontconfig for discovery
@@ -150,6 +155,12 @@ tracks screen-local data. The application uses Wuffs for PNG decoding
 including Unicode placeholders. `src/renderer/image.zig` tracks generations,
 sorts placements by layer, uploads new or changed textures and releases
 obsolete ones. A reused image ID can carry different pixels.
+
+For same-size OpenGL replacements, the Day 3 upload path updates the
+surface's existing image texture after the previous draw has completed.
+GDK imports the finished presentation target. Size changes use newly
+allocated textures, and a failed subimage upload can fall back to
+allocation. Metal retains its asynchronous texture replacement path.
 
 Verify visual output with a known colour pattern, then replace the image
 under the same ID, scroll, resize and delete it. Check pixels at each step.

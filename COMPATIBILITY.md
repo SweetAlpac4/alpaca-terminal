@@ -275,3 +275,36 @@ Wayland and 1,815 on XWayland. All 24 recorded PTY children were gone at
 recheck and both wrappers returned zero. These short trials supplement
 the earlier alpha evidence. Physical display and long-session coverage
 remain open. [Raw reports](benchmarks/n100-20261222).
+
+## Day 3 lifecycle and cursor baselines
+
+The verified Ghostty pin and Alpaca develop build completed the private
+Intel Wayland and XWayland preflight. Each of the eight test runs
+checked transparency, Kitty image replacement, alternating animation
+frames, explicit image deletion and tab/split close. Both backends
+returned zero. All 24 PTY fixtures reported hangup and exited.
+
+On each Linux backend the isolated lifecycle probe then exercised 120
+tab, split and window cycles across twelve launches. Each launch preserved its
+first child, verified its geometry and cursor-position replies and
+collected all eleven child hangups. The cursor probe verified a steady
+block, visible blink, hidden cursor, restored blink and a steady block
+after switching back. See the
+[raw results](benchmarks/n100-20261223) and
+[measurement conditions](BENCHMARK.md#day-3-runtime-lifecycle).
+
+The exact runtime candidate at `d326cf3ff` passed the guarded native
+build and focused VT, Xvfb smoke, desktop identity, input and matching
+SDK checks. Private Intel Wayland and XWayland passed the cursor pixel
+checks and five repeated 256×256 Kitty transmissions per launch across
+two AB/BA pairs per backend. Each repeat exercised animated frames, same-size replacement,
+different-size replacement, scrolling and explicit deletion. Tab and
+split restoration and all child exits passed in the same trials.
+
+Xvfb checked Zsh and Powerlevel10k, tmux, Neovim, the isolated LazyVim
+core, Fastfetch and matching Unicode, emoji, Nerd Font and ligature
+pixels. Pinfetch preview produced 1,610 red and 1,610 green spans.
+Private Intel Wayland also completed tmux reattachment, Yazi navigation,
+Sonora view input, Fastfetch and unauthenticated Codex onboarding.
+The physical desktop matrix still includes IME and password prompts,
+multi-monitor scaling and long-session coverage.

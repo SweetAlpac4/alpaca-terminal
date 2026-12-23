@@ -390,3 +390,72 @@ version. Next work may start on the offline Rust harness only.
   promotion to main awaits a validated release candidate.
 - For rollback revert this documentation commit, then 46a139a5d.
   Codex assisted with the asset tooling and validation.
+
+## 2026-12-23 | Day 3 · Native runtime lifecycle
+
+- Started `perf/runtime-resource-lifecycle` from clean develop
+  `1c5641488b17acd20cd072a466a99230b0ebcbc0`. Verified the pinned
+  Ghostty and sealed Alpaca reference executables and checked the existing
+  M2 and M3 evidence. The isolated N100 runs used native Intel Wayland and
+  XWayland. The local guard reported 2,833 MiB available and refused
+  native compilation. The host continued to show elevated background
+  I/O pressure during the measurements.
+- Separated tabs, splits and windows. The later shared-cache Wayland
+  tab launches recovered to roughly 21.5–21.7 MiB above startup PSS after
+  100 cycles. Ghostty's first tab trial retained 48.57 MiB. Repeating in
+  reverse order reduced that value to 21.45 MiB. Threads and FDs
+  returned to the one-surface range. Most retained PSS belonged to the
+  main heap and mappings consistent with secondary malloc heaps. The
+  [benchmark](../BENCHMARK.md#day-3-runtime-lifecycle) records the ranges,
+  mapping evidence, cold-profile differences and DRM measurements.
+- `6b3e0b027` ties the cursor timer to effective cursor style and
+  viewport visibility. Before the change a steady or hidden cursor
+  drove repeated renderer dispatches. `d326cf3ff` reuses same-size
+  OpenGL image textures across replacements and animation frames.
+  The existing allocation path handles different sizes and failed
+  updates. Revert the two source commits independently to restore
+  their earlier behavior.
+- Reused the owner's approved existing Codespace under the confirmed
+  zero-dollar budget. The exact runtime build at `d326cf3ff` took
+  285.74 s and passed 39 focused VT tests, Xvfb smoke, identity and input,
+  and five matching SDK tests. The sealed executable SHA-256 is
+  `c1146c9c6e71cc6e70e86f6644d35bff2c1ce2ce1511d6d7598485d5cf167f77`.
+  The private branch push does not target the undersized standard Linux
+  CI runner.
+- Built the exact cleaned M2 branch tip `7d91a961c` in a separate
+  checkout. Its application stage took 166.98 s and 40 focused VT
+  tests, Xvfb smoke, identity and input, and 12 matching SDK tests
+  passed. The sealed executable SHA-256 is
+  `70b53e1420bd3e1ebf783cfe42e8fb8fb3041e7c023fee45971d9f05e25d4fe5`.
+  The foreground stream stalled after producing the sealed artifact.
+  Reconnected to verify and transfer it from the durable trial without
+  repeating the build. Confirmed the Codespace returned to Shutdown.
+- The clean M2 app passed the [private export comparisons](../benchmarks/n100-20261223/m2-clean)
+  for HTML selection, reflow and pruning, plain history, screen VT,
+  alternate screen, concurrent overwrite and long compressed history.
+  The exact build reproduced the sampled peak incremental PSS benefit
+  on 90,000 lines. Xvfb changed from 47.11 to 0.40 MiB and Intel Wayland
+  from 47.09 to 0.37 MiB, with two pairs per backend. The inherited
+  slow-sink and dedicated-host latency questions remain on M2. Its
+  source and promotion history stay on the separate feature branch.
+- The runtime candidate eliminated steady and hidden cursor renderer
+  dispatches in both five-second native comparisons. Blinking and
+  restoration passed pixel checks. The Wayland workspace switch still
+  left the renderer and termios thread active. Five repeated Kitty
+  sequences verified colours, transparency, animation, resizing,
+  scrolling, deletion and cleanup on both backends. Graphics residency
+  and engine time had mixed results. Zsh, Powerlevel10k, tmux, Neovim,
+  isolated LazyVim, Yazi, Pinfetch, Sonora, Fastfetch, Unicode raster
+  checks and Codex onboarding passed in the recorded disposable profiles.
+- The two-arena control reduced 25-tab retention in the same executable.
+  Its process-wide scope makes it a diagnostic. The candidate retains
+  the original history and image budgets. A single longer pair showed
+  continued window retention between 25 and 50 closes. The measured
+  idle PSS, first-open PSS and closed-tab PSS did not reach their
+  objectives. See the [raw trial data](../benchmarks/n100-20261223).
+- The final Xvfb coexistence check saw two independent desktop
+  owners with isolated configuration. The extended PTY tests
+  completed all ten pairs. The warm paired throughput interval
+  includes both a slowdown and an improvement. Integration of the
+  combined candidate is on hold. The subsequent evidence commits
+  only add probes, measurements and documentation.

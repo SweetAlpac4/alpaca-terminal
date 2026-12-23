@@ -423,3 +423,315 @@ measurements describe the optional registration process only.
 include artifact hashes, resource samples and per-process memory data.
 Reproduce with `python3 -B benchmarks/registration-timing.py RUST PREVIOUS CURRENT NEW_OUTPUT --work SCRATCH`.
 Put SCRATCH on the same filesystem for both candidates.
+
+## Day 3 runtime lifecycle
+
+The reference is Ghostty `83fb95624b0439ee660c2679b43b38c8b63769cd`
+and the Alpaca baseline is develop `1c5641488b17acd20cd072a466a99230b0ebcbc0`
+from the sealed native trial. The matching executable SHA-256 values are
+`ee7d1c5e0b412641583f8c3572111548aac5a484b9ef6784792d19a3eadac930` and
+`8979e6ba4fe3fc08be5641eed01610f74480a895fb1b629a3782bf9192e90ee5`.
+See the [raw records](benchmarks/n100-20261223). The N100 used the private
+1280×800 Sway compositor and Mesa Intel graphics. The shared host
+experienced substantial background I/O pressure. Timing and dispatch data
+describe these runs on that host.
+
+### Isolated surface costs
+
+Each workload launches a fresh application and verifies PTY replies at the
+initial geometry, after splitting or tiling and after restoring the original
+pane. Each cycle creates and closes one tab, split or window. Both test
+programs use the same flags and synthetic child. The ten-cycle Wayland
+runs used fresh per-process Mesa caches. The previous combined workload
+opened a tab and a split in the same cycle and first ran a graphics test
+in the same profile.
+
+Values are medians [min, max] in MiB across two AB/BA pairs. The first-open
+delta includes resources initialized for the second surface. The settled
+delta subtracts the one-surface sample from the same process.
+
+| Wayland workload | Ghostty first-open PSS delta | Alpaca first-open PSS delta | Ghostty PSS delta 10 s after 10 closes | Alpaca PSS delta 10 s after 10 closes |
+|---|---:|---:|---:|---:|
+| Tab | 4.53 [4.45, 4.60] | 4.21 [4.04, 4.39] | 14.32 [11.05, 17.59] | 13.63 [11.96, 15.30] |
+| Split | 4.14 [4.10, 4.18] | 4.26 [4.25, 4.26] | 17.13 [10.69, 23.57] | 11.01 [10.83, 11.18] |
+| Window | 5.19 [5.00, 5.39] | 5.05 [4.96, 5.13] | 16.39 [15.31, 17.47] | 19.51 [19.45, 19.57] |
+
+The split PSS outlier came from file-backed PSS. Anonymous split
+retention was 10.62 [10.54, 10.70] MiB on Ghostty and 10.78
+[10.57, 10.99] MiB on Alpaca. The first-open USS deltas for tab, split and
+window were 4.32/4.17, 4.10/4.23 and 5.16/5.02 MiB respectively
+(Ghostty/Alpaca). All twelve runs returned to the starting FD count or one below it and
+observed eleven child hangups each. DRM system residency was measured
+separately from process PSS and USS.
+
+The XWayland ten-cycle runs followed the warm Wayland trials in the
+same scratch shader cache. They used fresh application profiles.
+
+| XWayland workload | Ghostty first-open PSS delta | Alpaca first-open PSS delta | Ghostty PSS delta 10 s after 10 closes | Alpaca PSS delta 10 s after 10 closes |
+|---|---:|---:|---:|---:|
+| Tab | 8.17 [8.16, 8.19] | 8.06 [8.03, 8.10] | 16.27 [16.18, 16.36] | 16.10 [16.05, 16.14] |
+| Split | 7.67 [7.57, 7.77] | 7.66 [7.61, 7.71] | 16.58 [16.53, 16.64] | 16.59 [16.38, 16.81] |
+| Window | 20.88 [11.21, 30.55] | 11.15 [11.12, 11.18] | 35.32 [23.30, 47.34] | 28.13 [27.21, 29.04] |
+
+XWayland tab and split deltas were close. Opening the first test
+window produced a large increase in the first Ghostty window trial.
+The second Ghostty window trial retained less than either Alpaca
+trial. All twelve trials verified eleven hangups each.
+
+### Longer Wayland tab series
+
+The 100-cycle series shared a scratch Mesa shader cache. The cursor
+probe warmed it before the series, and the first tab trial could still
+populate entries unique to tab creation. Ghostty's first run kept
+48.57 MiB at 120 seconds. The second run kept 21.45 MiB. Alpaca kept
+21.66 and 21.71 MiB. The four-way median and range therefore exaggerate
+the comparison between the unchanged builds. The second Ghostty
+run is a useful ordering control and is reported with both Alpaca runs.
+
+| Build and order | Closed 10 | Closed 25 | Closed 50 | Closed 100 at 120 s |
+|---|---:|---:|---:|---:|
+| Ghostty, first launch | 47.24 | 48.16 | 48.33 | 48.57 |
+| Ghostty, final launch | 17.92 | 19.27 | 19.99 | 21.45 |
+| Alpaca, median of two launches | 17.85 | 19.24 | 19.98 | 21.68 |
+
+The values are incremental PSS in MiB. Between the 1 and 120 second
+samples the four runs recovered at most 0.13 MiB PSS. Anonymous PSS
+stayed flat over that interval. From cycles 50 to 100 it still grew
+about 1.5–1.7 MiB in the later launches. The rate was much lower than
+the first ten cycles. All four runs verified 101 hangups each and
+returned to the original FD count or one below it.
+
+The first Ghostty run gained 31.84 MiB in the main heap and 16.17 MiB
+in anonymous mappings with the layout of secondary glibc heaps. The
+first Alpaca run gained 8.38 and 13.14 MiB in those same categories.
+This is evidence of heap-backed retention and strong order sensitivity.
+The heap layout and PSS describe resident pages, including holes inside
+allocator heaps. They cannot distinguish live objects from free space.
+
+In a diagnostic AB/BA control, both sides ran the same Alpaca binary.
+The second side used glibc's two-arena limit only for the test process.
+Ten seconds after 25 tabs closed, incremental PSS was 20.59
+[19.61, 21.56] MiB with the default and 14.70 [14.66, 14.73] MiB
+with the limit. Anonymous PSS declined from 19.88 [18.86, 20.91] to
+14.05 [14.03, 14.08] MiB. The 64 MiB layout heuristic counted 24
+secondary heap mappings in each default trial and one in each capped
+trial. Some residency shifted to the main heap. This shows that allocator
+policy affects retention. A global arena cap also affects concurrent allocations from
+GTK, the driver and the native engine. The cap served only as a diagnostic
+control. The evidence supports rejecting process-wide trimming, aggressive
+cache eviction and periodic cleanup as responses to this workload.
+
+### Longer Wayland split and window series
+
+One warm A/B pair per workload exercised fifty splits and fifty
+windows. The figures below are incremental PSS in MiB. Descriptors
+and threads returned to within two of their initial counts in each
+process. All 204 PTY children reported hangup and exited.
+
+| Workload and build | Closed 10 | Closed 25 | Closed 50 at 30 s |
+|---|---:|---:|---:|
+| Split, Ghostty | 17.34 | 18.86 | 18.65 |
+| Split, Alpaca | 18.27 | 19.79 | 19.51 |
+| Window, Ghostty | 25.53 | 35.87 | 39.93 |
+| Window, Alpaca | 22.45 | 33.50 | 36.70 |
+
+The windows continued to add resident memory after cycle 25. Their
+PSS declined by about 0.53 MiB between seconds 1 and 30 after closing,
+while the split samples stayed flat over that interval. The split series
+still reported approximately 150–152 MiB of i915 system residency at
+30 seconds, compared with about 55 MiB initially. The driver counter
+includes shared allocations. Object-level buffer attribution and
+longer window recovery remain open.
+
+In a separate single-tab `strace` control, each executable recorded
+five successful i915 context creates and two explicit destroys over
+its process lifetime. The app and test children exited cleanly in
+both runs. The [normalized ioctl rows](benchmarks/n100-20261223/i915-context-ioctls.jsonl)
+omit pointer addresses. This trace covers driver ioctls and cannot
+match every allocation to a GTK object, EGL context or DMA-BUF owner.
+
+### Source paths
+
+- GTK closes or unparents the surface before `Surface.finalize` removes
+  the core surface from the app and deinitializes it. The core joins
+  renderer and I/O workers, deinitializes the VT page lists and releases
+  its reference to the application font grid. Font grids with matching
+  keys share CPU atlas and face state. The keepers and exits in the PTY
+  fixture verify child ownership. The samples track terminal process
+  threads and descriptors through these steps.
+- `PageList.deinit` releases its tracked pins, page backings and pools.
+  The Linux page pool preheats four demand-paged slots, whose virtual
+  size differs from its resident size. Compression uses one-shot
+  incremental work after relevant terminal mutations and disarms when
+  caught up. The short PTY fixture exercises geometry and a small active
+  page footprint. It does not attribute any observed allocation to
+  compression or a large scrollback.
+- The renderer releases swap-chain buffers and shaders on the render
+  thread. It releases Kitty and background image state at thread exit
+  before unbinding the per-surface EGL context. GTK keeps its own
+  imported textures and plane FDs until references are released. The
+  renderer charges geometry and atlas textures per frame slot.
+  Additional system DRM residency can include buffers shared with GDK
+  or the compositor. The mapping samples alone cannot assign live
+  bytes within an anonymous heap to Mesa, GTK or Zig.
+- The pinned renderer starts a 600 ms cursor timer before the first
+  frame. Each tick posts a second async renderer event even when
+  DECSCUSR selects a steady cursor or DEC mode 25 hides it. The native
+  cursor fixture checks magenta pixels during steady, blink, hide and
+  restoration phases before measuring idle dispatches. The PTY read
+  and gather threads block while idle. The separate 200 ms termios
+  poll accounts for the I/O thread's five dispatches per second and
+  detects canonical no-echo input, including password prompts.
+  Changes to that poll require an equivalent source of mode changes.
+- The source candidate arms the blink timer only after a render state
+  where the blink phase can affect pixels. Focus, visibility, cursor
+  modes, preedit, password state and synchronized output determine
+  eligibility. It starts eligible cursors in the visible phase and
+  preserves the existing 600 ms interval.
+- The renderer already marks deleted Kitty images for unloading. For
+  each replacement or animation generation, `Image.upload` allocates
+  a texture and then releases the previous one, even for identical
+  dimensions. The OpenGL candidate updates the existing RGBA texture
+  with a subimage upload when dimensions match. These textures are
+  private to the surface renderer, which finishes the previous frame
+  before uploading again. GTK imports the separate presentation
+  targets. Resized images and update failures still use the existing
+  texture allocation path. GPU residency and frame timing effects
+  require candidate measurements.
+
+### Runtime candidate
+
+The guarded app build tested `d326cf3ffc8b1268fa1d45eb328e214a29466653`.
+The executable SHA-256 is
+`c1146c9c6e71cc6e70e86f6644d35bff2c1ce2ce1511d6d7598485d5cf167f77`.
+The native AB/BA cursor runs measured five-second dispatch counts.
+Both builds passed the actual pixel checks for steady, hidden, blinking,
+workspace occlusion and restoration.
+
+| Backend and cursor phase | Develop renderer dispatches | Candidate renderer dispatches |
+|---|---:|---:|
+| Wayland, steady | 16 [16, 16] | 0 [0, 0] |
+| Wayland, hidden by the application | 16.5 [16, 17] | 0 [0, 0] |
+| Wayland, blinking after showing cursor | 16 [16, 16] | 16.5 [16, 17] |
+| Wayland, occluded workspace | 18 [16, 20] | 17 [16, 18] |
+| XWayland, steady | 16 [16, 16] | 0 [0, 0] |
+| XWayland, hidden by the application | 16 [16, 16] | 0 [0, 0] |
+| XWayland, blinking after showing cursor | 16 [16, 16] | 16 [16, 16] |
+| XWayland, occluded workspace | 0 [0, 0] | 0 [0, 0] |
+
+The termios thread continued to dispatch about 25 times in five seconds.
+Moving the test window off-screen via a workspace switch left both
+threads active in the private Wayland compositor. The probe establishes
+pixel occlusion. Core focus and suspend notification delivery needs a
+separate trace for that transition. Both threads were idle while the
+same workspace was occluded on XWayland. The complete short samples include
+only a handful of CPU ticks, so dispatch counts are more informative
+than whole-process CPU percentages here.
+
+The 256×256 RGB Kitty workload uploaded, replaced, animated, resized,
+scrolled and deleted an image five times per launch. Each build produced
+the same sampled colour spans and transparency. Wayland had 1,890
+matching spans per solid colour and 1,290 after scrolling two rows.
+XWayland had 1,815 and 1,185. Deletion left zero coloured spans. The
+terminal and all synthetic children exited.
+
+| Backend and graphics metric | Develop | Candidate |
+|---|---:|---:|
+| Wayland settled PSS delta MiB | 2.69 [2.48, 2.90] | 2.27 [2.25, 2.28] |
+| Wayland final i915 residency MiB | 56.94 [56.81, 57.06] | 57.00 [56.62, 57.38] |
+| Wayland i915 render time delta ms | 195.93 [192.23, 199.63] | 210.80 [204.31, 217.28] |
+| XWayland settled PSS delta MiB | 1.87 [1.85, 1.89] | 1.89 [1.78, 2.00] |
+| XWayland final i915 residency MiB | 62.93 [62.62, 63.25] | 65.00 [63.37, 66.63] |
+| XWayland i915 render time delta ms | 233.55 [211.00, 256.11] | 214.07 [206.09, 222.04] |
+
+The PSS and engine-time deltas use the sample before transmission within
+each process. The engine counter includes the full sequence, with
+screenshot checks between protocol operations. It measures
+aggregate engine work rather than presentation latency or the duration
+of an individual upload. The graphics trade-off varies by backend.
+In a separate Wayland run against pinned Ghostty, settled PSS growth was
+2.58 [2.53, 2.63] and 2.33 [2.23, 2.43] MiB. Engine time was 213.76
+[206.99, 220.52] and 210.22 [204.53, 215.92] ms across two pairs.
+
+The PTY replay measured startup through the child's ready response
+and throughput through a cursor reply after 10.125 MiB. The table
+excludes the first pair of each four-pair series, which used fresh
+profiles. CPU use while idle was about 0.33% of one core across the
+warm samples.
+
+| Comparison and metric | Reference | Candidate |
+|---|---:|---:|
+| Develop, Wayland startup ms | 384.17 [357.84, 387.76] | 364.56 [364.14, 368.03] |
+| Develop, Wayland idle PSS MiB | 73.62 [73.59, 73.73] | 71.44 [71.38, 71.45] |
+| Develop, Wayland output MiB/s | 58.61 [56.52, 61.42] | 55.67 [55.16, 55.86] |
+| Develop, XWayland startup ms | 443.76 [437.91, 455.75] | 455.68 [451.58, 480.07] |
+| Develop, XWayland idle PSS MiB | 74.54 [74.35, 76.93] | 72.27 [72.26, 72.29] |
+| Develop, XWayland output MiB/s | 57.55 [54.28, 60.27] | 59.06 [58.62, 62.20] |
+| Ghostty, Wayland startup ms | 371.21 [363.02, 373.60] | 367.75 [367.40, 369.44] |
+| Ghostty, Wayland idle PSS MiB | 70.08 [70.06, 70.14] | 71.52 [71.39, 71.55] |
+| Ghostty, Wayland output MiB/s | 58.10 [57.70, 62.60] | 59.79 [57.25, 61.85] |
+
+The ten-pair repeat had nine warm pairs. Develop and the candidate
+measured 57.06 [54.86, 62.59] and 58.59 [49.30, 62.60] MiB/s
+respectively. The candidate trailed in six of nine pairs, with a
+paired median delta of −3.49 MiB/s and a 95% paired-bootstrap interval
+of [−3.85, +4.92] MiB/s from 5,000 resamples. Process CPU time was
+230 ms median in both builds. Paired startup differed by −0.29 ms
+median [−22.31, +18.46]. Background I/O pressure and the mixed results
+leave the throughput difference unresolved.
+
+In the matched candidate Wayland tab series, first-open incremental
+PSS was 8.59 [8.52, 8.65] MiB on develop and 8.41 [8.25, 8.58] MiB
+on the candidate. USS was 8.54 [8.48, 8.61] and 8.38 [8.22, 8.54] MiB.
+At ten seconds after ten closes, incremental PSS was 17.72
+[17.64, 17.81] and 17.99 [17.91, 18.07] MiB. The application changes
+did not meet the per-surface, retention or idle PSS objectives.
+
+The standalone cursor change has clear dispatch and pixel results.
+Hold integration of the combined branch while the Wayland graphics
+cost and PTY throughput variability remain unresolved.
+
+### Reproduction
+
+Use the retained artifacts verified above and a new output directory.
+Use a scratch Mesa shader cache shared only by the paired warm trials.
+The original ten-cycle Wayland command used fresh caches and omitted
+`MESA_SHADER_CACHE_DIR`. Use `x11` for XWayland under the same wrapper.
+
+```bash
+out=$(mktemp -d)
+export MESA_SHADER_CACHE_DIR="$out/mesa"
+mkdir "$MESA_SHADER_CACHE_DIR"
+benchmarks/headless.sh wayland python3 -B benchmarks/cursor-idle.py \
+  "$base" "$app" --seconds 5 --output "$out/cursor-wayland.jsonl"
+benchmarks/headless.sh wayland python3 -B benchmarks/cursor-idle.py \
+  "$app" "$candidate" --seconds 5 --check-visibility \
+  --output "$out/cursor-candidate-wayland.jsonl"
+benchmarks/headless.sh wayland python3 -B benchmarks/native.py \
+  "$app" "$candidate" --cycles 1 --graphics-repeats 5 --image-size 256 \
+  --output "$out/kitty-candidate-wayland.jsonl"
+benchmarks/headless.sh wayland python3 -B scripts/alpaca/benchmark.py \
+  "$app" "$candidate" --trials 10 --blocks 128 --output "$out/throughput-wayland.jsonl"
+benchmarks/headless.sh wayland python3 -B benchmarks/lifecycle.py \
+  "$base" "$app" --workloads tab --cycles 100 --pairs 2 --output "$out/tab-100.jsonl"
+python3 -B benchmarks/summarize-lifecycle.py "$out/tab-100.jsonl"
+benchmarks/headless.sh wayland python3 -B benchmarks/lifecycle.py \
+  "$app" "$app" --workloads tab --cycles 25 --pairs 2 \
+  --candidate-arena-limit 2 --recovery 1 10 --output "$out/arena-25.jsonl"
+for workload in split window; do
+  benchmarks/headless.sh wayland python3 -B benchmarks/lifecycle.py \
+    "$base" "$app" --workloads "$workload" --cycles 50 --pairs 1 \
+    --recovery 1 10 30 --output "$out/$workload-50.jsonl"
+done
+benchmarks/headless.sh wayland strace -f -qq -e trace=ioctl -o "$out/ioctl.txt" \
+  python3 -B benchmarks/lifecycle.py "$app" "$candidate" --workloads tab \
+  --cycles 1 --pairs 1 --recovery 1 --output "$out/ioctl-lifecycle.jsonl"
+```
+
+Recovery uses absolute deadlines at 1, 10, 30, 60 and 120 seconds by
+default. Raw samples include actual elapsed times. The renderer cursor
+probe counts scheduler dispatches for threads present at both endpoints.
+The counts approximate runnable activity. The host denied access to
+`sched:sched_wakeup` without elevated permissions. CPU ticks use a
+10 ms clock. PTY parser throughput and input protocol checks leave
+physical key-to-pixel latency unmeasured.
