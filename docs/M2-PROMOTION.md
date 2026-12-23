@@ -53,12 +53,54 @@ its C shim and the FUSE fixture build as standalone developer tools.
 |---|---|---|
 | Output and capture parity | Pass for tested fixtures | Native byte parity across wraps, styles, wide glyphs, scope, resize, pruning and concurrent overwrite. The interleaved append capture can vary with the point at which the mutex was acquired. |
 | Bounded ownership and failure cleanup | Pass for tested paths | Focused Zig tests, archive-level OOM and file-limit injection, private file permissions, and no partial publication. |
-| Native rendering and PTY workflow | Pass for retained instrumented build | Xvfb smoke/identity/input and private Intel Wayland/XWayland Kitty and child teardown. |
-| Resident input tail | Unresolved for broader promotion | Fixed-size affinity-controlled follow-up narrows the earlier archive gap. Intervals include zero, and the host is a shared desktop with high I/O PSI. |
+| Native rendering and PTY workflow | Pass for tested workflows | The clean build passed Xvfb smoke, identity and input, plus private Wayland export parity. The instrumented build also passed native Kitty and teardown on both backends. |
+| Resident input tail | Blocks integration | The clean build repeated a p95 increase during export. The earlier instrumented study remains inconclusive. See the exact-source follow-up. |
 | Slow-sink parity and cleanup | Pass for tested paths | Direct-I/O FUSE delay held the mutex for about 2.8 s on both formatter paths. The exact snapshot matched and both error types cleaned up after a partial write. |
 | Responsive quit during a stalled export | Fail, inherited | The queued quit waited about 3 s on both archives. User-triggered interruption would require a cancellable capture or delivery phase. |
-| Exact cleaned-source artifact | Pending | Format, syntax and diff checks cover the hook removal. A guarded native build and smoke of the exact proposed source are still needed for promotion. |
+| Exact cleaned-source artifact | Pass | Guarded build and sealed app at `7d91a961c`, with 40 focused engine tests and 12 matching SDK tests. |
 | Promotion approval | Pending | Evidence and source remain on the feature branch for owner review. |
+
+## Day 3 exact-source follow-up
+
+The verified app at `7d91a961c37f16abbcf3442468cdfa85d80ff62b` has
+SHA-256 `70b53e1420bd3e1ebf783cfe42e8fb8fb3041e7c023fee45971d9f05e25d4fe5`.
+The paired develop app at `1c5641488` has SHA-256
+`8979e6ba4fe3fc08be5641eed01610f74480a895fb1b629a3782bf9192e90ee5`.
+Source, upstream, manifest and archive digests matched. The
+[provenance and samples](../benchmarks/n100-20261223/m2-promotion)
+cover the guarded build and both runtime sessions.
+
+- Selection, screen and history export passed byte parity across
+  HTML, plain text and VT, including resize, pruning, reflow,
+  alternate-screen handling and concurrent PTY overwrite.
+  Wayland peak incremental PSS for compressed history was
+  47.09 → 0.37 MiB over two pairs.
+- The clean app handled the 4 KiB file limit and direct-I/O FUSE
+  `EIO` and `ECANCELED` faults, removed incomplete exports and
+  accepted the next key. The aligned decode allocation-refusal
+  coverage comes from the focused engine fixture and earlier
+  instrumented native app. The clean binary has no refusal hook.
+- Slow-sink queued quit took 2,985.05 ms on develop and 2,985.23 ms
+  on the clean app. Both produced the same 5,055,630-byte snapshot.
+  This preserves the inherited synchronous writer limitation.
+- In 16 alternating resident-history pairs, median export time was
+  78.88 → 82.33 ms. Key delivery p95 was 95.41 → 114.10 ms.
+  The paired bootstrap interval for the p95 difference was
+  [+1.69, +24.86] ms. At this sample size the empirical p95 is the
+  maximum, and the shared N100 had high I/O pressure. The earlier
+  instrumentation-based interval crossed zero. Together the trials
+  leave resident-tail non-regression unestablished. Keep the source
+  on the feature branch while that gate is open.
+
+Use the existing export fixture with the probe arguments omitted for the
+clean build. The longer resident series used this command.
+
+```sh
+taskset -c 0,1 scripts/alpaca/x11.sh python3 -B benchmarks/export-action.py \
+  "$REFERENCE" "$OUT/resident.jsonl" --candidate "$CLEAN_M2" \
+  --host-samples --app-cpus 2,3 --pairs 16 --recovery 0
+python3 -B benchmarks/summarize-native-export.py "$OUT" --input-uncertainty
+```
 
 ## Bounded alternatives
 
