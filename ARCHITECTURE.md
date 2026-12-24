@@ -513,3 +513,18 @@ The separate instrumented artifact at `038b0421b` supplies the Linux
 uses the preserved formatter directly. See the
 [promotion audit](docs/M2-PROMOTION.md) for ownership, error cleanup
 and the validation boundary.
+
+### VT cell batching
+
+The M2 candidate reuses the packed cell field mask for groups of eight
+narrow codepoints with the active style. Each codepoint must fit in one
+nonzero ASCII byte. The formatter checks the entire group and remaining
+buffer space before committing any bytes. A failed check leaves the
+ordinary run logic at the same cell, including style transitions, CUF
+for blanks, grapheme encoding and wide spacers. Point tracking, codepoint
+remapping and pages with hyperlinks retain their existing logic.
+
+This optimization applies to untracked VT output in the shared formatter,
+including callers outside the GTK export binding. It adds no allocation,
+ABI or ownership transfer. The [latency study](BENCHMARK.md#m2-resident-vt-export-follow-up)
+covers the GTK binding.

@@ -63,8 +63,11 @@ GTK. [Native trials](BENCHMARK.md#reusable-aligned-mapping) match the
 production file bytes and show lower peak PSS and shorter lock holds on
 compressed history. [Promotion review](docs/M2-PROMOTION.md) records the
 shared-host resident tail limitation and the inherited stall on a
-delayed filesystem. Rebuild the probe-free source and review the
-dedicated-host and real-filesystem questions before broader promotion.
+delayed filesystem. The clean build passed its functional checks
+but repeated the resident input tail increase. The [VT batching
+follow-up](BENCHMARK.md#m2-resident-vt-export-follow-up) measured
+lower median CPU time on the builder. Keep integration gated on
+repeatable resident latency evidence on a quiet N100.
 Whole-output staging stays offline given its resident-history overhead.
 
 Start in the checker. Snapshot only dirty data within the API's validity window.

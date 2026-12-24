@@ -851,3 +851,126 @@ bash "$BENCH/run-slow-export.sh" "$SCRATCH/slow-export-fs" \
 `libfuse3-dev` package. This trial used version `3.18.2-1` and the
 already installed runtime library and user mount helper. The driver
 creates and unmounts its own disposable directories.
+
+### M2 resident VT export follow-up
+
+The [clean M2 study](docs/M2-PROMOTION.md#day-3-exact-source-follow-up)
+had only 16 pairs. Its nearest-rank p95 was the maximum. In the slowest
+candidate trial the PTY saw the path at 103.92 ms and Ctrl+G at 114.10 ms.
+The median within-trial key minus path gap was 2.31 ms on the reference
+and 2.41 ms on M2. The path includes key injection, GTK dispatch, file
+creation, formatting, writes and PTY delivery. These timestamps alone
+cannot attribute the difference to page preservation.
+
+The candidate at `c0f15be0f` batches eight narrow nonzero ASCII cells
+with a common active style in the VT formatter. The preserved reader
+already borrows resident pages without allocating decode scratch.
+Batching targets per-cell work under the existing lock on both live and
+preserved pages. The 4 KiB writer and flush boundary are unchanged.
+
+The harness at `79c9f28f0` also reports main-thread CPU time from the
+first field of Linux task schedstat. Its window covers the scheduler
+samples around the whole action, including event collection. It excludes
+CPU used by other threads and can include work after PTY delivery.
+Neither this counter nor the path timestamp measures mutex duration.
+The paired bootstrap resamples whole pairs 10,000 times. Its p95 interval
+is for candidate p95 minus reference p95 in milliseconds.
+
+For each host and reference use a fresh directory, the verified executables
+and the same harness. Run one application at a time in a private Xvfb
+session. Each pair reverses the previous launch order. The 90,000-row
+synthetic history uses 79 × 21 cells, VT output, a 50,000,000-byte
+scrollback limit and disabled compression. Run the summary after both
+sets finish.
+
+```sh
+for name in m2 develop
+do
+  ref="$OLD_M2"
+  if [ "$name" = develop ]
+  then
+    ref="$ORIGINAL_DEVELOP"
+  fi
+  taskset -c 0,1 scripts/alpaca/x11.sh python3 -B benchmarks/export-action.py \
+    "$ref" "$OUT/resident-$name.jsonl" --candidate "$CANDIDATE" \
+    --host-samples --app-cpus 2,3 --pairs 24 --recovery 0
+done
+python3 -B benchmarks/summarize-native-export.py "$OUT" --input-uncertainty
+```
+
+The M2 comparator is `7d91a961c`. Only the shared formatter differs in
+application source. The original study comparator `1c5641488` predates
+the cursor scheduling merge. Both controls come from the earlier sealed
+builds. The former has the same builder image and package inventory as
+the new candidate. The latter predates the image update adding
+`libxml2-utils`. Neither comparison tests integration with today's
+`develop` at `c377e4b69`.
+
+#### Builder results
+
+[Raw EPYC data, manifest and provenance](benchmarks/epyc-20261224/m2-vt-runs)
+come from an AMD EPYC 7763 Codespace with four logical CPUs, Ubuntu
+26.04, Zig 0.17.0, release-fast, baseline CPU and both GTK backends.
+Each row compares 24 alternating pairs on CPUs 2–3 with Xvfb and the
+controller on CPUs 0–1. Values are reference → candidate, in ms. The
+last column gives the paired 95% bootstrap interval for the difference
+in input p95. Every history export matched the original 5,055,630 bytes
+and SHA-256 `1b76a83dedc21d65a1424737c0400ecf444ace49c9f85afd7d8fbfebe99f8767`.
+
+| Reference | Main CPU median | Path median | Input median | Input p95 | p95 difference interval |
+|---|---|---|---|---|---|
+| Clean M2 | 52.92 → 48.60 | 53.25 → 48.63 | 54.74 → 50.14 | 61.47 → 66.19 | −15.52 to +11.51 |
+| Original develop | 52.95 → 48.48 | 53.00 → 48.77 | 54.45 → 50.11 | 58.11 → 53.56 | −15.42 to −1.44 |
+
+Median paired input differences were −4.31 ms (interval −4.99 to
+−4.10) and −4.45 ms (−5.11 to −3.97). In the direct M2 comparison,
+the second slowest candidate trial (pair 5) accounted for p95. The
+path arrived at 61.16 ms and the key followed 5.03 ms later. Trial
+18 took 67.47 ms. Both included elevated main-thread CPU times
+(55.70 and 59.16 ms). No observations were discarded. The smaller
+median CPU cost is measurable here, but the direct comparison leaves
+tail behavior uncertain. Host pressure readings span the launch and
+cannot identify the cause of a particular stall.
+
+#### N100 results
+
+[Raw N100 observations](benchmarks/n100-20261224/m2-vt-runs) use the
+same sealed binaries, synthetic workload, affinity and timing boundary
+as the EPYC reports. The original develop reference ran first here.
+This was a shared four-core Intel N100 on Ubuntu 26.04.1, using software
+GL on a private Xvfb display. The N100 and builder samples are separate.
+
+| Reference | Main CPU median | Path median | Input median | Input p95 | p95 difference interval |
+|---|---|---|---|---|---|
+| Original develop | 70.83 → 66.57 | 78.11 → 76.68 | 81.56 → 80.97 | 92.73 → 90.34 | −21.32 to +6.32 |
+| Clean M2 | 66.88 → 63.65 | 83.57 → 75.22 | 88.38 → 79.65 | 100.13 → 101.08 | −19.67 to +37.51 |
+
+All 96 resident observations matched the same Xvfb digest as the
+builder. Median paired input differences were −0.61 ms (interval
+−7.46 to +7.46) and −6.83 ms (−12.60 to +3.97). CPU package samples
+ranged from 56 to 81 °C. Pre-launch I/O pressure (some, avg10)
+ranged from 45.81 to 60.01%. The temporary shell wrapper was edited
+during the first series and exited 127 after the Python benchmark
+returned. Verified all 24 complete pairs, alternating order, both
+executable hashes, CPU affinity, geometry and output digest before
+including the file. The direct M2 series exited zero.
+
+In the direct comparison the median key minus path gap rose from
+2.84 to 4.79 ms. Candidate pair 9 determined p95 at 101.08 ms,
+including 93.55 ms to path receipt. The maximum (pair 14) took
+135.83 ms with the path at 120.27 ms and only 47.38 ms main-thread
+CPU across the sampling window. The next trace needs to distinguish
+runnable delay, filesystem waits, lock acquisition and PTY delivery.
+These measurements do not establish that one of them caused the tail.
+The candidate still lacks convincing evidence of resident p95 parity.
+
+For the compressed check, use the original develop comparator and
+`benchmarks/headless.sh wayland` in place of the Xvfb wrapper, omit
+affinity and host sampling, and pass `--compressed --pairs 2 --recovery 0`.
+The runtime memory guard stopped the series between pairs. Once capacity
+returned, the second pair used `--pairs 1 --pair-offset 1` and a new
+output file. The 127 × 37 exports matched at 6,348,390 bytes. Sampled
+peak PSS growth was 47.09 MiB in each reference run and 0.38 and
+0.36 MiB in the candidate (median 0.37 MiB). This small check reproduces
+the earlier preserved-page behavior. It cannot isolate an ASCII batching
+effect on memory.
