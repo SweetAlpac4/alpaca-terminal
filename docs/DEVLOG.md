@@ -438,3 +438,19 @@ version. Next work may start on the offline Rust harness only.
   revert its documentation and validation commit and then
   `9515f5c204bc08b719e96b064037dc8379ab8239`. The isolated archive is
   available for owner testing without an installation change.
+
+## 2026-12-24 | Private compositor opacity check
+
+- On `fix/native-opacity-readiness` from develop `c377e4b69`, a prior
+  XWayland check saw the white desktop at the first opacity sample.
+  Keep the initial 500 ms delay and retry only a pure white center
+  within the existing ten-second wait. The first nonwhite sample must
+  still be neutral gray in the 120–135 range. Process exit stops polling.
+- `python3 -B benchmarks/test_native.py` passed four regression tests.
+  Ran the graphics phase against the pinned Ghostty `83fb95624` and
+  verified Alpaca `9515f5c20` prefixes on private Intel compositors.
+  Both rendered center RGB `7f7f7f`. Kitty replacement, animation and
+  deletion passed with 1,815 solid color spans on XWayland and 1,890
+  on Wayland. The delayed frame was simulated in the regression test.
+  No app rebuild or change to the daily installation. Revert this
+  commit to restore single-frame sampling. Codex Business assisted.
