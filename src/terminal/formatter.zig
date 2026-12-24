@@ -1833,6 +1833,33 @@ pub const PageFormatter = struct {
 
         var i: usize = 0;
         while (i < cells.len) : (i += 1) {
+            // In VT, adjacent narrow ASCII cells with the active style are
+            // already their wire bytes. Only commit a whole group after
+            // checking every cell. The ordinary loop handles mixed groups,
+            // including pending blanks, without changing the run boundary.
+            if (comptime emit == .vt and !hyperlinks) {
+                const Simple = @import("page.zig").Mask(Cell, &.{
+                    "content_tag", "wide", "style_id", "hyperlink",
+                }, 8);
+                const n = Simple.group_len;
+                if (!track_points and pending == 0 and
+                    i + n <= cells.len and len + n <= buf.len and
+                    Simple.eql(cells, i, Simple.pattern(.{ .style_id = @intCast(run_style_id) })))
+                {
+                    var cps: @Vector(n, u32) = undefined;
+                    inline for (0..n) |j| cps[j] = cells[i + j].content.codepoint.data;
+                    // Zero is a blank cell, not a NUL byte.
+                    const ones: @Vector(n, u32) = @splat(1);
+                    if (@reduce(.Max, cps -% ones) < 0x7f) {
+                        const bytes: @Vector(n, u8) = @truncate(cps);
+                        buf[len..][0..n].* = bytes;
+                        len += n;
+                        i += n - 1;
+                        continue;
+                    }
+                }
+            }
+
             const cell = &cells[i];
 
             // Spacers produce no output, matching the slow path which
@@ -4707,6 +4734,40 @@ test "PageList selection ending on spacer head" {
             try testing.expectEqualStrings("1A", builder.writer.buffered());
         }
     }
+}
+
+test "PageList preserved export VT ASCII runs match mapped cells" {
+    const testing = std.testing;
+    const alloc = testing.allocator;
+    var t = try Terminal.init(testing.io, alloc, .{ .cols = 640, .rows = 3 });
+    defer t.deinit(alloc);
+    var stream = t.vtStream();
+    defer stream.deinit();
+
+    // Cross the 512-byte run buffer, then interrupt groups at different
+    // columns with style changes, gaps, graphemes, wide text and background.
+    const run: [560]u8 = @splat('A');
+    stream.nextSlice(&run);
+    stream.nextSlice("\r\n");
+    stream.nextSlice("abcdefg\x1b[1mhijklmnopqrstu\x1b[0mvwxyz0123456789\r\n");
+    stream.nextSlice("1234\x1b[2C56789abcdefg e\u{301} 界 🙂 0123456789\x1b[41m\x1b[3X\x1b[0m");
+
+    const page = t.screens.active.pages.pages.first.?.page();
+    var formatter: PageFormatter = .init(page, .{ .emit = .vt, .trim = false });
+    var actual: std.Io.Writer.Allocating = .init(alloc);
+    defer actual.deinit();
+    const state = try formatter.formatWithState(&actual.writer);
+    try testing.expect(std.mem.startsWith(u8, actual.written(), &run));
+
+    // Coordinate tracking requires the original per-cell path.
+    var points: std.ArrayList(Coordinate) = .empty;
+    defer points.deinit(alloc);
+    formatter.point_map = .{ .alloc = alloc, .map = &points };
+    var expected: std.Io.Writer.Allocating = .init(alloc);
+    defer expected.deinit();
+    const mapped = try formatter.formatWithState(&expected.writer);
+    try testing.expectEqualStrings(expected.written(), actual.written());
+    try testing.expectEqual(mapped, state);
 }
 
 test "PageList preserved export across hard and soft page joins" {
