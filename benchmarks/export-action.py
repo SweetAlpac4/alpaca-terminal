@@ -126,15 +126,22 @@ def child(home, rows):
                     raise RuntimeError("unexpected PTY reply length")
 
 
-def sched_dispatches(pid):
+def scheduler_sample(pid):
+    """Main thread runtime in ns and dispatch counts for all surviving threads."""
     tasks = Path(f"/proc/{pid}/task")
-    result = {}
+    dispatches = {}
+    main_cpu_ns = None
     for task in tasks.iterdir():
         try:
-            result[task.name] = int((task / "schedstat").read_text().split()[2])
+            runtime, _, count = (task / "schedstat").read_text().split()[:3]
+            dispatches[task.name] = int(count)
+            if task.name == str(pid):
+                main_cpu_ns = int(runtime)
         except FileNotFoundError:
             continue
-    return result
+    if main_cpu_ns is None:
+        raise RuntimeError("missing GTK main thread in scheduler sample")
+    return main_cpu_ns, dispatches
 
 
 def await_ready(record):
@@ -147,7 +154,7 @@ def await_ready(record):
 
 def measure(proc, record, home, buffer, export, active, recovery, case, ready):
     before = sample(proc.pid)
-    dispatch_before = sched_dispatches(proc.pid)
+    main_before, dispatch_before = scheduler_sample(proc.pid)
     events = {}
     if active:
         record.sendto(b"load" if case.active_kind == "append" else b"overwrite", str(home / "control"))
@@ -186,9 +193,10 @@ def measure(proc, record, home, buffer, export, active, recovery, case, ready):
             raise RuntimeError("test key injection failed")
 
     end = sample(proc.pid)
-    dispatch_after = sched_dispatches(proc.pid)
+    main_after, dispatch_after = scheduler_sample(proc.pid)
     result = dict(geometry=[ready["cols"], ready["rows"]], active=active, export=export,
                   key_ns=events["key"]["ns"] - launch, before=before, after=end, samples=len(observed),
+                  main_cpu_ns=main_after - main_before,
                   process_cpu_ticks=end["cpu_ticks"] - before["cpu_ticks"],
                   thread_dispatches=sum(dispatch_after[tid] - dispatch_before[tid]
                                         for tid in dispatch_after.keys() & dispatch_before.keys()),
