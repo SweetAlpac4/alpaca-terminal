@@ -1663,6 +1663,8 @@ pub const Surface = extern struct {
             const encoded = channel.text();
             env.put(recall.env_key, &encoded) catch break :capture;
             self.private().recall_channel = channel;
+            const marker = recall.newMarker(global.io()) catch break :capture;
+            env.put(recall.marker_env_key, &marker) catch break :capture;
         }
         return env;
     }
@@ -2730,11 +2732,12 @@ pub const Surface = extern struct {
     fn actionRecall(_: *gio.SimpleAction, _: ?*glib.Variant, self: *Self) callconv(.c) void {
         const priv = self.private();
         const channel = priv.recall_channel orelse return;
+        const core_surface = self.core() orelse return;
         const window = ext.getAncestor(Window, self.as(gtk.Widget)) orelse return;
         const session = priv.recall_session orelse blk: {
             const alloc = Application.default().allocator();
             const created = alloc.create(RecallSession) catch return;
-            created.* = .{ .alloc = alloc, .channel = channel };
+            created.* = .{ .alloc = alloc, .channel = channel, .termio = &core_surface.io };
             priv.recall_session = created;
             break :blk created;
         };

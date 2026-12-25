@@ -1,10 +1,18 @@
-//! Linux Recall transport and bounded, pane-local history. PTY contents are
-//! never part of the protocol. Each datagram carries one completed execution.
+//! Linux Recall transport and bounded, pane-local history. Each datagram
+//! carries one completed execution and identifies its capture source.
 const std = @import("std");
 const linux = std.os.linux;
 const Allocator = std.mem.Allocator;
 
 pub const env_key = "ALPACA_RECALL_CHANNEL";
+pub const marker_env_key = "ALPACA_RECALL_AUTO";
+pub const Marker = [32]u8;
+
+pub fn newMarker(io: std.Io) !Marker {
+    var bytes: [16]u8 = undefined;
+    try io.randomSecure(&bytes);
+    return std.fmt.bytesToHex(bytes, .lower);
+}
 pub const max_entries = 32;
 pub const max_command = 2048;
 pub const max_cwd = 4096;
@@ -80,7 +88,7 @@ pub fn syscall(result: usize) !usize {
     return if (linux.errno(result) == .SUCCESS) result else error.SystemCallFailed;
 }
 
-pub const Output = enum(u8) { text, too_large, non_text, open_pipe };
+pub const Output = enum(u8) { text, too_large, non_text, open_pipe, ambiguous };
 
 pub const Record = struct {
     started: i64,
@@ -89,6 +97,7 @@ pub const Record = struct {
     cwd: []const u8,
     output: []const u8 = "",
     output_kind: Output = .text,
+    automatic: bool = false,
 
     pub fn isText(bytes: []const u8) bool {
         if (!std.unicode.utf8ValidateSlice(bytes)) return false;
@@ -116,7 +125,7 @@ pub const Record = struct {
         packet[16] = 1;
         packet[17] = self.exit_code;
         packet[18] = @backingInt(self.output_kind);
-        packet[19] = 0;
+        packet[19] = @intFromBool(self.automatic);
         std.mem.writeInt(i64, packet[20..28], self.started, .little);
         std.mem.writeInt(u16, packet[28..30], @intCast(self.command.len), .little);
         std.mem.writeInt(u16, packet[30..32], @intCast(self.cwd.len), .little);
@@ -129,7 +138,7 @@ pub const Record = struct {
     }
 
     fn decode(channel: Channel, packet: []const u8) !Record {
-        if (packet.len < header_len or packet[16] != 1 or packet[19] != 0 or
+        if (packet.len < header_len or packet[16] != 1 or packet[19] > 1 or
             !std.crypto.timing_safe.eql([16]u8, packet[0..16].*, channel.bytes[16..32].*))
             return error.InvalidRecord;
         const command_end = header_len + @as(usize, std.mem.readInt(u16, packet[28..30], .little));
@@ -142,6 +151,7 @@ pub const Record = struct {
             .started = std.mem.readInt(i64, packet[20..28], .little),
             .exit_code = packet[17],
             .output_kind = std.enums.fromInt(Output, packet[18]) orelse return error.InvalidRecord,
+            .automatic = packet[19] == 1,
         };
         if (!record.valid()) return error.InvalidRecord;
         return record;

@@ -1,5 +1,5 @@
-//! Per-surface Recall controller. All access, including the socket watch,
-//! runs on the GTK main context. The PTY reader and renderer never touch it.
+//! GTK Recall history and viewer. Manual and passive capture deliver
+//! completed records through the same pane-local socket.
 const std = @import("std");
 const linux = std.os.linux;
 const gtk = @import("gtk");
@@ -13,6 +13,8 @@ const tr = i18n._;
 pub const Session = struct {
     alloc: std.mem.Allocator,
     channel: recall.Channel,
+    termio: *@import("../../termio/Termio.zig"),
+    automatic: bool = false,
     history: recall.History = .{},
     listener: ?struct { fd: c_int, source: c_uint } = null,
     view: ?View = null,
@@ -26,6 +28,7 @@ pub const Session = struct {
         preview: *gtk.TextBuffer,
         toggle: *gtk.Button,
         clear: *gtk.Button,
+        wrapper_only: *gtk.Button,
         copy_command: *gtk.Button,
         copy_output: *gtk.Button,
         matches: [recall.max_entries]usize = undefined,
@@ -97,6 +100,7 @@ pub const Session = struct {
         content.append(controls.as(gtk.Widget));
         const toggle = appendButton(controls, tr("Enable Capture"));
         const clear = appendButton(controls, tr("Clear History"));
+        const wrapper_only = appendButton(controls, tr("Wrapper Only"));
         const gap: *gtk.Box = .new(.horizontal, 0);
         gap.as(gtk.Widget).setHexpand(1);
         controls.append(gap.as(gtk.Widget));
@@ -112,6 +116,7 @@ pub const Session = struct {
             .preview = output.getBuffer(),
             .toggle = toggle,
             .clear = clear,
+            .wrapper_only = wrapper_only,
             .copy_command = copy_command,
             .copy_output = copy_output,
         };
@@ -124,6 +129,7 @@ pub const Session = struct {
         _ = gtk.ListBox.signals.row_selected.connect(results, *Session, rowSelected, self, .{});
         _ = gtk.Button.signals.clicked.connect(toggle, *Session, toggleCapture, self, .{});
         _ = gtk.Button.signals.clicked.connect(clear, *Session, clearHistory, self, .{});
+        _ = gtk.Button.signals.clicked.connect(wrapper_only, *Session, enableWrapper, self, .{});
         _ = gtk.Button.signals.clicked.connect(copy_command, *Session, copy, self, .{});
         _ = gtk.Button.signals.clicked.connect(copy_output, *Session, copy, self, .{});
         self.refresh();
@@ -167,18 +173,28 @@ pub const Session = struct {
         view.window.destroy();
     }
 
-    fn enable(self: *Session) void {
+    fn enable(self: *Session, automatic: bool) void {
         const fd = self.channel.listen() catch {
             if (self.view) |view| view.status.setText(tr("Could not open this pane’s capture channel."));
             return;
         };
-        // This source sleeps until the helper publishes a record.
+        if (automatic) self.termio.setRecallCapture(self.channel) catch {
+            _ = linux.close(fd);
+            if (self.view) |view| view.status.setText(tr("Could not start automatic capture."));
+            return;
+        };
+        self.automatic = automatic;
+        // This source sleeps until a complete record is published.
         const source = glibunix.fdAdd(fd, .{ .in = true }, socketReady, self);
         self.listener = .{ .fd = fd, .source = source };
         self.refresh();
     }
 
     fn disable(self: *Session) void {
+        if (self.automatic) {
+            self.termio.setRecallCapture(null) catch unreachable;
+            self.automatic = false;
+        }
         if (self.listener) |listener| {
             _ = glib.Source.remove(listener.source);
             _ = linux.close(listener.fd);
@@ -189,17 +205,22 @@ pub const Session = struct {
 
     fn toggleCapture(_: *gtk.Button, self: *Session) callconv(.c) void {
         if (self.listener == null) {
-            self.enable();
+            self.enable(self.termio.recallSupported());
         } else {
             self.disable();
             self.refresh();
         }
     }
 
+    fn enableWrapper(_: *gtk.Button, self: *Session) callconv(.c) void {
+        if (self.listener == null) self.enable(false);
+    }
+
     fn clearHistory(_: *gtk.Button, self: *Session) callconv(.c) void {
+        const automatic = self.automatic;
         self.disable();
         self.refresh();
-        self.enable();
+        self.enable(automatic);
     }
 
     fn socketReady(fd: c_int, _: glib.IOCondition, data: ?*anyopaque) callconv(.c) c_int {
@@ -230,7 +251,14 @@ pub const Session = struct {
     fn refresh(self: *Session) void {
         const view = if (self.view) |*v| v else return;
         const enabled = self.listener != null;
-        view.toggle.setLabel(if (enabled) tr("Disable and Clear") else tr("Enable Capture"));
+        const supported = self.termio.recallSupported();
+        view.toggle.setLabel(if (enabled)
+            tr("Disable and Clear")
+        else if (supported)
+            tr("Enable Automatic")
+        else
+            tr("Enable Wrapper"));
+        view.wrapper_only.as(gtk.Widget).setVisible(@intFromBool(!enabled and supported));
         view.clear.as(gtk.Widget).setSensitive(@intFromBool(enabled));
         view.count = 0;
         view.results.removeAll();
@@ -258,16 +286,14 @@ pub const Session = struct {
             }
         }
 
-        view.status.setText(if (!enabled)
-            tr("Capture is off. Enable it for this pane, then run alpaca-recall COMMAND in Zsh.")
-        else if (self.history.count == 0)
-            tr("Run alpaca-recall COMMAND in Zsh to save a result. Use only with non-sensitive commands.")
-        else if (view.count == 0)
-            tr("No results match this search.")
-        else if (self.history.count == recall.max_entries)
-            tr("Showing matches from the last 32 alpaca-recall executions.")
+        view.status.setText(if (!enabled and supported)
+            tr("Capture off. Integrated Zsh supports automatic capture. Enable it only for non-sensitive work.")
+        else if (!enabled)
+            tr("Capture off. Automatic capture requires a directly integrated Zsh prompt.")
+        else if (self.automatic)
+            tr("Automatic capture on. PTY output can include text from other processes.")
         else
-            tr("Capture applies only to commands you run with alpaca-recall."));
+            tr("Wrapper capture on. Run alpaca-recall COMMAND in integrated Zsh."));
         view.results.selectRow(view.results.getRowAtIndex(0));
         self.showRecord(view.results.getSelectedRow());
     }
@@ -307,10 +333,11 @@ pub const Session = struct {
         defer if (date) |d| d.unref();
         const date_text = if (date) |d| d.format("%Y-%m-%d %H:%M:%S %Z") else null;
         defer if (date_text) |d| glib.free(d);
-        const metadata = std.fmt.allocPrintSentinel(self.alloc, "{s}   ·   {s} {d}\n{s}", .{
+        const metadata = std.fmt.allocPrintSentinel(self.alloc, "{s}   ·   {s} {d}   ·   {s}\n{s}", .{
             date_text orelse tr("Time unavailable"),
             tr("Exit"),
             r.exit_code,
+            if (r.automatic) tr("Observed PTY output · attribution unverified") else tr("Explicit wrapper"),
             if (r.cwd.len > 0) r.cwd else std.mem.span(tr("Working directory unavailable")),
         }, 0) catch return;
         defer self.alloc.free(metadata);
@@ -326,6 +353,7 @@ pub const Session = struct {
             .too_large => tr("Output unavailable. It exceeded 16 KiB."),
             .non_text => tr("Output unavailable. It contained terminal controls or non-text bytes."),
             .open_pipe => tr("Output unavailable. A descendant kept the output pipe open."),
+            .ambiguous => tr("Output unavailable. Input, background jobs, or terminal controls made attribution ambiguous."),
         };
         if (text) |t| view.preview.setText(t, -1);
     }

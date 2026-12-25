@@ -819,7 +819,11 @@ const Subprocess = struct {
             recall_zsh = integration.shell == .zsh;
             break :shell integration.command;
         };
-        if (!recall_zsh) _ = env.orderedRemove(@import("../recall.zig").env_key);
+        if (!recall_zsh) {
+            const recall = @import("../recall.zig");
+            _ = env.orderedRemove(recall.env_key);
+            _ = env.orderedRemove(recall.marker_env_key);
+        }
 
         // Add the environment variables that override any others.
         {

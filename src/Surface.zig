@@ -684,6 +684,12 @@ pub fn init(
             break :termio_env env;
         };
 
+        const recall = @import("recall.zig");
+        const recall_marker: ?recall.Marker = marker: {
+            const value = env.get(recall.marker_env_key) orelse break :marker null;
+            break :marker if (value.len == @sizeOf(recall.Marker)) value[0..@sizeOf(recall.Marker)].* else null;
+        };
+
         // Initialize our IO backend
         var io_exec = try termio.Exec.init(alloc, .{
             .command = command,
@@ -713,6 +719,7 @@ pub fn init(
             .full_config = config,
             .config = io_config,
             .backend = .{ .exec = io_exec },
+            .recall_marker = recall_marker,
             .mailbox = io_mailbox,
             .renderer_state = &self.renderer_state,
             .renderer_wakeup = render_thread.wakeup,

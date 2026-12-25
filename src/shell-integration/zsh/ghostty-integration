@@ -95,6 +95,15 @@ _entrypoint() {
         }
     fi
 
+    if [[ -n ${ALPACA_RECALL_AUTO-} ]]; then
+        if [[ -z ${TMUX-} && -z ${STY-} ]] &&
+           [[ $ALPACA_RECALL_AUTO != *[^0-9a-f]* && ${#ALPACA_RECALL_AUTO} == 32 ]]; then
+            builtin typeset -g +x _alpaca_recall_marker=$ALPACA_RECALL_AUTO
+            builtin zmodload zsh/parameter
+        fi
+        builtin unset ALPACA_RECALL_AUTO
+    fi
+
     # Defer initialization so that other zsh init files can be configure
     # the integration.
     builtin typeset -ag precmd_functions
@@ -124,7 +133,14 @@ _ghostty_deferred_init() {
             if (( _ghostty_state == 1 )); then
                 # The last written OSC 133 C has not been closed with D yet.
                 # Close it and supply status.
-                builtin print -nu $_ghostty_fd '\e]133;D;'$cmd_status'\a'
+                if [[ -n ${_alpaca_recall_marker-} ]]; then
+                    builtin local -i busy=0
+                    (( ${#jobstates} )) && busy=1
+                    builtin printf >&$_ghostty_fd '\e]133;D;%s;alpaca=%s;busy=%s\a' \
+                        "$cmd_status" "$_alpaca_recall_marker" "$busy"
+                else
+                    builtin print -nu $_ghostty_fd '\e]133;D;'$cmd_status'\a'
+                fi
                 (( _ghostty_state = 2 ))
             elif (( _ghostty_state == 2 )); then
                 # There might be an unclosed OSC 133 C. Close that.
@@ -133,6 +149,9 @@ _ghostty_deferred_init() {
         fi
 
         builtin local mark1=$'%{\e]133;A;cl=line\a%}'
+        if [[ -n ${_alpaca_recall_marker-} ]]; then
+            mark1=$'%{\e]133;A;cl=line;alpaca='"$_alpaca_recall_marker"$'\a%}'
+        fi
         if [[ -o prompt_percent ]]; then
             builtin typeset -g precmd_functions
             if [[ ${precmd_functions[-1]} == _ghostty_precmd ]]; then
@@ -237,8 +256,37 @@ _ghostty_deferred_init() {
         # its preexec hook before us, we'll incorrectly mark its output as
         # belonging to the command (as if the user typed it into zle) rather
         # than command output.
-        builtin print -nu $_ghostty_fd '\e]133;C\a'
+        if ! _alpaca_recall_start "$1"; then
+            builtin print -nu $_ghostty_fd '\e]133;C\a'
+        fi
         (( _ghostty_state = 1 ))
+    }
+
+    _alpaca_recall_start() {
+        builtin emulate -L zsh -o no_multibyte -o no_aliases
+        [[ -n ${_alpaca_recall_marker-} && -n $1 && $1 != *[[:cntrl:]]* ]] || builtin return 1
+        # The exact wrapper publishes its own record. Skip any command
+        # containing it, including a simple list with a wrapped command.
+        [[ $1 != *alpaca-recall* ]] || builtin return 1
+
+        builtin local -a words
+        words=( ${(z)1} )
+        builtin local -i busy=0
+        builtin local word
+        (( ${#jobstates} )) && busy=1
+        for word in "${words[@]}"; do
+            case ${(Q)word:t} in
+                ('&'|'&!'|'&|'|tmux|screen) busy=1 ;;
+            esac
+        done
+        builtin local cmd=${1//\%/%25} dir=${PWD//\%/%25}
+        cmd=${cmd//\;/%3B}
+        dir=${dir//\;/%3B}
+        [[ $dir != *[[:cntrl:]]* ]] || dir=
+        # Leave room for framing in Ghostty's fixed OSC buffer.
+        (( ${#cmd} + ${#dir} <= 1800 )) || builtin return 1
+        builtin printf >&$_ghostty_fd '\e]133;C;alpaca=%s;busy=%s;cmd=%s;cwd=%s\a' \
+            "$_alpaca_recall_marker" "$busy" "$cmd" "$dir"
     }
 
     # Enable reporting current working dir to terminal. Ghostty supports
@@ -300,9 +348,11 @@ _ghostty_deferred_init() {
     # disrupt the display since the prompt has already been drawn. We also
     # emit 133;B to mark the input area, which is needed for click-to-move.
     (( $+functions[_ghostty_zle_line_init] )) || _ghostty_zle_line_init() { builtin true; }
+    builtin local recall_prompt_option=
+    [[ -n ${_alpaca_recall_marker-} ]] && recall_prompt_option=";alpaca=$_alpaca_recall_marker"
     functions[_ghostty_zle_line_init]="
         if [[ \$PS1 != *$'%{\\e]133;A'* ]]; then
-            builtin print -nu \$_ghostty_fd '\\e]133;P;k=i\\a\\e]133;B\\a'
+            builtin print -nu \$_ghostty_fd '\\e]133;P;k=i${recall_prompt_option}\\a\\e]133;B\\a'
         fi
     "${functions[_ghostty_zle_line_init]}
 
