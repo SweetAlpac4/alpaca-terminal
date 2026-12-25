@@ -2733,10 +2733,10 @@ pub const Surface = extern struct {
         const window = ext.getAncestor(Window, self.as(gtk.Widget)) orelse return;
         const session = priv.recall_session orelse blk: {
             const alloc = Application.default().allocator();
-            const new = alloc.create(RecallSession) catch return;
-            new.* = .{ .alloc = alloc, .channel = channel };
-            priv.recall_session = new;
-            break :blk new;
+            const created = alloc.create(RecallSession) catch return;
+            created.* = .{ .alloc = alloc, .channel = channel };
+            priv.recall_session = created;
+            break :blk created;
         };
         session.show(window.as(gtk.Window));
     }
