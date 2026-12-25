@@ -61,21 +61,28 @@ fn run(init: std.process.Init.Minimal) !u8 {
     };
     const started = std.Io.Timestamp.now(io, .real).toSeconds();
     var pipe: [2]linux.fd_t = undefined;
-    _ = try recall.syscall(linux.pipe2(&pipe, .{ .CLOEXEC = true }));
-    defer _ = linux.close(pipe[0]);
-    const flags: linux.O = .{ .NONBLOCK = true };
-    _ = recall.syscall(linux.fcntl(pipe[0], linux.F.SETFL, @as(u32, @bitCast(flags)))) catch |err| {
-        _ = linux.close(pipe[1]);
-        return err;
-    };
+    var launch: [2]linux.fd_t = undefined;
+    const pid: linux.pid_t = spawn: {
+        _ = try recall.syscall(linux.pipe2(&pipe, .{ .CLOEXEC = true }));
+        errdefer for (pipe) |fd| {
+            _ = linux.close(fd);
+        };
+        _ = try recall.syscall(linux.pipe2(&launch, .{ .CLOEXEC = true }));
+        errdefer for (launch) |fd| {
+            _ = linux.close(fd);
+        };
+        const flags: linux.O = .{ .NONBLOCK = true };
+        _ = try recall.syscall(linux.fcntl(pipe[0], linux.F.SETFL, @as(u32, @bitCast(flags))));
 
-    const parent = linux.getpid();
-    const pid: linux.pid_t = @intCast(recall.syscall(linux.fork()) catch |err| {
+        const parent = linux.getpid();
+        const child: linux.pid_t = @intCast(try recall.syscall(linux.fork()));
+        if (child == 0) execChild(parent, pipe[1], launch[1], argv);
         _ = linux.close(pipe[1]);
-        return err;
-    });
-    if (pid == 0) execChild(parent, pipe[1], argv);
-    _ = linux.close(pipe[1]);
+        _ = linux.close(launch[1]);
+        break :spawn child;
+    };
+    defer _ = linux.close(pipe[0]);
+    defer _ = linux.close(launch[0]);
 
     signal_child.store(pid, .monotonic);
     const action: posix.Sigaction = .{
@@ -92,6 +99,17 @@ fn run(init: std.process.Init.Minimal) !u8 {
         signal_child.store(0, .monotonic);
         waitChild(pid, &status) catch {};
     };
+
+    if (try launchError(launch[0])) |code| {
+        signal_child.store(0, .monotonic);
+        try waitChild(pid, &status);
+        reaped = true;
+        message(if (code == 127)
+            "Alpaca Recall: unable to execute command.\n"
+        else
+            "Alpaca Recall: could not prepare the command.\n");
+        return code;
+    }
 
     const pidfd: linux.fd_t = @intCast(try recall.syscall(linux.pidfd_open(pid, 0)));
     defer _ = linux.close(pidfd);
@@ -115,17 +133,36 @@ fn run(init: std.process.Init.Minimal) !u8 {
     return exit_code;
 }
 
-fn execChild(parent: linux.pid_t, output: linux.fd_t, argv: [:null]const ?[*:0]const u8) noreturn {
+fn execChild(
+    parent: linux.pid_t,
+    output: linux.fd_t,
+    launch: linux.fd_t,
+    argv: [:null]const ?[*:0]const u8,
+) noreturn {
     if (linux.errno(linux.prctl(@backingInt(linux.PR.SET_PDEATHSIG), @backingInt(linux.SIG.KILL), 0, 0, 0)) != .SUCCESS or
         linux.getppid() != parent or
-        linux.errno(linux.setsid()) != .SUCCESS) linux.exit_group(125);
+        linux.errno(linux.setsid()) != .SUCCESS) launchFailed(launch, 125);
     const input = std.c.open("/dev/null", .{ .CLOEXEC = true });
     if (input < 0 or std.c.dup2(input, 0) < 0 or
-        std.c.dup2(output, 1) < 0 or std.c.dup2(output, 2) < 0) linux.exit_group(125);
+        std.c.dup2(output, 1) < 0 or std.c.dup2(output, 2) < 0) launchFailed(launch, 125);
     _ = execvp(argv[0].?, argv.ptr);
-    const failure = "Alpaca Recall: unable to execute command.\n";
-    _ = linux.write(2, failure, failure.len);
-    linux.exit_group(127);
+    launchFailed(launch, 127);
+}
+
+fn launchFailed(fd: linux.fd_t, code: u8) noreturn {
+    const status = [1]u8{code};
+    _ = linux.write(fd, &status, status.len);
+    linux.exit_group(code);
+}
+
+fn launchError(fd: linux.fd_t) !?u8 {
+    var status: [1]u8 = undefined;
+    while (true) {
+        const rc = linux.read(fd, &status, status.len);
+        if (linux.errno(rc) == .INTR) continue;
+        // The kernel closes the last writer when exec succeeds.
+        return if (try recall.syscall(rc) == 0) null else status[0];
+    }
 }
 
 var signal_child: std.atomic.Value(linux.pid_t) = .init(0);
