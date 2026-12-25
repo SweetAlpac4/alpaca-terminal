@@ -247,13 +247,23 @@ def native(binary, home):
             search(view, "plain-uncaptured")
             click(view, 656)
             assert clipboard() == b"separate-output\n"
-            click(view, 79)  # Disable and Clear.
+            click(view, 221)  # Clear History.
             search(view, "ax9 compiler fault")
             click(view, 656)
             assert clipboard() == b"separate-output\n"
-            xdo("mousemove", "--window", view, "185", "33", "click", "1")
             xdo("key", "Escape")
-            wait_for(lambda: not find_window("--name", "^Alpaca Recall$"), "viewer close")
+            wait_for(lambda: not find_window("--name", "^Alpaca Recall$"), "viewer close after clear")
+            run("alpaca-recall /bin/echo fresh-after-clear", 0)
+            view = show_recall()
+            search(view, "fresh-after-clear")
+            click(view, 656)
+            assert clipboard() == b"fresh-after-clear\n"
+            click(view, 79)  # Disable and Clear.
+            search(view, "fresh-after-clear")
+            click(view, 656)
+            assert clipboard() == b"fresh-after-clear\n"
+            xdo("key", "Escape")
+            wait_for(lambda: not find_window("--name", "^Alpaca Recall$"), "viewer close after disable")
             run("alpaca-recall /bin/touch must-not-run", 125)
             assert not (home / "must-not-run").exists()
             focus(terminal)
@@ -268,7 +278,7 @@ def native(binary, home):
 
     print(json.dumps({"recall_native": "passed", "output_copy": True, "command_copy": True,
                       "isolated_background": True, "resized": True, "pruned": True,
-                      "clear_and_disable": True, "child_cleanup": True}))
+                      "clear_keeps_capture": True, "clear_and_disable": True, "child_cleanup": True}))
 
 
 if __name__ == "__main__":

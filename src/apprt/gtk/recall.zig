@@ -3,6 +3,7 @@
 const std = @import("std");
 const linux = std.os.linux;
 const gtk = @import("gtk");
+const gdk = @import("gdk");
 const glib = @import("glib");
 const glibunix = @import("glibunix");
 const recall = @import("../../recall.zig");
@@ -27,7 +28,7 @@ pub const Session = struct {
         clear: *gtk.Button,
         copy_command: *gtk.Button,
         copy_output: *gtk.Button,
-        matches: [recall.max_entries]recall.Record = undefined,
+        matches: [recall.max_entries]usize = undefined,
         count: usize = 0,
     };
 
@@ -116,7 +117,10 @@ pub const Session = struct {
         };
         _ = gtk.Window.signals.close_request.connect(window, *Session, closeRequested, self, .{});
         _ = gtk.SearchEntry.signals.search_changed.connect(search, *Session, searchChanged, self, .{});
-        _ = gtk.SearchEntry.signals.stop_search.connect(search, *Session, stopSearch, self, .{});
+        const key_controller: *gtk.EventControllerKey = .new();
+        key_controller.as(gtk.EventController).setPropagationPhase(.capture);
+        _ = gtk.EventControllerKey.signals.key_pressed.connect(key_controller, *Session, keyPressed, self, .{});
+        window.as(gtk.Widget).addController(key_controller.as(gtk.EventController));
         _ = gtk.ListBox.signals.row_selected.connect(results, *Session, rowSelected, self, .{});
         _ = gtk.Button.signals.clicked.connect(toggle, *Session, toggleCapture, self, .{});
         _ = gtk.Button.signals.clicked.connect(clear, *Session, clearHistory, self, .{});
@@ -145,8 +149,16 @@ pub const Session = struct {
         return 1;
     }
 
-    fn stopSearch(_: *gtk.SearchEntry, self: *Session) callconv(.c) void {
+    fn keyPressed(
+        _: *gtk.EventControllerKey,
+        keyval: c_uint,
+        _: c_uint,
+        _: gdk.ModifierType,
+        self: *Session,
+    ) callconv(.c) c_int {
+        if (keyval != gdk.KEY_Escape) return 0;
         self.closeView();
+        return 1;
     }
 
     fn closeView(self: *Session) void {
@@ -240,7 +252,7 @@ pub const Session = struct {
                 label.setEllipsize(.end);
                 label.setMaxWidthChars(75);
                 margins(label.as(gtk.Widget), 6);
-                view.matches[view.count] = record;
+                view.matches[view.count] = i;
                 view.count += 1;
                 view.results.append(label.as(gtk.Widget));
             }
@@ -253,9 +265,9 @@ pub const Session = struct {
         else if (view.count == 0)
             tr("No results match this search.")
         else if (self.history.count == recall.max_entries)
-            tr("Showing matches from the last 32 executions.")
+            tr("Showing matches from the last 32 alpaca-recall executions.")
         else
-            "");
+            tr("Capture applies only to commands you run with alpaca-recall."));
         view.results.selectRow(view.results.getRowAtIndex(0));
         self.showRecord(view.results.getSelectedRow());
     }
@@ -274,15 +286,15 @@ pub const Session = struct {
         self.showRecord(row);
     }
 
-    fn selected(view: *const View, row: ?*gtk.ListBoxRow) ?recall.Record {
+    fn selected(self: *const Session, view: *const View, row: ?*gtk.ListBoxRow) ?recall.Record {
         const index = (row orelse return null).getIndex();
         if (index < 0 or index >= view.count) return null;
-        return view.matches[@intCast(index)];
+        return self.history.newest(view.matches[@intCast(index)]);
     }
 
     fn showRecord(self: *Session, row: ?*gtk.ListBoxRow) void {
         const view = if (self.view) |*v| v else return;
-        const record = selected(view, row);
+        const record = self.selected(view, row);
         view.copy_command.as(gtk.Widget).setSensitive(@intFromBool(record != null));
         view.copy_output.as(gtk.Widget).setSensitive(@intFromBool(
             if (record) |r| r.output_kind == .text and r.output.len > 0 else false,
@@ -320,7 +332,7 @@ pub const Session = struct {
 
     fn copy(button: *gtk.Button, self: *Session) callconv(.c) void {
         const view = if (self.view) |*v| v else return;
-        const record = selected(view, view.results.getSelectedRow()) orelse return;
+        const record = self.selected(view, view.results.getSelectedRow()) orelse return;
         const text = if (button == view.copy_command) record.command else record.output;
         if (text.len == 0) return;
         const copy_text = self.alloc.dupeSentinel(u8, text, 0) catch return;
