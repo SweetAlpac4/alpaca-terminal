@@ -24,6 +24,9 @@ const MainReturn = switch (build_config.artifact) {
 };
 
 pub fn main(minimal: std.process.Init.Minimal) !MainReturn {
+    if (comptime builtin.os.tag == .linux and build_config.artifact != .lib) {
+        @import("recall_run.zig").maybeRun(minimal);
+    }
     // We first start by initializing our global state. This will setup
     // process-level state we need to run the terminal. The reason we use
     // a global is because the C API needs to be able to access this state;

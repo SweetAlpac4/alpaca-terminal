@@ -762,6 +762,7 @@ const Subprocess = struct {
         _ = env.orderedRemove("VTE_VERSION");
 
         // Setup our shell integration, if we can.
+        var recall_zsh = false;
         const shell_command: configpkg.Command = shell: {
             const default_shell_command: configpkg.Command =
                 cfg.command orelse .{ .shell = switch (builtin.target.os.tag) {
@@ -815,8 +816,10 @@ const Subprocess = struct {
                 .{integration.shell},
             );
 
+            recall_zsh = integration.shell == .zsh;
             break :shell integration.command;
         };
+        if (!recall_zsh) _ = env.orderedRemove(@import("../recall.zig").env_key);
 
         // Add the environment variables that override any others.
         {

@@ -84,6 +84,17 @@ _entrypoint() {
         }
     } 2>/dev/null || (( _ghostty_fd = 1 ))
 
+    # Keep the pane capability in this shell. Only the explicit foreground
+    # Recall helper receives it, so ordinary commands and nested shells don't.
+    if [[ -n ${ALPACA_RECALL_CHANNEL-} ]]; then
+        builtin typeset -g +x _alpaca_recall_channel=$ALPACA_RECALL_CHANNEL
+        builtin unset ALPACA_RECALL_CHANNEL
+        alpaca-recall() {
+            ALPACA_RECALL_CHANNEL=$_alpaca_recall_channel \
+                "$GHOSTTY_BIN_DIR/alpaca-terminal" --alpaca-recall-run "$@"
+        }
+    fi
+
     # Defer initialization so that other zsh init files can be configure
     # the integration.
     builtin typeset -ag precmd_functions
