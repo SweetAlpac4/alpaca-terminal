@@ -473,3 +473,26 @@ version. Next work may start on the offline Rust harness only.
   remain open. The daily-driver installation, tags and integration
   branches were left alone. M2 remains experimental and M3 remains
   offline. [Measurements](../BENCHMARK.md#alpaca-recall-disabled-preview)
+
+### Clean Recall validation
+
+- Built `1b58c4f5c997c5acf2a83cc87617eb8ffa34c6be` from an isolated checkout
+  with an empty per-build Zig cache in the existing 16 GiB Codespace.
+  The guard admitted the app at 14,525 MiB available. The build took
+  423.527 s. The app and notice archives passed checksum and source-pin
+  verification after retrying the temporary driver's manifest step.
+- Five focused Zig tests, 18 helper transport cases, Xvfb smoke and
+  Kitty pixels, desktop identity, keyboard, mouse, clipboard, and five
+  matching Rust SDK tests passed in the builder. The exact executable
+  validated output-only search and both clipboard copies on private
+  Xvfb and native Wayland. The Xvfb fixture also covered clearing while
+  enabled, disabling, scrollback pruning, resize, and active child
+  cleanup. [Build and runtime records](../benchmarks/n100-20261225-recall/recall-clean.jsonl)
+- The dedicated Actions retry was cancelled when validation moved to
+  the direct Codespaces build. The prior hosted capacity and cache
+  failures remain visible. PR #5 carries the exact tested application
+  SHA. The installed daily driver, main and develop remain at their
+  existing revisions.
+- The full guarded VT and C API suite finished in Codespaces with
+  3,715 passed, 37 upstream skips and zero failures. The clean app
+  executable was retained in a private prefix for testing.

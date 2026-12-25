@@ -1,0 +1,9 @@
+{"source": "1b58c4f5c997c5acf2a83cc87617eb8ffa34c6be", "upstream": "83fb95624b0439ee660c2679b43b38c8b63769cd", "executable_sha256": "6764254614e0ad52182d6034bfac3427c41a6f5ae678dfd3ed7289de922e95f5", "archive_sha256": "4028faf2aa3f0466c4b24050ba3d432293b9a727cc8468ffb307d9e89013e71c", "builder": "Ubuntu 26.04 Codespace", "available_mib": 14525, "app_build_seconds": 423.527}
+{"recall_native": "passed", "output_copy": true, "command_copy": true, "isolated_background": true, "resized": true, "pruned": true, "clear_keeps_capture": true, "clear_and_disable": true, "active_capture_cleanup": true, "child_cleanup": true}
+{"recall_wayland": "passed", "output_only_search": true, "copy": true, "child_cleanup": true}
+{"binary": "alpaca-terminal", "exit_status": 0, "results": {"zsh": "0", "shell_hooks": "0", "resources": "0", "p10k": "0", "terminfo": "0", "git": "0", "tmux": "0", "tmux_child": "0", "neovim": "0", "fastfetch": "0", "pinfetch_help": "0"}}
+{"backend": "wayland", "binary": "ghostty", "paired_trials": 2, "opacity_centers": ["7f7f7f", "7f7f7f"], "kitty_phases": ["animate", "delete", "red", "replace"], "observed_hangups": 6}
+{"backend": "wayland", "binary": "alpaca-terminal", "paired_trials": 2, "opacity_centers": ["7f7f7f", "7f7f7f"], "kitty_phases": ["animate", "delete", "red", "replace"], "observed_hangups": 6}
+{"backend": "xwayland", "binary": "ghostty", "paired_trials": 2, "opacity_centers": ["7f7f7f", "7f7f7f"], "kitty_phases": ["animate", "delete", "red", "replace"], "observed_hangups": 6}
+{"backend": "xwayland", "binary": "alpaca-terminal", "paired_trials": 2, "opacity_centers": ["7f7f7f", "7f7f7f"], "kitty_phases": ["animate", "delete", "red", "replace"], "observed_hangups": 6}
+{"suite": "guarded upstream VT and C API", "passed": 3715, "skipped": 37, "failed": 0, "exit_status": 0}

@@ -63,8 +63,9 @@ The user configuration remains in place.
 
 ## Alpaca Recall
 
-On a Recall development build, open an integrated Zsh pane. Right-click
-the terminal, choose **Alpaca Recall…**, select **Enable Capture**, and
+Launch the private Recall build with `--gtk-single-instance=false` to open
+its own window. In an integrated Zsh pane, right-click the terminal,
+choose **Alpaca Recall…**, select **Enable Capture**, and
 close the viewer. Run a non-interactive external command with the
 `alpaca-recall` prefix.
 
@@ -77,21 +78,28 @@ After running other commands, open **Alpaca Recall…** and search for
 working directory, exit code and combined output. Use **Copy Command** or
 **Copy Output** to send the selected text to the desktop clipboard.
 
-Capture starts off in every pane. Each invocation opts in to retaining
-its arguments and output. Use it only for commands and output you are
-comfortable keeping in memory while the pane is open. Recall keeps eligible
-text verbatim. It does not redact secrets. The wrapper passes EOF on
-stdin and runs without a controlling terminal, so use regular terminal
-commands for interactive programs, password prompts and terminal UIs.
+Capture starts off in every pane and applies only to explicit
+`alpaca-recall` invocations. When capture is off, the wrapper exits
+before starting the command. Pass an external executable and its
+arguments. To use shell syntax inside a capture, run `/bin/sh -c`
+as in the example. Run it in the foreground with stdout connected to
+the terminal. Quoted command text is limited to 2 KiB.
+
+Use Recall only for commands and output you are comfortable keeping in
+memory while the pane is open. Recall keeps eligible text verbatim.
+The wrapper passes EOF on stdin and runs without a controlling terminal.
+Use regular terminal commands for interactive programs, password prompts,
+terminal UIs and workflows that rely on job control.
 Shell history and the system clipboard follow their own retention settings.
 
 Recall retains the latest 32 completed executions per pane and up to
 16 KiB of plain UTF-8 output for each. Oversized, control-sequence and
 ambiguous output is marked unavailable. **Clear History** deletes the
-entries for the pane. **Disable and Clear** also turns capture off.
-Closing the pane ends the session. Recall has no history file, telemetry
-or synchronization. The first preview supports directly integrated Zsh
-on Linux and clipboard export.
+entries for the pane and keeps capture enabled. **Disable and Clear**
+turns capture off. Both controls discard pending results for that pane.
+Press **Escape** to close the viewer. Closing the pane ends the session.
+Recall has no history file, telemetry or synchronization. The first
+preview supports directly integrated Zsh on Linux and clipboard export.
 
 ## Settings
 

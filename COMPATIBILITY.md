@@ -316,3 +316,16 @@ controlling terminal. Unsupported shells and nested tmux sessions use
 the regular terminal workflow. Captured output can be unavailable if
 it exceeds 16 KiB, contains controls or non-text bytes, or remains
 attached to a descendant after the command exits.
+
+The clean Codespaces executable at `1b58c4f5c` passed both private Xvfb
+and native Wayland output-only search and clipboard checks. Xvfb also
+verified that capture continued after Clear History and that closing a
+pane reaped a still-running wrapped child and its shell. The Wayland
+probe used a private Sway compositor on Intel ADL-N graphics. Physical
+desktop acceptance remains open. [Clean build and runtime records](benchmarks/n100-20261225-recall/recall-clean.jsonl)
+
+The same exact executable passed the disposable Powerlevel10k, tmux,
+Neovim and Fastfetch checks. Two paired runs per native backend exercised
+opacity, Kitty replacement, animation and deletion, and tab and split
+cleanup against pinned Ghostty. Each terminal recorded six child
+hangups per backend. [Compatibility records](benchmarks/n100-20261225-recall/recall-clean.jsonl)
