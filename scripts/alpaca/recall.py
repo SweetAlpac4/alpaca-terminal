@@ -166,11 +166,13 @@ def native(binary, home):
         "printf 'synthetic AX9 compiler fault λ\nsecond line\n' >&2\nexit 7\n".encode()
     )
     (home / "separate-fixture.sh").write_text("sleep .3\necho separate-output\n", encoding="utf-8")
+    (home / "hold-fixture.sh").write_text("echo $$ > capture-pid\nexec sleep 60\n", encoding="utf-8")
 
     with (home / "app.log").open("wb") as log:
         process = subprocess.Popen(
             [binary, "--gtk-single-instance=false", "--confirm-close-surface=false",
-             "--shell-integration=zsh", "--scrollback-limit-lines=6"],
+             "--shell-integration=zsh", "--scrollback-limit-lines=6",
+             "--keybind=ctrl+shift+x=close_surface"],
             env=env, cwd=home, stdout=log, stderr=log,
         )
 
@@ -266,11 +268,21 @@ def native(binary, home):
             wait_for(lambda: not find_window("--name", "^Alpaca Recall$"), "viewer close after disable")
             run("alpaca-recall /bin/touch must-not-run", 125)
             assert not (home / "must-not-run").exists()
+            view = show_recall()
+            click(view, 76)
+            xdo("key", "Escape")
+            wait_for(lambda: not find_window("--name", "^Alpaca Recall$"), "viewer close after enable")
             focus(terminal)
-            xdo("type", "exit")
+            xdo("type", "alpaca-recall /bin/sh ./hold-fixture.sh")
             xdo("key", "Return")
+            capture_pid_file = home / "capture-pid"
+            wait_for(lambda: capture_pid_file.exists() and capture_pid_file.stat().st_size, "active capture")
+            capture_pid = int(capture_pid_file.read_text())
+            assert Path(f"/proc/{capture_pid}").is_dir()
+            xdo("key", "ctrl+shift+x")
             assert process.wait(timeout=10) == 0
             wait_for(lambda: not Path(f"/proc/{shell_pid}").exists(), "shell cleanup")
+            wait_for(lambda: not Path(f"/proc/{capture_pid}").exists(), "captured child cleanup")
         finally:
             if process.poll() is None:
                 process.terminate()
@@ -278,7 +290,8 @@ def native(binary, home):
 
     print(json.dumps({"recall_native": "passed", "output_copy": True, "command_copy": True,
                       "isolated_background": True, "resized": True, "pruned": True,
-                      "clear_keeps_capture": True, "clear_and_disable": True, "child_cleanup": True}))
+                      "clear_keeps_capture": True, "clear_and_disable": True,
+                      "active_capture_cleanup": True, "child_cleanup": True}))
 
 
 if __name__ == "__main__":
