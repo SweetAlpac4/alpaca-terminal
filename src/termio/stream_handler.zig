@@ -13,6 +13,9 @@ const termio = @import("../termio.zig");
 const terminal = @import("../terminal/main.zig");
 const terminfo = @import("../terminfo/main.zig");
 const posix = std.posix;
+const recall = @import("../recall.zig");
+const RecallCapture = @import("../recall_auto.zig").Capture;
+const recallField = @import("../recall_auto.zig").field;
 
 const log = std.log.scoped(.io_handler);
 
@@ -62,6 +65,11 @@ pub const StreamHandler = struct {
     //---------------------------------------------------------------
     // Internal state
 
+    recall_marker: ?recall.Marker = null,
+    recall_supported: bool = false,
+    recall_capture: ?*RecallCapture = null,
+    recall_input_epoch: std.atomic.Value(u32) = .init(0),
+
     /// The APC command handler maintains the APC state. APC is like
     /// CSI or OSC, but it is a private escape sequence that is used
     /// to send commands to the terminal emulator. This is used by
@@ -99,6 +107,7 @@ pub const StreamHandler = struct {
     pub const tmux_enabled = terminal.options.tmux_control_mode;
 
     pub fn deinit(self: *StreamHandler) void {
+        if (comptime builtin.os.tag == .linux) self.disableRecall();
         self.apc.deinit();
         self.dcs.deinit();
         self.kittyClipboardWriteAbort();
@@ -108,6 +117,14 @@ pub const StreamHandler = struct {
             viewer.deinit();
             self.alloc.destroy(viewer);
             self.tmux_viewer = null;
+        }
+    }
+
+    pub fn disableRecall(self: *StreamHandler) void {
+        if (self.recall_capture) |capture| {
+            capture.reset();
+            self.alloc.destroy(capture);
+            self.recall_capture = null;
         }
     }
 
@@ -200,6 +217,14 @@ pub const StreamHandler = struct {
         comptime action: Stream.Action.Tag,
         value: Stream.Action.Value(action),
     ) !void {
+        if (comptime builtin.os.tag == .linux) {
+            if (self.recall_capture) |capture| capture.observe(
+                action,
+                value,
+                self.recall_input_epoch.load(.acquire),
+            );
+        }
+
         // The branch hints here are based on real world data
         // which indicates that the most common actions are:
         //
@@ -1476,6 +1501,9 @@ pub const StreamHandler = struct {
         self: *StreamHandler,
         cmd: Stream.Action.SemanticPrompt,
     ) !void {
+        if (comptime builtin.os.tag == .linux) {
+            if (self.recall_marker) |marker| self.recallPrompt(cmd, marker);
+        }
         switch (cmd.action) {
             .end_input_start_output => {
                 self.surfaceMessageWriter(.start_command);
@@ -1506,6 +1534,44 @@ pub const StreamHandler = struct {
         // We do this last so failures are still processed correctly
         // above.
         try self.terminal.semanticPrompt(cmd);
+    }
+
+    fn recallPrompt(self: *StreamHandler, cmd: Stream.Action.SemanticPrompt, marker: recall.Marker) void {
+        const options = cmd.options_unvalidated;
+        const authorized = auth: {
+            const token = recallField(options, "alpaca") orelse break :auth false;
+            if (token.len != marker.len) break :auth false;
+            break :auth std.crypto.timing_safe.eql(recall.Marker, token[0..marker.len].*, marker);
+        };
+        if (authorized and (cmd.action == .fresh_line_new_prompt or cmd.action == .prompt_start))
+            self.recall_supported = true;
+        const capture = self.recall_capture orelse return;
+        const epoch = self.recall_input_epoch.load(.acquire);
+        const busy = std.mem.eql(u8, recallField(options, "busy") orelse "", "1");
+
+        switch (cmd.action) {
+            .fresh_line_new_prompt, .new_command => capture.reset(),
+            .end_input_start_output => if (authorized) {
+                capture.start(
+                    global.io(),
+                    options,
+                    epoch,
+                    busy or self.terminal.screens.active_key != .primary,
+                );
+            } else if (capture.fd != null) {
+                capture.discard(.ambiguous);
+            },
+            .end_command => if (authorized) {
+                capture.finish(
+                    std.math.cast(u8, cmd.readOption(.exit_code) orelse -1),
+                    epoch,
+                    busy,
+                );
+            } else if (capture.fd != null) {
+                capture.discard(.ambiguous);
+            },
+            else => if (capture.fd != null) capture.discard(.ambiguous),
+        }
     }
 
     fn reportPwd(self: *StreamHandler, url: []const u8) !void {

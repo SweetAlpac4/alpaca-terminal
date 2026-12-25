@@ -562,3 +562,24 @@ or buffer reference. The longer mapping data and earlier arena
 experiment support allocator retention as a contributor. The trace
 does not identify a production ownership defect or a justified fix.
 Global arena caps, forced trimming and cleanup timers were excluded.
+
+## Alpaca Recall disabled preview
+
+Four alternating Xvfb pairs compared pinned Ghostty `83fb95624` with
+the Recall build at `54866f474` on the Intel N100. Capture stayed off
+in both variants. Each run had a three-second idle interval and one
+5,308,416-byte plain output replay with the same PTY geometry. Values
+are medians with observed minimum and maximum in brackets.
+
+| Metric | Ghostty | Alpaca |
+|---|---:|---:|
+| Idle PSS, KiB | 183,516 [183,129, 263,737] | 183,641 [183,244, 262,092] |
+| Idle USS, KiB | 158,216 [157,796, 238,336] | 158,324 [157,944, 236,692] |
+| Idle CPU, percent of one core | 10.80 [9.97, 11.30] | 10.31 [9.64, 10.97] |
+| PTY replay, MiB/s | 46.73 [41.09, 52.46] | 42.92 [38.47, 45.26] |
+
+This short comparison includes earlier Alpaca changes and a warmed
+desktop. The lower median throughput needs more pairs and a comparison
+against the immediate develop parent before attribution. Search latency,
+active-capture overhead, wakeups and retained-entry memory still need
+separate measurements. [Raw samples](benchmarks/n100-20261225-recall/disabled-x11.jsonl)

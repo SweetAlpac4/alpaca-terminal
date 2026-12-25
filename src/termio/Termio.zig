@@ -5,6 +5,7 @@
 pub const Termio = @This();
 
 const std = @import("std");
+const builtin = @import("builtin");
 const assert = @import("../quirks.zig").inlineAssert;
 const Allocator = std.mem.Allocator;
 const ArenaAllocator = std.heap.ArenaAllocator;
@@ -12,6 +13,8 @@ const EnvMap = std.process.Environ.Map;
 const posix = std.posix;
 const termio = @import("../termio.zig");
 const StreamHandler = @import("stream_handler.zig").StreamHandler;
+const recall = @import("../recall.zig");
+const RecallCapture = @import("../recall_auto.zig").Capture;
 const terminalpkg = @import("../terminal/main.zig");
 const global = @import("../global.zig");
 const xev = global.xev;
@@ -325,6 +328,7 @@ pub fn init(self: *Termio, alloc: Allocator, opts: termio.Options) !void {
         .clipboard_write_limit = opts.config.clipboard_write_limit,
         .enquiry_response = opts.config.enquiry_response,
         .xt_checksum_report = opts.config.xt_checksum_report,
+        .recall_marker = opts.recall_marker,
     };
 
     const thread_enter_state = try ThreadEnterState.create(
@@ -459,7 +463,30 @@ pub inline fn queueWrite(
     data: []const u8,
     linefeed: bool,
 ) !void {
+    if (comptime builtin.os.tag == .linux) {
+        const handler = &self.terminal_stream.handler;
+        if (handler.recall_marker != null) _ = handler.recall_input_epoch.fetchAdd(1, .release);
+    }
     try self.backend.queueWrite(self.alloc, td, data, linefeed);
+}
+
+pub fn recallSupported(self: *Termio) bool {
+    self.renderer_state.mutex.lockUncancelable(global.io());
+    defer self.renderer_state.mutex.unlock(global.io());
+    return self.terminal_stream.handler.recall_supported;
+}
+
+pub fn setRecallCapture(self: *Termio, channel: ?recall.Channel) !void {
+    self.renderer_state.mutex.lockUncancelable(global.io());
+    defer self.renderer_state.mutex.unlock(global.io());
+
+    const handler = &self.terminal_stream.handler;
+    handler.disableRecall();
+    if (channel) |ch| {
+        const capture = try self.alloc.create(RecallCapture);
+        capture.* = .{ .channel = ch };
+        handler.recall_capture = capture;
+    }
 }
 
 /// Update the configuration.

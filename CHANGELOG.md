@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added the Linux GTK Alpaca Recall preview. Opt in per pane to search
+  observed PTY text from ordinary commands in directly integrated Zsh,
+  inspect execution metadata and copy the selected result. The explicit
+  wrapper remains available for private-pipe capture.
+
 - Updated the Linux application and launcher icons and the README logo
   with the mint terminal frame and grayscale Mayrell artwork.
 

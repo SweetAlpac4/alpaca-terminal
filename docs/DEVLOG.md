@@ -438,3 +438,96 @@ version. Next work may start on the offline Rust harness only.
   revert its documentation and validation commit and then
   `9515f5c204bc08b719e96b064037dc8379ab8239`. The isolated archive is
   available for owner testing without an installation change.
+
+## 2026-12-25 | Alpaca Recall and Linux CI capacity
+
+- Started `feat/alpaca-recall` from `c377e4b69` and audited the pinned
+  Ghostty v1.4.0 shell markers, scrollback and GTK context menu. Explicit
+  wrapped Zsh executions use a private pipe and a bounded GTK history.
+  The preview keeps 32 records per pane, starts disabled, and does not
+  write a history file. Revert `0abf44536`, `54866f474` and
+  `460217811` in reverse order to remove the application changes.
+- Built `54866f474` in the existing isolated Ubuntu 26.04 Codespace
+  builder. The 229.47-second application build passed 39 focused VT
+  tests, Xvfb smoke, identity, input and five matching Rust SDK tests.
+  Application SHA-256 is
+  `f1bd67e0465c71d58660591b154fc785d1b557073791e43536cd283e3c802a1e`.
+  The Recall fixture verified output-only search, exact command and
+  output copies, unrelated background output exclusion, resize,
+  pruning, disable and shell cleanup. The launch-handshake follow-up
+  passed 18 transport cases and five Zig tests.
+- The standard private runner in [51783801767](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51783801767)
+  reported 6,835 MiB available and stopped before the VT build. The
+  existing capacity branch recorded the same pattern. The Linux workflow
+  accepts the label of a dedicated runner for manual dispatch. The
+  one-job runner uses the existing 16 GiB Codespace, a private temporary
+  work directory and the original Ubuntu container and build guards.
+  The first dispatch [51785310606](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51785310606)
+  reached checkout, then stopped while evaluating the optional cache key.
+  The dedicated path skips that cache and keeps the full test sequence.
+  See [PR #5](https://github.com/SweetAlpac4/alpaca-terminal/pull/5) for
+  the exact branch-head run and result.
+- Four feature-disabled Ghostty/Alpaca pairs ran under Xvfb. The short
+  throughput comparison needs follow-up. Search and active capture
+  performance, automatic capture, persistence and direct file export
+  remain open. The daily-driver installation, tags and integration
+  branches were left alone. M2 remains experimental and M3 remains
+  offline. [Measurements](../BENCHMARK.md#alpaca-recall-disabled-preview)
+
+### Clean Recall validation
+
+- Built `1b58c4f5c997c5acf2a83cc87617eb8ffa34c6be` from an isolated checkout
+  with an empty per-build Zig cache in the existing 16 GiB Codespace.
+  The guard admitted the app at 14,525 MiB available. The build took
+  423.527 s. The app and notice archives passed checksum and source-pin
+  verification after retrying the temporary driver's manifest step.
+- Five focused Zig tests, 18 helper transport cases, Xvfb smoke and
+  Kitty pixels, desktop identity, keyboard, mouse, clipboard, and five
+  matching Rust SDK tests passed in the builder. The exact executable
+  validated output-only search and both clipboard copies on private
+  Xvfb and native Wayland. The Xvfb fixture also covered clearing while
+  enabled, disabling, scrollback pruning, resize, and active child
+  cleanup. [Build and runtime records](../benchmarks/n100-20261225-recall/recall-clean.jsonl)
+- The dedicated Actions retry was cancelled when validation moved to
+  the direct Codespaces build. The prior hosted capacity and cache
+  failures remain visible. PR #5 carries the exact tested application
+  SHA. The installed daily driver, main and develop remain at their
+  existing revisions.
+- The full guarded VT and C API suite finished in Codespaces with
+  3,715 passed, 37 upstream skips and zero failures. The clean app
+  executable was retained in a private prefix for testing.
+
+### Automatic Recall desktop preview
+
+- On `feat/alpaca-recall`, `7cd7bf1742b1f89cb4a69790cbe0f181d0e5a1e4`
+  adds opt-in observation between per-pane OSC 133 Zsh execution markers.
+  The desktop viewer shows whether the pane supports automatic capture
+  and offers wrapper-only mode. Known background work, interaction,
+  screen rewrites and alternate-screen use withhold the observed text.
+  A shared PTY has no writer identity. Each pane keeps the existing
+  32-entry and 16 KiB per-output bounds, with no on-disk Recall log.
+- Built the exact source in the existing 16 GiB Codespace with the
+  original guard. The app stage had 14,560 MiB available and took
+  289.099 seconds. SHA-256 for the app archive is
+  `4737e586f0f36f3d5f4bb80b61bb63523e0756e11f5c52d8285ce266115f260f`.
+  The executable SHA-256 is
+  `471d005c32561429e6f7ecef77a29693621e63f80e817b324a00614de89dce5f`.
+  Validated the source and Ghostty pin in the companion MIT notices.
+- Passed 23 focused automatic-capture and encoding tests, five wrapper
+  Zig tests, 18 wrapper transport cases and five Rust SDK tests. Kitty
+  pixels, GTK identity, input and clipboard passed. Xvfb with plain Zsh
+  and Powerlevel10k exercised the acceptance command, a failing Unicode
+  command, rapid and empty commands, long output, pruning and resize,
+  wrapper deduplication, clear, disable, restart and cleanup. Private
+  Intel Wayland passed output-only search and exact copy. The earlier
+  full VT suite result applies to the wrapper build. No paired performance
+  trial was run for automatic capture. [Raw results](../benchmarks/n100-20261225-recall/recall-auto.jsonl)
+- Installed the verified archive under
+  `~/.local/opt/alpaca-recall-auto-7cd7bf1742`, with a separate launcher,
+  app ID and profile. The actual Wayland desktop opened the preview,
+  started the isolated Powerlevel10k/Zsh session and reaped its child at
+  exit. The normal launcher and both installed terminals were preserved.
+  To roll back the private install, close its window and remove only this
+  prefix. To roll back the PR increment, revert the Automatic Recall
+  documentation and fixture commits, then `7cd7bf174`. The build guard
+  and Actions workflow stayed in place.

@@ -297,3 +297,48 @@ Wayland and 1,815 on XWayland. All 24 recorded PTY children were gone at
 recheck and both wrappers returned zero. These short trials supplement
 the earlier alpha evidence. Physical display and long-session coverage
 remain open. [Raw reports](benchmarks/n100-20261222).
+
+## Alpaca Recall preview
+
+A private Xvfb run on Ubuntu 26.04.1 verified the assembled GTK build
+at `54866f474`. An external command emitted a unique error on stderr,
+then Zsh ran unrelated commands and generated enough output to prune
+scrollback. After resize, the viewer found the failure by text present
+only in its output. Copy Output returned the exact two-line UTF-8
+result, and Copy Command returned the source invocation. Unrelated
+background text and a fabricated OSC 133 sequence stayed outside
+Recall. Capture disable refused new wrapped commands and normal shell
+exit reaped the test child. [Native result](benchmarks/n100-20261225-recall/recall-xvfb.jsonl)
+
+The directly integrated Zsh wrapper is intended for foreground external
+commands. It returns EOF on stdin and runs the command without a
+controlling terminal. Unsupported shells and nested tmux sessions use
+the regular terminal workflow. Captured output can be unavailable if
+it exceeds 16 KiB, contains controls or non-text bytes, or remains
+attached to a descendant after the command exits.
+
+The clean Codespaces executable at `1b58c4f5c` passed both private Xvfb
+and native Wayland output-only search and clipboard checks. Xvfb also
+verified that capture continued after Clear History and that closing a
+pane reaped a still-running wrapped child and its shell. The Wayland
+probe used a private Sway compositor on Intel ADL-N graphics. Physical
+desktop acceptance remains open. [Clean build and runtime records](benchmarks/n100-20261225-recall/recall-clean.jsonl)
+
+The same exact executable passed the disposable Powerlevel10k, tmux,
+Neovim and Fastfetch checks. Two paired runs per native backend exercised
+opacity, Kitty replacement, animation and deletion, and tab and split
+cleanup against pinned Ghostty. Each terminal recorded six child
+hangups per backend. [Compatibility records](benchmarks/n100-20261225-recall/recall-clean.jsonl)
+
+The automatic capture build at `7cd7bf174` passed the ordinary Zsh
+command, output-only search and copy workflow without a wrapper. The
+same Xvfb fixture passed with a disposable Powerlevel10k profile, and
+the private Intel Wayland fixture also retrieved and copied observed
+output. The exact build passed separate tmux child, Neovim, keyboard,
+mouse, selection copy/paste and Kitty pixel checks. Automatic capture
+requires a directly integrated Zsh prompt. Terminal applications still
+share the PTY with background writers, so the viewer labels automatic
+attribution as unverified and withholds output on known ambiguity. A
+separate installation opened and closed on the owner's Wayland desktop
+with Powerlevel10k and Zsh integration loaded. The full search and
+clipboard workflow was exercised on private displays. [Automatic Recall results](benchmarks/n100-20261225-recall/recall-auto.jsonl)

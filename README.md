@@ -61,6 +61,47 @@ This is an application test tree. It is unsuitable for installing an SDK.
 After uninstalling, remove the isolated app directory if no longer needed.
 The user configuration remains in place.
 
+## Alpaca Recall
+
+Launch the private Recall build with `--gtk-single-instance=false` to open
+its own window. In a directly integrated Zsh pane, right-click the terminal,
+choose **Alpaca Recall…**, and select **Enable Automatic**. Close the viewer
+and run an ordinary command.
+
+```zsh
+printf 'alpaca-unique-error-7261\n'
+```
+
+After running other commands, open **Alpaca Recall…** again and search for
+`alpaca-unique-error-7261`. Select the result to see its start time,
+working directory, exit code and observed output. **Copy Command** and
+**Copy Output** send the selected text to the desktop clipboard.
+
+Automatic Recall stores plain text observed between authenticated Zsh
+execution markers. A shared PTY cannot identify who wrote each byte.
+The viewer identifies this text as observed output with unverified
+attribution. Known background jobs, input during execution, and terminal
+controls that rewrite or switch screens make the output unavailable.
+Oversized output is also withheld. Long commands and commands containing
+control characters can lack an entry.
+
+Capture starts off in every pane. Choose **Wrapper Only** to use the
+`alpaca-recall COMMAND` fallback without automatic capture. Wrapped runs
+use a private output stream and appear once. The wrapper accepts a
+foreground external executable and arguments, passes EOF on stdin and
+runs without a controlling terminal. Automatic capture requires directly
+integrated Zsh. Nested tmux and other shells retain ordinary terminal behavior.
+
+Recall keeps eligible text verbatim in memory. Enable it only for
+non-sensitive work, and use regular terminal sessions with capture off
+for sensitive commands and output. Each pane retains up to 32 executions
+and up to 16 KiB of text per execution. **Clear History** deletes its
+entries and pending results while keeping the mode enabled. **Disable
+and Clear** turns capture off. Press **Escape** to close the viewer.
+Closing the pane ends the history. Recall has no history file, telemetry
+or synchronization. Shell history and the system clipboard follow their
+own retention settings.
+
 ## Settings
 
 Alpaca reads `${XDG_CONFIG_HOME:-$HOME/.config}/alpaca-terminal/config.ghostty`
