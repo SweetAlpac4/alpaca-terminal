@@ -16,6 +16,10 @@ on:
         description: Trusted inner app.tar.gz SHA-256 for the Rust-only check
         type: string
         required: false
+      capacity_runner:
+        description: Optional label for a dedicated Linux x64 runner with build headroom
+        type: string
+        required: false
       baseline:
         description: Build the pinned upstream instead of Alpaca
         type: boolean
@@ -58,7 +62,7 @@ jobs:
 
   linux:
     if: github.event_name != 'workflow_dispatch' || inputs.sdk_run == ''
-    runs-on: ubuntu-24.04
+    runs-on: ${{ inputs.capacity_runner || 'ubuntu-24.04' }}
     container: ubuntu:26.04
     timeout-minutes: 80
     env:
@@ -78,9 +82,9 @@ jobs:
             build-essential pkg-config meson ninja-build python3-gi libgtk-4-dev \
             libadwaita-1-dev libgtk4-layer-shell-dev libegl-dev libx11-dev \
             libwayland-dev libfontconfig-dev libfreetype-dev libharfbuzz-dev \
-            libpng-dev zlib1g-dev gettext ncurses-bin util-linux shellcheck \
+            libpng-dev zlib1g-dev gettext ncurses-bin util-linux shellcheck libxml2-utils \
             xvfb xauth imagemagick dbus-daemon libgl1-mesa-dri fonts-dejavu-core \
-            desktop-file-utils xdotool xclip gir1.2-adw-1 gir1.2-gtk-4.0
+            desktop-file-utils xdotool xclip zsh gir1.2-adw-1 gir1.2-gtk-4.0
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -105,6 +109,8 @@ jobs:
           git diff -z --name-only --diff-filter=ACMR "$pin" HEAD -- '*.zig' | xargs -0r zig fmt --check
           shellcheck scripts/alpaca/*.sh
           python3 -m compileall -q scripts/alpaca
+          zig test src/recall_run.zig -lc
+          zsh -n src/shell-integration/zsh/ghostty-integration
       - name: Select unmodified reference or project
         id: target
         env:
@@ -150,6 +156,11 @@ jobs:
             NOTICES.tar.gz
           if-no-files-found: error
           retention-days: 14
+      - name: Check Recall transport and command search
+        if: steps.target.outputs.name == 'app'
+        run: |
+          python3 -B scripts/alpaca/recall.py zig-out/app/bin/alpaca-terminal --transport
+          scripts/alpaca/x11.sh python3 -B scripts/alpaca/recall.py zig-out/app/bin/alpaca-terminal
       - name: Check desktop identity, private config and input
         if: steps.target.outputs.name == 'app'
         run: |
