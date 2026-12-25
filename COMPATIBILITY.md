@@ -297,3 +297,22 @@ Wayland and 1,815 on XWayland. All 24 recorded PTY children were gone at
 recheck and both wrappers returned zero. These short trials supplement
 the earlier alpha evidence. Physical display and long-session coverage
 remain open. [Raw reports](benchmarks/n100-20261222).
+
+## Alpaca Recall preview
+
+A private Xvfb run on Ubuntu 26.04.1 verified the assembled GTK build
+at `54866f474`. An external command emitted a unique error on stderr,
+then Zsh ran unrelated commands and generated enough output to prune
+scrollback. After resize, the viewer found the failure by text present
+only in its output. Copy Output returned the exact two-line UTF-8
+result, and Copy Command returned the source invocation. Unrelated
+background text and a fabricated OSC 133 sequence stayed outside
+Recall. Capture disable refused new wrapped commands and normal shell
+exit reaped the test child. [Native result](benchmarks/n100-20261225-recall/recall-xvfb.jsonl)
+
+The directly integrated Zsh wrapper is intended for foreground external
+commands. It returns EOF on stdin and runs the command without a
+controlling terminal. Unsupported shells and nested tmux sessions use
+the regular terminal workflow. Captured output can be unavailable if
+it exceeds 16 KiB, contains controls or non-text bytes, or remains
+attached to a descendant after the command exits.

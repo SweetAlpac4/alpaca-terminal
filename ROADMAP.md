@@ -31,6 +31,16 @@ Order favors actionable evidence at low risk.
 | 5 | PTY and child supervision | High | High | Very high | Prove lower wakeups or more reliable cleanup | High |
 | 6 | Rendering, font and graphics ownership | Very high | Very high | Very high | Frame latency and GPU residency without fidelity loss | Very high |
 
+### Alpaca Recall
+
+The Linux GTK preview pairs explicitly wrapped, non-interactive Zsh
+executions with private output streams. The first milestone covers
+in-pane search and clipboard retrieval with capture off by default.
+Before promotion, verify attribution through both desktop backends and
+pane teardown, and measure the feature-disabled build and high-volume
+capture on the N100. Keep broad capture and persistence outside this
+milestone until their attribution and privacy contracts can be tested.
+
 ### M1 — Opt-in Rust conformance tool
 
 [Implemented subset](tools/vt-harness/README.md) covers the six-function

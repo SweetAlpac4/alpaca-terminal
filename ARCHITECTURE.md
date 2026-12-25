@@ -90,6 +90,38 @@ Sample immediately after output, after idle and after scrolling back.
 Use process PSS and private pages alongside RSS. Report exported GPU buffers
 separately and avoid adding their nominal sizes to private memory.
 
+## Alpaca Recall
+
+Ghostty’s OSC 133 integration marks prompt, input and output regions
+and can supply a completion status. The shared PTY may deliver unrelated
+background writes inside those regions. The screen and scrollback export
+also represent rendered cells after edits, reflow, clearing and pruning.
+Those interfaces alone cannot prove byte-level command attribution.
+
+The Linux GTK surface gives the existing Zsh integration a pane-local
+channel capability. Each explicit `alpaca-recall` invocation starts a
+small Zig helper from the same executable before GUI initialization.
+The helper measures the start time and working directory, launches the
+external command with EOF on stdin in a new session, and pipes stdout and
+stderr together. It forwards bytes to the terminal as they arrive and
+keeps only a 16 KiB capture buffer. It waits for the direct child and
+requires normal exit before publishing. An open descendant output pipe,
+binary or control data, or output beyond the cap makes the output
+unavailable. Subprocesses of the wrapped command that write to its pipe
+during execution are part of the result. Ordinary shell and PTY traffic
+never enters that pipe.
+
+The helper connects to a pane’s abstract Unix datagram socket before
+launch and sends one authenticated, bounded record at completion. GTK
+drains the socket on readiness using its existing main context. There
+is no socket watch until the user enables capture. The 32-entry ring
+owns command, directory and output text in one allocation per entry.
+Closing the listener invalidates connected senders. Clearing history
+reopens the channel if capture stays enabled. Pane disposal closes the
+viewer and removes the listener and its records. The viewer renders one
+output preview at a time. No Recall processing touches the renderer lock,
+scrollback compression, PTY parser or screen export.
+
 ## Rendering and presentation
 
 `src/renderer/Thread.zig` uses wakeups for normal work and timers for cursor

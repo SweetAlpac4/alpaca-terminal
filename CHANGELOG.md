@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added the Linux GTK Alpaca Recall preview. Opt in per pane and per
+  non-interactive Zsh command to search actual output, inspect execution
+  metadata and copy the selected result.
+
 - Updated the Linux application and launcher icons and the README logo
   with the mint terminal frame and grayscale Mayrell artwork.
 

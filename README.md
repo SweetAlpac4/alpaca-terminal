@@ -61,6 +61,38 @@ This is an application test tree. It is unsuitable for installing an SDK.
 After uninstalling, remove the isolated app directory if no longer needed.
 The user configuration remains in place.
 
+## Alpaca Recall
+
+On a Recall development build, open an integrated Zsh pane. Right-click
+the terminal, choose **Alpaca Recall…**, select **Enable Capture**, and
+close the viewer. Run a non-interactive external command with the
+`alpaca-recall` prefix.
+
+```zsh
+alpaca-recall /bin/sh -c 'printf "missing %s target\n" build >&2; exit 7'
+```
+
+After running other commands, open **Alpaca Recall…** and search for
+`missing build target`. Select the matching command to see its start time,
+working directory, exit code and combined output. Use **Copy Command** or
+**Copy Output** to send the selected text to the desktop clipboard.
+
+Capture starts off in every pane. Each invocation opts in to retaining
+its arguments and output. Use it only for commands and output you are
+comfortable keeping in memory while the pane is open. Recall keeps eligible
+text verbatim. It does not redact secrets. The wrapper passes EOF on
+stdin and runs without a controlling terminal, so use regular terminal
+commands for interactive programs, password prompts and terminal UIs.
+Shell history and the system clipboard follow their own retention settings.
+
+Recall retains the latest 32 completed executions per pane and up to
+16 KiB of plain UTF-8 output for each. Oversized, control-sequence and
+ambiguous output is marked unavailable. **Clear History** deletes the
+entries for the pane. **Disable and Clear** also turns capture off.
+Closing the pane ends the session. Recall has no history file, telemetry
+or synchronization. The first preview supports directly integrated Zsh
+on Linux and clipboard export.
+
 ## Settings
 
 Alpaca reads `${XDG_CONFIG_HOME:-$HOME/.config}/alpaca-terminal/config.ghostty`

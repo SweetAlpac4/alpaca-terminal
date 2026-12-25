@@ -438,3 +438,38 @@ version. Next work may start on the offline Rust harness only.
   revert its documentation and validation commit and then
   `9515f5c204bc08b719e96b064037dc8379ab8239`. The isolated archive is
   available for owner testing without an installation change.
+
+## 2026-12-25 | Alpaca Recall and Linux CI capacity
+
+- Started `feat/alpaca-recall` from `c377e4b69` and audited the pinned
+  Ghostty v1.4.0 shell markers, scrollback and GTK context menu. Explicit
+  wrapped Zsh executions use a private pipe and a bounded GTK history.
+  The preview keeps 32 records per pane, starts disabled, and does not
+  write a history file. Revert `0abf44536`, `54866f474` and
+  `460217811` in reverse order to remove the application changes.
+- Built `54866f474` in the existing isolated Ubuntu 26.04 Codespace
+  builder. The 229.47-second application build passed 39 focused VT
+  tests, Xvfb smoke, identity, input and five matching Rust SDK tests.
+  Application SHA-256 is
+  `f1bd67e0465c71d58660591b154fc785d1b557073791e43536cd283e3c802a1e`.
+  The Recall fixture verified output-only search, exact command and
+  output copies, unrelated background output exclusion, resize,
+  pruning, disable and shell cleanup. The launch-handshake follow-up
+  passed 18 transport cases and five Zig tests.
+- The standard private runner in [51783801767](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51783801767)
+  reported 6,835 MiB available and stopped before the VT build. The
+  existing capacity branch recorded the same pattern. The Linux workflow
+  accepts the label of a dedicated runner for manual dispatch. The
+  one-job runner uses the existing 16 GiB Codespace, a private temporary
+  work directory and the original Ubuntu container and build guards.
+  The first dispatch [51785310606](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51785310606)
+  reached checkout, then stopped while evaluating the optional cache key.
+  The dedicated path skips that cache and keeps the full test sequence.
+  See [PR #5](https://github.com/SweetAlpac4/alpaca-terminal/pull/5) for
+  the exact branch-head run and result.
+- Four feature-disabled Ghostty/Alpaca pairs ran under Xvfb. The short
+  throughput comparison needs follow-up. Search and active capture
+  performance, automatic capture, persistence and direct file export
+  remain open. The daily-driver installation, tags and integration
+  branches were left alone. M2 remains experimental and M3 remains
+  offline. [Measurements](../BENCHMARK.md#alpaca-recall-disabled-preview)
