@@ -64,42 +64,43 @@ The user configuration remains in place.
 ## Alpaca Recall
 
 Launch the private Recall build with `--gtk-single-instance=false` to open
-its own window. In an integrated Zsh pane, right-click the terminal,
-choose **Alpaca Recall…**, select **Enable Capture**, and
-close the viewer. Run a non-interactive external command with the
-`alpaca-recall` prefix.
+its own window. In a directly integrated Zsh pane, right-click the terminal,
+choose **Alpaca Recall…**, and select **Enable Automatic**. Close the viewer
+and run an ordinary command.
 
 ```zsh
-alpaca-recall /bin/sh -c 'printf "missing %s target\n" build >&2; exit 7'
+printf 'alpaca-unique-error-7261\n'
 ```
 
-After running other commands, open **Alpaca Recall…** and search for
-`missing build target`. Select the matching command to see its start time,
-working directory, exit code and combined output. Use **Copy Command** or
-**Copy Output** to send the selected text to the desktop clipboard.
+After running other commands, open **Alpaca Recall…** again and search for
+`alpaca-unique-error-7261`. Select the result to see its start time,
+working directory, exit code and observed output. **Copy Command** and
+**Copy Output** send the selected text to the desktop clipboard.
 
-Capture starts off in every pane and applies only to explicit
-`alpaca-recall` invocations. When capture is off, the wrapper exits
-before starting the command. Pass an external executable and its
-arguments. To use shell syntax inside a capture, run `/bin/sh -c`
-as in the example. Run it in the foreground with stdout connected to
-the terminal. Quoted command text is limited to 2 KiB.
+Automatic Recall stores plain text observed between authenticated Zsh
+execution markers. A shared PTY cannot identify who wrote each byte.
+The viewer identifies this text as observed output with unverified
+attribution. Known background jobs, input during execution, and terminal
+controls that rewrite or switch screens make the output unavailable.
+Oversized output is also withheld. Long commands and commands containing
+control characters can lack an entry.
 
-Use Recall only for commands and output you are comfortable keeping in
-memory while the pane is open. Recall keeps eligible text verbatim.
-The wrapper passes EOF on stdin and runs without a controlling terminal.
-Use regular terminal commands for interactive programs, password prompts,
-terminal UIs and workflows that rely on job control.
-Shell history and the system clipboard follow their own retention settings.
+Capture starts off in every pane. Choose **Wrapper Only** to use the
+`alpaca-recall COMMAND` fallback without automatic capture. Wrapped runs
+use a private output stream and appear once. The wrapper accepts a
+foreground external executable and arguments, passes EOF on stdin and
+runs without a controlling terminal. Automatic capture requires directly
+integrated Zsh. Nested tmux and other shells retain ordinary terminal behavior.
 
-Recall retains the latest 32 completed executions per pane and up to
-16 KiB of plain UTF-8 output for each. Oversized, control-sequence and
-ambiguous output is marked unavailable. **Clear History** deletes the
-entries for the pane and keeps capture enabled. **Disable and Clear**
-turns capture off. Both controls discard pending results for that pane.
-Press **Escape** to close the viewer. Closing the pane ends the session.
-Recall has no history file, telemetry or synchronization. The first
-preview supports directly integrated Zsh on Linux and clipboard export.
+Recall keeps eligible text verbatim in memory. Enable it only for
+non-sensitive work, and use regular terminal sessions with capture off
+for sensitive commands and output. Each pane retains up to 32 executions
+and up to 16 KiB of text per execution. **Clear History** deletes its
+entries and pending results while keeping the mode enabled. **Disable
+and Clear** turns capture off. Press **Escape** to close the viewer.
+Closing the pane ends the history. Recall has no history file, telemetry
+or synchronization. Shell history and the system clipboard follow their
+own retention settings.
 
 ## Settings
 

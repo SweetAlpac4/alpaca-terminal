@@ -329,3 +329,16 @@ Neovim and Fastfetch checks. Two paired runs per native backend exercised
 opacity, Kitty replacement, animation and deletion, and tab and split
 cleanup against pinned Ghostty. Each terminal recorded six child
 hangups per backend. [Compatibility records](benchmarks/n100-20261225-recall/recall-clean.jsonl)
+
+The automatic capture build at `7cd7bf174` passed the ordinary Zsh
+command, output-only search and copy workflow without a wrapper. The
+same Xvfb fixture passed with a disposable Powerlevel10k profile, and
+the private Intel Wayland fixture also retrieved and copied observed
+output. The exact build passed separate tmux child, Neovim, keyboard,
+mouse, selection copy/paste and Kitty pixel checks. Automatic capture
+requires a directly integrated Zsh prompt. Terminal applications still
+share the PTY with background writers, so the viewer labels automatic
+attribution as unverified and withholds output on known ambiguity. A
+separate installation opened and closed on the owner's Wayland desktop
+with Powerlevel10k and Zsh integration loaded. The full search and
+clipboard workflow was exercised on private displays. [Automatic Recall results](benchmarks/n100-20261225-recall/recall-auto.jsonl)

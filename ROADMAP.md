@@ -33,13 +33,12 @@ Order favors actionable evidence at low risk.
 
 ### Alpaca Recall
 
-The Linux GTK preview pairs explicitly wrapped, non-interactive Zsh
-executions with private output streams. The first milestone covers
-in-pane search and clipboard retrieval with capture off by default.
-Before promotion, verify attribution through both desktop backends and
-pane teardown, and measure the feature-disabled build and high-volume
-capture on the N100. Keep broad capture and persistence outside this
-milestone until their attribution and privacy contracts can be tested.
+The Linux GTK preview has in-pane search and clipboard retrieval, with
+capture off by default. Directly integrated Zsh can observe bounded PTY
+text from ordinary commands, and the explicit wrapper captures from a
+private pipe. Both paths have been tested with the isolated X11 and
+Wayland viewers. Before promotion, measure the overhead of disabled and
+active capture on the N100 and exercise the owner's desktop workflows.
 
 ### M1 — Opt-in Rust conformance tool
 

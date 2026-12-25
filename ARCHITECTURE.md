@@ -119,8 +119,16 @@ owns command, directory and output text in one allocation per entry.
 Closing the listener invalidates connected senders. Clearing history
 reopens the channel if capture stays enabled. Pane disposal closes the
 viewer and removes the listener and its records. The viewer renders one
-output preview at a time. No Recall processing touches the renderer lock,
-scrollback compression, PTY parser or screen export.
+output preview at a time.
+
+Automatic mode observes text actions in the existing PTY stream handler
+between matching per-pane OSC 133 markers. Its capture buffer is allocated
+only while automatic mode is enabled. It drops output on input, terminal
+rewrites, alternate-screen behavior or known background work. At
+completion it sends one nonblocking record to the existing GTK history
+socket. The record labels the text as observed PTY output with unverified
+attribution. Ordinary PTY processing, scrollback and screen export use
+their established paths.
 
 ## Rendering and presentation
 
