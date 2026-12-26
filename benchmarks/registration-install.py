@@ -2,14 +2,13 @@
 import argparse
 import hashlib
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import time
 
-from registration import APP, verify
+from registration import APP, check_registration, verify
 
 
 def trial(home, archive, digest, name):
@@ -30,9 +29,10 @@ def trial(home, archive, digest, name):
     # helper invocations up to the next exponential backoff interval.
     subprocess.run([*helper, "install", prefix], env=env, check=True)
     marks.append(time.monotonic_ns())
-    verify((home / ".local/bin/alpaca-terminal").readlink() == prefix / "bin/alpaca-terminal"
-           and (home / "data/applications" / f"{APP}.desktop").is_file(), "registration")
+    desktop = home / "data/applications" / f"{APP}.desktop"
+    check_registration(home, desktop, prefix)
     subprocess.run([*helper, "uninstall", prefix], env=env, check=True, timeout=10)
+    check_registration(home, desktop)
     fields = ("archive_ms", "extract_ms", "files_ms", "register_ms")
     return dict(zip(fields, [(b - a) / 1e6 for a, b in zip(marks, marks[1:])]),
                 total_ms=(marks[-1] - marks[0]) / 1e6)

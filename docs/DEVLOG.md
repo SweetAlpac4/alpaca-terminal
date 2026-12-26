@@ -567,3 +567,19 @@ display or settings were captured. Checked local links, verified the
 download commands through +version and exercised the alpha.1 installation
 example in a fresh home. The two-link package requires a separate check.
 Revert this guide commit to undo the documentation change. Codex assisted.
+
+### Validate every command in registration measurements
+
+On `docs/public-readiness` after `e7f6f6e9e`, the menu, replacement and
+timing fixtures now check both command links and the desktop entry
+after the timed interval. The tests derive the expected layout from
+the packaged alias independently of the launcher's menu-name check.
+They reject incomplete cleanup and require matching version output for
+both registered commands during application checks. Reverting this test
+change restores the original single-command assertions.
+
+Both helpers passed upgrade and rollback on older packages, the alpha.1
+Xvfb menu test, a mixed-layout timing fixture and an archive control.
+Synthetic missing, edited and dangling short commands all failed the
+assertions as intended. These checks precede running the new combined
+application build. Codex assisted.

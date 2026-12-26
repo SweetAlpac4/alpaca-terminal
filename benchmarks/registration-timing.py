@@ -11,7 +11,7 @@ import sys
 import tempfile
 import time
 
-from registration import APP, ROOT, verify
+from registration import APP, ROOT, check_registration, verify
 
 
 def memory(pid):
@@ -49,7 +49,6 @@ def measure(cmd, env):
 
 def run_trial(helper, home, previous, current):
     env = dict(HOME=str(home), XDG_DATA_HOME=str(home / "data"), PATH="/usr/bin:/bin")
-    link = home / ".local/bin/alpaca-terminal"
     desktop = home / "data/applications" / f"{APP}.desktop"
     phases = (
         ("first", (("install", previous),)),
@@ -63,11 +62,7 @@ def run_trial(helper, home, previous, current):
         result = []
         for action, prefix in operations:
             result.append(measure([*helper, action, prefix], env))
-            if action == "install":
-                exe = prefix / "bin/alpaca-terminal"
-                verify(link.readlink() == exe and f"Exec={exe} " in desktop.read_text(), phase)
-            else:
-                verify(not os.path.lexists(link) and not os.path.lexists(desktop), phase)
+            check_registration(home, desktop, prefix if action == "install" else None)
         yield phase, result
 
 

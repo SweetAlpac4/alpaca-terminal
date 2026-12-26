@@ -9,7 +9,7 @@ import sys
 import tempfile
 import time
 
-from registration import APP, ROOT, verify
+from registration import APP, ROOT, check_registration, verify
 from native import private as require_headless_sway
 
 sys.path.insert(0, str(ROOT / "scripts/alpaca"))
@@ -41,7 +41,9 @@ def invoke(helper, prefix, home):
     probe.chmod(0o700)
     (config / "config.ghostty").write_text(f"command = direct:/bin/sh {probe}\nlinux-cgroup = never\n")
     subprocess.run([*helper, "install", prefix], env=env, cwd=home, check=True, timeout=10)
+    desktop = Path(env["XDG_DATA_HOME"]) / "applications" / f"{APP}.desktop"
     try:
+        check_registration(home, desktop, prefix)
         subprocess.run(["gtk-launch", APP], env=env, cwd=home, check=True, timeout=10)
         poll(marker.is_file, "menu launch did not reach the PTY")
         pid, resources = marker.read_text().split()
@@ -60,9 +62,7 @@ def invoke(helper, prefix, home):
     finally:
         release.touch(exist_ok=True)
         subprocess.run([*helper, "uninstall", prefix], env=env, cwd=home, check=True, timeout=10)
-        desktop = Path(env["XDG_DATA_HOME"]) / "applications" / f"{APP}.desktop"
-        verify(not desktop.exists() and not os.path.lexists(home / ".local/bin/alpaca-terminal"),
-               "registration remains")
+        check_registration(home, desktop)
 
 
 if __name__ == "__main__":
