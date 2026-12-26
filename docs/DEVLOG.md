@@ -583,3 +583,14 @@ Xvfb menu test, a mixed-layout timing fixture and an archive control.
 Synthetic missing, edited and dangling short commands all failed the
 assertions as intended. These checks precede running the new combined
 application build. Codex assisted.
+
+### Embedded glyph notices
+
+On `docs/public-readiness` from `23c3dea0c`, inspected standalone SFNT
+tables in the verified alpha.1 executable. Found six faces, including
+10,410 mapped codepoints in Symbols Nerd Font 3.4.0. Compared glyph
+names with the pinned font patcher. Added all seven LICENSE files in the
+3.4.0 glyph tree after checking Git blob IDs and normalized text equality.
+The existing notices collector copies this directory. Recheck the staged
+archives and remaining component rights before release. Revert this
+change only with equivalent replacement notices. Codex assisted.

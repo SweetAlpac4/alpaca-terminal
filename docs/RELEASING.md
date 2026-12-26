@@ -46,7 +46,7 @@ regressions block every milestone. Stop when a required check lacks evidence.
    shell scripts, generated code and static dependencies. Inspect the archive
    for missing notices and build-host paths. The workflow runs
    `scripts/alpaca/notices.sh` to seed NOTICES.tar.gz. Verify its ALPACA_COMMIT
-   and GHOSTTY_COMMIT, review src/font/res/README.md and package manifests,
+   and GHOSTTY_COMMIT, review src/font/res/README.md, the [glyph inventory](NOTICES.md#embedded-faces-and-symbol-sources) and package manifests,
    and complete the inventory before freezing the checksums. Include license text, any
    required corresponding source and complete notices. A CI archive by itself
    is a test build. Never redistribute an unchecked archive.
@@ -68,7 +68,7 @@ test -s "$NOTES"
 git tag -a "$tag" -F "$NOTES" HEAD
 git push origin "refs/tags/$tag"
 gh release create "$tag" --repo "$repo" --verify-tag --draft --prerelease \
-  --title "Alpaca Terminal $tag" --notes-file "$NOTES" \
+  --title "ALpy $tag" --notes-file "$NOTES" \
   "$STAGING/app.tar.gz" "$STAGING/SHA256SUMS" "$STAGING/NOTICES.tar.gz"
 ```
 
@@ -95,6 +95,10 @@ package job is a registration check. It publishes no release.
 set -eu
 scripts/alpaca/package.sh "$CI_TREE" "$APP_SHA" "$NOTICES_SHA" "$STAGING"
 python3 -B scripts/alpaca/check-package.py "$STAGING"
+review=$(mktemp -d)
+tar -xzf "$STAGING/NOTICES.tar.gz" -C "$review" --no-same-owner
+diff -qr docs/licenses "$review/NOTICES/licenses"
+cmp docs/NOTICES.md "$review/NOTICES/docs/NOTICES.md"
 ```
 
 Repeat in a second new directory and compare manifests. Inspect BUILD.txt,
