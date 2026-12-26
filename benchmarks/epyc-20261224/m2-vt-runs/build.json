@@ -1,0 +1,223 @@
+{
+  "reports": [
+    {
+      "stage": "app",
+      "phase": "start",
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 15053232,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 8048564,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "729210880",
+          "memory.peak": "731820032",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    },
+    {
+      "stage": "app",
+      "phase": "end",
+      "status": 0,
+      "elapsed_seconds": 189.552055285,
+      "user_seconds": 331.0355,
+      "system_seconds": 21.520058,
+      "max_child_rss_kib": 1383960,
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 14921500,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 7815636,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "3077029888",
+          "memory.peak": "5019066368",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    },
+    {
+      "stage": "focused-vt",
+      "phase": "start",
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 14947012,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 7815636,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "3076775936",
+          "memory.peak": "5019066368",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    },
+    {
+      "stage": "focused-vt",
+      "phase": "end",
+      "status": 0,
+      "elapsed_seconds": 7.863879607000001,
+      "user_seconds": 9.199653,
+      "system_seconds": 1.043951,
+      "max_child_rss_kib": 288788,
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 14914248,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 7706200,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "3280715776",
+          "memory.peak": "5019066368",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    },
+    {
+      "binary": "alpaca-terminal",
+      "exit_status": 0,
+      "spans": {
+        "primary": {
+          "cyan": 420,
+          "red": 0,
+          "green": 0
+        },
+        "kitty": {
+          "cyan": 0,
+          "red": 882,
+          "green": 882
+        },
+        "restored": {
+          "cyan": 420,
+          "red": 0,
+          "green": 0
+        }
+      }
+    },
+    {
+      "app_id": "io.github.SweetAlpac4.AlpacaTerminal",
+      "independent_owners": 1,
+      "config": "isolated"
+    },
+    {
+      "binary": "alpaca-terminal",
+      "mouse": "\u001b[<0;15;7M\u001b[<0;15;7m",
+      "key": "\u001b[97u",
+      "selection_copy_paste": true
+    },
+    {
+      "sha256": "2a29cfaf61139b514339732987b2d1d80751707d637c98cef5d3e5de167c2013",
+      "state": {
+        "alternate": [
+          4,
+          3
+        ],
+        "primary": [
+          43,
+          0
+        ],
+        "processing_error": false,
+        "replies": "\u001b[1;44R\u001b[4;5R\u001b[2;12R",
+        "resized": [
+          11,
+          1
+        ],
+        "restored": [
+          43,
+          0
+        ],
+        "size": [
+          32,
+          24
+        ]
+      }
+    },
+    {
+      "stage": "formatter",
+      "phase": "start",
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 14981084,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 7600788,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "8171520",
+          "memory.peak": "21954560",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    },
+    {
+      "stage": "formatter",
+      "phase": "end",
+      "status": 0,
+      "elapsed_seconds": 9.613462880000043,
+      "user_seconds": 14.386426,
+      "system_seconds": 1.420327,
+      "max_child_rss_kib": 327656,
+      "meminfo_kib": {
+        "MemTotal": 16377400,
+        "MemAvailable": 14912708,
+        "SwapTotal": 0,
+        "SwapFree": 0
+      },
+      "affinity_cpus": 4,
+      "disk_free_kib": 7385508,
+      "cgroup_v2": {
+        ".": {
+          "memory.max": "max",
+          "memory.current": "253599744",
+          "memory.peak": "402886656",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+          "memory.swap.max": "max",
+          "memory.swap.current": "0",
+          "cpu.max": "max 100000"
+        }
+      }
+    }
+  ],
+  "tests": [
+    "13/41 terminal.formatter.test.PageList preserved export VT ASCII runs match mapped cells...OK",
+    "All 41 tests passed.",
+    "test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s",
+    "57/160 terminal.formatter.test.PageList preserved export VT ASCII runs match mapped cells...OK",
+    "All 160 tests passed."
+  ]
+}

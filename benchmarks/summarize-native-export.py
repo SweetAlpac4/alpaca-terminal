@@ -52,7 +52,11 @@ def summarize(report, input_uncertainty=False):
             series["cpu_ms"].append(row["process_cpu_ticks"] * 1000 / ticks)
             for seconds, sample in row["recovery"].items():
                 series[f"retained_pss_mib_{seconds}s"].append((sample["pss_kib"] - before) / 1024)
+            if "main_cpu_ns" in row:
+                series["main_cpu_ms"].append(row["main_cpu_ns"] / 1e6)
             if "export_ns" in row:
+                # Signed difference of PTY event timestamps in the same trial.
+                series["key_minus_path_ms"].append((row["key_ns"] - row["export_ns"]) / 1e6)
                 series["export_ms"].append(row["export_ns"] / 1e6)
             if "lock_ns" in row:
                 series["lock_ms"].append(row["lock_ns"] / 1e6)

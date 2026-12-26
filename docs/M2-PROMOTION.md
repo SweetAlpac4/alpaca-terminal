@@ -102,6 +102,31 @@ taskset -c 0,1 scripts/alpaca/x11.sh python3 -B benchmarks/export-action.py \
 python3 -B benchmarks/summarize-native-export.py "$OUT" --input-uncertainty
 ```
 
+## VT batching review
+
+`perf/m2-vt-runs` branches from the M2 evidence tip `1127515da`.
+The application at `c0f15be0f` changes the shared VT formatter. The
+[paired follow-up](../BENCHMARK.md#m2-resident-vt-export-follow-up)
+compares the new build against both the prior M2 binary and the original
+develop control. The historical maximum occurred mostly before path
+receipt. The trial did not isolate a root cause in the preserved reader.
+Resident-only captures already avoid decode allocation.
+
+The new implementation reduces the number of per-cell checks for long
+ASCII runs. Mixed text and frequent style changes can still require
+per-cell work. The original 4 KiB writer, lock scope and cancellation
+behavior are unchanged. The [compatibility record](../COMPATIBILITY.md#m2-vt-batching-candidate)
+covers the new fixture, input and file failure checks.
+
+**Keep integration blocked.** The direct EPYC comparison has a lower
+median CPU cost but a higher observed input p95 with a wide interval.
+The original develop control on the shared N100 also leaves a possible
+tail regression. Do not pool hosts or use the older control as a proxy
+for the current cursor-enabled build. Repeat the direct comparison on
+a quiet N100 with a larger prespecified sample, including mixed text,
+before validating the combined source against current develop.
+Revert `c0f15be0f` to restore the prior M2 formatter.
+
 ## Bounded alternatives
 
 A writer thread with a fixed queue drains output concurrently until the

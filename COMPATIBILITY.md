@@ -324,3 +324,35 @@ reflow passed and all 24 fixture child processes were gone afterwards.
 The local Xvfb smoke, identity and input checks passed. These checks use
 virtual displays and the paste-path delivery action.
 [Native reports](benchmarks/n100-20261222/m2-native-reused)
+
+### M2 VT batching candidate
+
+At `c0f15be0f`, a new test compares VT bytes and trailing state with
+the coordinate-tracking path, including a run longer than the 512-byte
+buffer, style changes, gaps, combining marks, CJK, emoji and erased
+backgrounds. All 126 formatter cases passed in the expanded filtered
+VT run. The initial focused run overlaps this set.
+
+Private Xvfb smoke saw 882 red and 882 green Kitty spans with 420 cyan
+spans before and after alternate-screen use. The desktop ID and
+isolated configuration, mouse, key and selection round trip passed.
+[Build and test records](benchmarks/epyc-20261224/m2-vt-runs/build.json)
+
+In [private Xvfb trials](benchmarks/epyc-20261224/m2-vt-runs) repeated
+screen exports, a resized and pruned selection and compressed history
+during active PTY overwrite matched the reference. Both 4 KiB file
+limit trials reported write failure, removed the partial output and
+delivered the following key. The change affects VT runs only. Earlier
+plain and HTML checks and FUSE fault results apply to their original
+revisions.
+
+The private Intel [Wayland and XWayland trials](benchmarks/n100-20261224/m2-vt-runs)
+used the pinned Ghostty and candidate in AB/BA order. Both binaries
+matched opacity, replacement, animation and deletion. Each solid frame
+had 1,890 color spans on Wayland and 1,815 on XWayland. Tab and split
+geometry recovered and all 24 test PTYs reported hangup and exited.
+All 18 icons matched source, embedded and installed files inside the
+private prefix. Two earlier XWayland starts stopped on the reference
+before candidate launch. The first saw a white frame at the opacity
+check. The second hit the 2 GiB runtime guard. The complete run waited
+for more headroom and used the same pixel and memory thresholds.

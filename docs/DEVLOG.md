@@ -600,3 +600,54 @@ version. Next work may start on the offline Rust harness only.
   fixture was compiled locally with extracted Ubuntu headers. The
   mounts and their helper processes were cleaned up. Codex assisted
   with the fixture, source review and evidence.
+
+## 2026-12-24 | M2 resident VT export
+
+- Started `perf/m2-vt-runs` from clean `feat/scrollback-export`
+  `1127515da`. Reused the sealed `7d91a961c` M2 and `1c5641488`
+  original develop controls and the verified Ghostty pin. Current develop
+  `c377e4b69` contains the separate cursor scheduling change.
+- At `c0f15be0f54fc8666bed6bfd8edc7d18f988e6f8`, batch groups of
+  eight eligible VT cells in the existing buffer. A differential test
+  uses coordinate tracking as the per-cell reference. No new allocation,
+  renderer, PTY, ABI or installation change. At `79c9f28f0`, record GTK
+  main-thread CPU and summarize the path-to-key gap. Verified the new
+  fields on a private Xvfb pair and replayed the old reports.
+- The N100 lacked native build capacity. The existing Ubuntu 26.04
+  Codespace admitted GTK with 14,710 MiB available and 7,859 MiB disk
+  free. The build took 189.55 s with zero cgroup OOM kills. Recovered
+  the completed trial after SSH log interruption, checked the manifest,
+  commit, tree and upstream IDs and verified the private executable
+  SHA-256 `cd59968ddc561b9b24aeee9c4f9415e7446abad43711c0e333bee03359538462`.
+  The Codespace returned to Shutdown.
+- Passed Zig formatting, AST and diff checks, the 41-test focused VT
+  run and the expanded 160-test run (overlapping, 126 formatter cases),
+  12 matching SDK tests, Xvfb smoke, identity, input, repeated screen
+  and selection export, concurrent overwrite and two writer failures.
+  Reused prior full VT/C and FUSE evidence for context only. The full
+  suite, real slow filesystems and physical displays remain unverified
+  for this candidate.
+- [Paired measurements](../BENCHMARK.md#m2-resident-vt-export-follow-up)
+  cover two controls and two hosts, 24 pairs per combination. The
+  192 resident exports matched. Against clean M2, median main-thread
+  CPU was 52.92 → 48.60 ms on EPYC and 66.88 → 63.65 ms on N100.
+  Corresponding key p95 was 61.47 → 66.19 ms and 100.13 → 101.08 ms.
+  Both p95 difference intervals cross zero. Against the original
+  develop control, N100 p95 was 92.73 → 90.34 ms, also inconclusive.
+  A temporary wrapper failed after this last benchmark returned.
+  All expected rows and hashes were independently checked. See the
+  benchmark record for variability, controls and pressure.
+- Two compressed Wayland pairs reproduced the earlier PSS observation
+  (47.09 → 0.37 MiB median growth) and matched the same output within
+  each pair. The memory guard paused collection between pairs.
+- Both [Intel graphics checks](../COMPATIBILITY.md#m2-vt-batching-candidate)
+  passed after retrying XWayland once capacity recovered. Verified 24
+  PTY hangups and exits, matched Kitty pixels and 18 icons. A prior
+  reference opacity miss and memory stop remain recorded.
+- Keep M2 separate. Trace renderer lock acquisition, main-thread waits,
+  filesystem and PTY timing on a quiet N100. Test a larger fixed series
+  before combining with current develop. Allocator attribution and M3
+  viewport replay remain separate follow-ups. For rollback revert
+  `c0f15be0f` for the formatter and `79c9f28f0` for the optional
+  metrics. Revert this evidence commit to remove the new reports.
+  Codex Business assisted with implementation, review and validation.
