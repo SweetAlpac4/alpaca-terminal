@@ -10,7 +10,7 @@
   <url type="homepage">https://github.com/SweetAlpac4/alpaca-terminal</url>
   <url type="bugtracker">https://github.com/SweetAlpac4/alpaca-terminal/issues</url>
   <description>
-    <p>Alpaca Terminal uses the terminal engine and renderer developed by
+    <p>ALpy uses the terminal engine and renderer developed by
     Mitchell Hashimoto and the Ghostty contributors, with a separate Linux
     desktop application and configuration directory.</p>
   </description>

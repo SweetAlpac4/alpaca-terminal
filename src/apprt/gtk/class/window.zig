@@ -1402,7 +1402,7 @@ pub const Window = extern struct {
     ) callconv(.c) ?[*:0]const u8 {
         if (title_override_) |v| return glib.ext.dupeZ(u8, std.mem.span(v));
         if (title_) |v| return glib.ext.dupeZ(u8, std.mem.span(v));
-        return glib.ext.dupeZ(u8, "Alpaca Terminal");
+        return glib.ext.dupeZ(u8, "ALpy");
     }
 
     fn closureSubtitle(
@@ -2016,7 +2016,7 @@ pub const Window = extern struct {
         _: ?*glib.Variant,
         self: *Self,
     ) callconv(.c) void {
-        const name = "Alpaca Terminal";
+        const name = "ALpy";
         const icon = "io.github.SweetAlpac4.AlpacaTerminal";
         const website = "https://github.com/SweetAlpac4/alpaca-terminal";
 

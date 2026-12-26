@@ -58,6 +58,8 @@ while IFS= read -r -d '' script; do
 done < <(find "$app/share/ghostty/shell-integration" -type f -print0)
 python3 -B scripts/alpaca/verify-icons.py "$app"
 cp --parents images/alpaca/README.md "$notes/"
+grep -Fxq 'Name=ALpy' "$app/share/applications/io.github.SweetAlpac4.AlpacaTerminal.desktop"
+ln -sT alpaca-terminal "$app/bin/alpy"
 mkdir "$app/share/ghostty/themes"
 cp scripts/alpaca/desktop.py docs/INSTALL.md "$app/"
 cp --parents vendor/glad/{src/*.c,include/*/*.h} docs/NOTICES.md "$notes/"

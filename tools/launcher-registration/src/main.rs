@@ -235,17 +235,28 @@ fn register(install: bool, prefix: &Path) -> io::Result<()> {
     }
     let link = bin.path.join("alpaca-terminal");
     let desktop = apps.path.join(DESKTOP);
-    let linked = matches_link(&link, &exe)?;
+    // The old template owns only the original name, even if a different
+    // program named alpy happens to exist in the same directory.
+    let mut commands = vec![link];
+    if text.lines().any(|line| line == "Name=ALpy") {
+        commands.push(bin.path.join("alpy"));
+    }
+    let mut linked = Vec::new();
+    for path in &commands {
+        if matches_link(path, &exe)? {
+            linked.push(path);
+        }
+    }
     let existing = read_entry(&desktop)?;
     if existing.as_deref().is_some_and(|data| data != entry) {
         return Err(invalid("desktop entry differs from this prefix"));
     }
-    if linked && existing.is_none() {
+    if !linked.is_empty() && existing.is_none() {
         return Err(invalid(
             "link has no matching desktop entry in this data directory",
         ));
     }
-    if install && linked {
+    if install && linked.len() == commands.len() {
         return Err(invalid("registration is already installed"));
     }
 
@@ -272,15 +283,21 @@ fn register(install: bool, prefix: &Path) -> io::Result<()> {
             validate(&desktop)?;
         }
         apps.sync()?;
-        symlink(&exe, &link)?;
-        bin.sync()?;
+        for path in &commands {
+            if !linked.contains(&path) {
+                symlink(&exe, path)?;
+                bin.sync()?;
+            }
+        }
     } else {
         if existing.is_none() && staged.file.is_none() {
             return Err(invalid("there is no matching registration"));
         }
-        if linked && matches_link(&link, &exe)? {
-            fs::remove_file(&link)?;
-            bin.sync()?;
+        for path in linked.iter().rev() {
+            if matches_link(path, &exe)? {
+                fs::remove_file(path)?;
+                bin.sync()?;
+            }
         }
         if existing.is_some() {
             if read_entry(&desktop)?.as_deref() != Some(entry) {

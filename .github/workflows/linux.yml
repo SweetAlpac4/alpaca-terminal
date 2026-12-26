@@ -125,7 +125,7 @@ jobs:
           scripts/alpaca/build.sh baseline /tmp/reference
           zig-out/baseline/bin/ghostty +version
           scripts/alpaca/x11.sh python3 scripts/alpaca/smoke.py zig-out/baseline/bin/ghostty
-      - name: Build and validate Alpaca Terminal
+      - name: Build and validate ALpy
         if: steps.target.outputs.name == 'app'
         run: |
           scripts/alpaca/build.sh app

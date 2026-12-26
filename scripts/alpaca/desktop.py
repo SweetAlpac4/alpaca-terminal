@@ -116,13 +116,18 @@ def register(install, prefix):
             fcntl.flock(apps_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         link = bin_dir / "alpaca-terminal"
         desktop = apps / DESKTOP
-        linked = matches_link(link, exe)
+        # Only the new desktop template owns the short command. An alpha
+        # uninstall must leave any existing alpy command completely alone.
+        commands = [link]
+        if b"Name=ALpy" in entry.splitlines():
+            commands.append(bin_dir / "alpy")
+        linked = [path for path in commands if matches_link(path, exe)]
         existing = read_entry(desktop)
         if existing is not None and existing != entry:
             raise ValueError("desktop entry differs from this prefix")
         if linked and existing is None:
             raise ValueError("link has no matching desktop entry in this data directory")
-        if install and linked:
+        if install and len(linked) == len(commands):
             raise ValueError("registration is already installed")
 
         staged = staged_entry(stack, apps, False)
@@ -148,14 +153,17 @@ def register(install, prefix):
                 subprocess.run(["desktop-file-validate", desktop], check=True)
             # A previous invocation may have stopped after publishing the entry.
             os.fsync(apps_fd)
-            link.symlink_to(exe)
-            os.fsync(bin_fd)
+            for path in commands:
+                if path not in linked:
+                    path.symlink_to(exe)
+                    os.fsync(bin_fd)
         else:
             if existing is None and staged is None:
                 raise ValueError("there is no matching registration")
-            if linked and matches_link(link, exe):
-                link.unlink()
-                os.fsync(bin_fd)
+            for path in reversed(linked):
+                if matches_link(path, exe):
+                    path.unlink()
+                    os.fsync(bin_fd)
             if existing is not None:
                 if read_entry(desktop) != entry:
                     raise ValueError("desktop entry changed during removal")

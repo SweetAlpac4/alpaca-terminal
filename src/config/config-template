@@ -1,4 +1,4 @@
-# Alpaca Terminal uses Ghostty's configuration syntax.
+# ALpy uses Ghostty's configuration syntax.
 # The first launch created this file at
 #
 #   {[path]s}
@@ -11,7 +11,7 @@
 # Upstream option reference at https://ghostty.org/docs/config
 #
 # Press Control + Shift + comma to reload. Some changes apply only to new
-# windows or after restarting Alpaca Terminal.
+# windows or after restarting ALpy.
 # Config syntax crash course
 # ==========================
 # # The config file consists of simple key-value pairs,

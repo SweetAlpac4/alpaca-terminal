@@ -29,6 +29,12 @@ def run(binary, upstream, home):
     share = prefix / "share"
     desktop = share / "applications" / (APP_ID + ".desktop")
     subprocess.run(["desktop-file-validate", desktop], check=True)
+    check("Name=ALpy" in desktop.read_text().splitlines(), "wrong menu name")
+    short = prefix / "bin/alpy"
+    check(short.samefile(binary), "command alias does not resolve to the same executable")
+    versions = [subprocess.check_output([exe, "+version"], cwd=home, env=env)
+                for exe in (short, binary)]
+    check(versions[0].startswith(b"ALpy ") and versions[0] == versions[1], "command versions")
     for path in (desktop, share / "dbus-1/services" / (APP_ID + ".service"),
                  share / "systemd/user" / ("app-" + APP_ID + ".service")):
         text = path.read_text()

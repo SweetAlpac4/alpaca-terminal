@@ -73,4 +73,8 @@ dpkg --compare-versions "$(blueprint-compiler --version)" ge 0.20.0
 [[ $mode != check ]] || exit 0
 flags=(--release=fast -Dcpu=baseline -Dgtk-wayland=true -Dgtk-x11=true
        -fsys=freetype -fsys=harfbuzz -fsys=fontconfig -fsys=libpng -fsys=zlib)
-exec nice -n 10 zig build "-j$jobs" "${flags[@]}" --prefix "$prefix" --summary failures
+nice -n 10 zig build "-j$jobs" "${flags[@]}" --prefix "$prefix" --summary failures
+# Keep the historical executable for integrations and old registrations.
+if [[ $mode == app && $(readlink "$prefix/bin/alpy" || true) != alpaca-terminal ]]; then
+    ln -sT alpaca-terminal "$prefix/bin/alpy"
+fi
