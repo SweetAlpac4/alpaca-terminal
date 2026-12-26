@@ -1,7 +1,7 @@
-# Install Alpaca Terminal for one user
+# Install ALpy for one user
 
 The [published v0.1.0-alpha.1](https://github.com/SweetAlpac4/alpaca-terminal/releases/tag/v0.1.0-alpha.1)
-runs from its own directory. Its optional menu helper is Python. The
+is called Alpaca Terminal. It runs from its own directory. Its optional menu helper is Python. The
 next package under review includes a precompiled Rust helper and Python
 recovery. Neither package requires a compiler, Cargo, Zig, a system
 service or sudo. Keep a working terminal available during upgrades.
@@ -59,6 +59,7 @@ fi
 
 Stop on any error. Do not register or reuse a partial extraction.
 Compare the version to the release, then start `"$prefix/bin/alpaca-terminal"`.
+New ALpy packages also provide `"$prefix/bin/alpy"`.
 The private prefix includes licenses and sources in NOTICES. Keep the
 prefix intact while registered.
 
@@ -79,7 +80,12 @@ it concurrently with another registration.
 python3 "$prefix/desktop.py" install "$prefix"
 ```
 
-The launcher creates `~/.local/bin/alpaca-terminal` and a menu entry in
+The ALpy installer creates `~/.local/bin/alpy` and
+`~/.local/bin/alpaca-terminal` pointing at the same executable. The
+original alpha only registers the long name. Never use the old alpha
+helper on a new prefix. It cannot manage the second link. If a command
+already belongs to another program, leave it untouched and use the
+private executable directly. Both versions use the same menu entry in
 `${XDG_DATA_HOME:-$HOME/.local/share}/applications` named
 `io.github.SweetAlpac4.AlpacaTerminal.desktop`. Use the same HOME,
 XDG_DATA_HOME and absolute prefix for removal. Registration refuses
@@ -87,7 +93,7 @@ conflicting files. It does not change PATH or enable a service.
 
 ## Upgrade and rollback
 
-Keep both verified directories. Back up your settings, close Alpaca
+Keep both verified directories. Back up your settings, close ALpy
 windows and verify the new executable before switching. For a newer
 package with a verified native helper, set `old` to the actual previous
 path and `prefix` to the new path. The new helper can remove a matching
@@ -108,7 +114,7 @@ To roll back after a completed switch, keep both paths in place and run
 
 The two operations are separate. If interrupted, inspect the current
 registration before continuing. With the new helper, retry the interrupted
-operation against the same prefix. A matching desktop-only entry can be
+operation against the same prefix. A matching desktop entry with missing links can be
 completed by install or removed by uninstall. Duplicate refusal may mean
 both files are already present. If installation failed after removing the
 old registration, finish removing any matching partial new entry, then

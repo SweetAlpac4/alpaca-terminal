@@ -312,3 +312,13 @@ release revision.
 | Xvfb | Separate D-Bus owners and configuration, PTY exit, 882 red and 882 green Kitty spans, keyboard, mouse, selection copy/paste, matching glyph and ligature rasters, Zsh, Powerlevel10k, terminfo, tmux child, Neovim and Fastfetch passed. | Physical input, layout and font variety |
 | Private Intel Wayland and XWayland | Both helpers opened the registered app and reaped the child. The separate opacity runs on the same executable matched 7f7f7f and passed Kitty replacement, animation and deletion. All 24 recorded children were absent afterwards. | Physical desktop session and menu appearance |
 | Tab and split focus | XWayland completed. Wayland timed out on the second candidate's restored tab input once. The full unchanged retry passed. | Investigate intermittent key delivery before drawing a regression conclusion |
+
+### ALpy two-command layout
+
+[Local fault counts](benchmarks/n100-20261226-launcher/faults-alpy.jsonl)
+and [launcher CI](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51940842666)
+at `5bfa3aebb` cover both templates. In temporary homes the helpers
+recovered 80 single-link and 96 two-link injected failures. A changed or
+unrelated `alpy` target blocks the new installation. Removing the earlier
+registration preserves an unrelated `alpy` command. These fixtures are
+distinct from application, icon and archive verification.

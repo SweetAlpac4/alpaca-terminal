@@ -1,4 +1,4 @@
-# Alpaca Terminal architecture
+# ALpy architecture
 
 ## Phase 0 source audit
 
@@ -375,11 +375,14 @@ release-fast, baseline CPU, default desktop VT features at Ghostty
 ## Per-user launcher registration
 
 Launcher registration is a separate process with no VT or GTK linkage.
-The Python and Rust tools operate on the same executable symlink and
-desktop file, with the alpha layout and absolute private-prefix paths.
+Both tools use the original desktop ID and absolute private-prefix paths.
+The ALpy template adds an `alpy` link alongside `alpaca-terminal`.
+Older templates own the original link only. Both commands resolve to
+the same native binary. Configuration and shell hooks retain their
+original paths.
 They lock managed directories and publish a complete, validated desktop
-file before creating the link. Uninstall removes the link first, so after
-interruption a matching desktop-only entry can be completed or removed.
+file before creating links. Uninstall removes links first. A matching
+desktop entry allows either helper to repair a partial registration.
 Both reject mismatches. The Rust build uses the standard library plus
 Linux libc calls for directory locking, user identity and executability.
 New package staging builds the native helper offline and includes the

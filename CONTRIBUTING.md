@@ -1,4 +1,4 @@
-# Contributing to Alpaca Terminal
+# Contributing to ALpy
 
 Start from develop and read [AGENTS.md](AGENTS.md), [the roadmap](ROADMAP.md)
 and [the engineering log](docs/DEVLOG.md). Check for work in progress before

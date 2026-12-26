@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Adopted the display name ALpy and the short `alpy` command. The original
+  `alpaca-terminal` command, configuration directory and desktop ID stay
+  compatible. The published alpha.1 keeps its original name and icon.
+
 - Updated the Linux application and launcher icons and the README logo
   with a mint terminal frame and independent grayscale alpaca mascot.
 

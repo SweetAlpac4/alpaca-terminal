@@ -1,7 +1,7 @@
 # Per-user launcher registration
 
 The source checkout offers a standalone x86-64 Linux helper for a trusted
-private Alpaca prefix. It shares the install and uninstall layout with
+private ALpy prefix. It shares the install and uninstall layout with
 `scripts/alpaca/desktop.py` and the published alpha. The published alpha.1 uses Python.
 New packages use the precompiled native helper by default for optional
 registration. Keep Python for recovery. The native helper has no Cargo
@@ -27,11 +27,11 @@ managed directories beneath those roots.
 ## Recovery
 
 - After an interrupted install, retry `install` with the same prefix and
-  environment. To cancel, run `uninstall`. A duplicate refusal with both
+  environment. To cancel, run `uninstall`. A duplicate refusal with all
   matching files present means the installation already finished.
 - After an interrupted uninstall, retry `uninstall` to finish. The
-  remaining desktop-only entry identifies the prefix and can also be used
-  to restore the link with `install`. If both files are already gone,
+  remaining matching desktop entry identifies the prefix and can also be used
+  to restore missing links with `install`. If all files are already gone,
   removal finished.
 - If the helper reports a mismatch, inspect the reported registration
   before changing anything. A link with no desktop entry can come from
@@ -47,9 +47,13 @@ managed directories beneath those roots.
 
 The helpers lock HOME and the applications directory, pin managed directory
 descriptors, validate a private staged entry, and publish it without
-replacement. They install the executable link last and remove it first.
-Each visible mutation is individually atomic. Interruption can leave one
-matching file and there is no cross-filesystem atomic transaction. The
+replacement. They install the command links after the desktop entry and
+remove them before the entry. ALpy adds `alpy` beside the historical
+`alpaca-terminal` link. The new helpers detect the older single-link
+layout from its template. Use them for upgrades in either direction.
+The original alpha helper cannot manage two-link registrations.
+Each visible mutation is individually atomic. Interruption can leave a
+partial matching registration and there is no cross-filesystem atomic transaction. The
 tests cover interruption and I/O failures during the operation. Filesystem
 behavior after sudden power loss and concurrent edits by unrelated tools
 (including the original alpha helper) is outside the verified recovery

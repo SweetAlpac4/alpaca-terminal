@@ -1,117 +1,127 @@
-<img src="images/alpaca/96.png" width="96" alt="Alpaca Terminal">
+<img src="images/alpaca/128.png" width="88" alt="A woolly alpaca beside a mint shell prompt">
 
-# Alpaca Terminal
+# ALpy
 
-Project Theseus is a native Linux terminal in the Alpaca Ecosystem, based on
-[Ghostty v1.4.0](https://github.com/ghostty-org/ghostty/tree/83fb95624b0439ee660c2679b43b38c8b63769cd).
-It keeps the Zig VT engine, PTY, GTK 4 frontend, font stack and OpenGL renderer.
-Changes start with desktop identity and isolated packaging. Every later
-replacement needs measured benefits and a rollback path.
+ALpy is a native Linux terminal built on [Ghostty 1.4.0](https://github.com/ghostty-org/ghostty/tree/83fb95624b0439ee660c2679b43b38c8b63769cd) that you can install alongside Ghostty with its own launcher and settings.
 
-**Evolve, don't regress.** Development happens on `develop`. Version `0.1.0-alpha.1`
-is experimental. Check [GitHub Releases](https://github.com/SweetAlpac4/alpaca-terminal/releases)
-for published builds and follow the [private install and rollback guide](docs/INSTALL.md).
-The alpha archive omits the development SDK and third-party theme pack.
-Bring your own themes. Keep Ghostty available as a fallback.
-[Compatibility](COMPATIBILITY.md) and [performance](BENCHMARK.md) describe
-what has actually been tested.
+**Experimental · Ubuntu 26.04 x86-64**
 
-## Try a development build
+The published [0.1.0-alpha.1](https://github.com/SweetAlpac4/alpaca-terminal/releases/tag/v0.1.0-alpha.1)
+is named **Alpaca Terminal**. The shorter name, `alpy` command, new icon
+and precompiled registration helper are under review for the next alpha.
 
-Use an Ubuntu 26.04 x86-64 machine with GTK 4.18+, libadwaita 1.7+,
-gtk4-layer-shell, EGL and a desktop OpenGL 4.3+ implementation. Keep the
-whole tree in a private directory. Never merge its share or lib directories
-into /usr, /usr/local or ~/.local. Those directories include upstream terminfo,
-shell support and libraries with names also used by Ghostty.
+[Install and roll back](docs/INSTALL.md) · [Compatibility](COMPATIBILITY.md) · [Build](docs/BUILD.md) · [Report a bug](https://github.com/SweetAlpac4/alpaca-terminal/issues/new/choose)
 
-Download the **app-linux-x86_64** archive from a successful
-[Linux run on develop](https://github.com/SweetAlpac4/alpaca-terminal/actions?query=branch%3Adevelop)
-for the commit being tested. Check the run and commit first. These are
-short-lived CI artifacts. After extracting the outer artifact into an empty
-directory, verify and extract the inner archive.
+![Alpaca Terminal alpha.1 running Zsh and displaying its version and six Rosé Pine color swatches](docs/images/alpha-1.png)
+
+*Published alpha.1 in an isolated GTK session with a temporary Zsh profile and Rosé Pine colors. The theme collection is excluded from downloads.*
+
+## Why try it?
+
+- Keep your existing terminal. The app uses a separate executable, desktop ID and configuration directory.
+- Use tabs, split panes, Unicode text, font ligatures and Kitty graphics with Ghostty's native GTK, Zig and OpenGL stack.
+- Keep versions side by side. Each directory contains its own runtime resources, shell integration, terminfo and notices. Removing the app leaves settings in place.
+
+## Run the published alpha
+
+Use a Linux desktop with GTK 4.18+, libadwaita 1.7+, gtk4-layer-shell,
+EGL and OpenGL 4.3+. See [runtime requirements](docs/INSTALL.md#requirements)
+for library names. No compiler or administrator access is needed to unpack
+and run the app.
+
+Download **app.tar.gz**, **NOTICES.tar.gz** and **SHA256SUMS** from
+[alpha.1](https://github.com/SweetAlpac4/alpaca-terminal/releases/tag/v0.1.0-alpha.1)
+into an empty directory. Run these commands there as your desktop user.
 
 ```sh
+set -eu
+printf '%s  SHA256SUMS\n' b42213b156e79bc58cde351d1fa2b0023bc0cb31b206eea0f18a8c2e4a6c9bbf | sha256sum -c -
 sha256sum -c SHA256SUMS
-tar xzf app.tar.gz
-./app/bin/alpaca-terminal +version
-./app/bin/alpaca-terminal
+prefix="$HOME/.local/opt/alpaca-0.1.0-alpha.1"
+mkdir -p "$HOME/.local/opt"
+mkdir -m 700 "$prefix"
+tar xzf app.tar.gz -C "$prefix" --strip-components=1 --no-same-owner
+"$prefix/bin/alpaca-terminal" +version
+"$prefix/bin/alpaca-terminal"
 ```
 
-The Linux icon set uses the independent mint alpaca artwork.
-See the [icon source and contact sheet](images/alpaca/README.md).
+Stop on any error. Never overlay a system directory or an existing
+prefix. For optional menu registration install desktop-file-utils.
+Alpha.1 uses `python3 "$prefix/desktop.py" install "$prefix"`.
 
-The desktop ID is `io.github.SweetAlpac4.AlpacaTerminal`. For a local menu
-entry, use desktop-file-utils, keep the private directory at a permanent
-path without spaces and launch the installer from the source checkout.
-It adds only a link and a per-user desktop entry.
-No service needs to be enabled. Use the same prefix for removal.
+### ALpy packages under review
 
-```sh
-python3 scripts/alpaca/desktop.py install /absolute/path/to/app
-python3 scripts/alpaca/desktop.py uninstall /absolute/path/to/app
+In a **verified new package**, start `"$prefix/bin/alpy"` or register
+the menu and both commands with `"$prefix/alpaca-launcher" install "$prefix"`.
+The native helper runs once. It requires neither Rust nor Cargo. Python
+remains a recovery option. These commands require the new files and
+will not work with the alpha.1 download.
+
+To upgrade, extract into a fresh path, verify the new app, then unregister
+the old prefix and register the new one. Keep both until you have tested
+the switch. Reverse the steps to roll back. To remove a registration,
+use the same helper with `uninstall` and the registered prefix.
+[Exact commands and interruption recovery](docs/INSTALL.md#upgrade-and-rollback)
+
+## Settings and compatibility
+
+Edit `${XDG_CONFIG_HOME:-$HOME/.config}/alpaca-terminal/config.ghostty`.
+A legacy `config` in that directory is read first. Use
+`alpaca-terminal +validate-config` to check changes. For a simple dark
+profile, try these settings.
+
+```ini
+background = 191724
+foreground = e0def4
+cursor-color = ebbcba
+font-size = 14
 ```
 
-The standalone Rust helper is an optional alternative for x86-64 Linux.
-See [build and recovery](tools/launcher-registration/README.md).
+Copy only settings you understand. Avoid symlinking configuration
+directories or overriding the application class with Ghostty's ID.
+Put local themes in `alpaca-terminal/themes` under the same config root.
+Shells still receive `TERM=xterm-ghostty` and Ghostty protocol metadata
+for compatibility. Use `ALPACA_TERMINAL_VERSION` for the app version.
 
-Shell completions in this prefix still target Ghostty. Leave them private.
-The development pkg-config files also contain the original builder paths.
-This is an application test tree. It is unsuitable for installing an SDK.
+## Project Theseus
 
-After uninstalling, remove the isolated app directory if no longer needed.
-The user configuration remains in place.
+We change one component at a time and compare it with the pinned
+upstream build. The VT engine, PTY, font stack, GTK frontend and OpenGL
+renderer stay native. Rust is used for a standalone launcher helper and
+an [offline VT checker](tools/vt-harness/README.md).
 
-## Settings
+On an Intel N100, 12 paired trials of the earlier single-command launcher
+measured **31.55 ms** median warm registration with Rust and **99.62 ms**
+with Python. Those numbers describe registration only. The stripped
+helper added about 427 KB before compression. See the [raw pairs,
+variability and separate extraction trial](BENCHMARK.md#packaged-launcher-rehearsal).
+The two-command ALpy layout requires its own measurements.
 
-Alpaca reads `${XDG_CONFIG_HOME:-$HOME/.config}/alpaca-terminal/config.ghostty`
-after the legacy filename `config` there, if present. Themes go in `alpaca-terminal/themes`.
-To reuse settings, copy only the desired keys into the new file. Review
-relative includes, custom commands and class overrides. An explicit
-`class = com.mitchellh.ghostty` defeats application isolation. Avoid symlinking
-configuration directories. Use `alpaca-terminal +validate-config` to check
-settings. The child still sees xterm-ghostty and Ghostty terminal protocol
-metadata. ALPACA_TERMINAL_VERSION identifies the application.
+The [cursor experiment](BENCHMARK.md#isolated-cursor-build) avoided
+unnecessary renderer wakeups for steady and hidden cursors. Whole-process
+CPU and memory savings remain unproven. Automatic Recall, scrollback
+export changes, VT batching and texture reuse remain experimental and
+are excluded from the release path.
 
-## Build from Git
+## Limits and safety
 
-Build on a machine with enough memory. **Do not compile on the 8 GB target.**
-A one-job build exhausted memory there. The guarded script requires at least
-9 GiB available RAM and 6 GiB free disk. Use CI or another builder and test
-the resulting binaries on the target. See [.github/workflows/linux.yml](.github/workflows/linux.yml)
-for the exact ephemeral Ubuntu packages. X11 validation uses Xvfb, D-Bus,
-ImageMagick, xclip, xdotool and desktop-file-utils. The source checkout requires
-Zig 0.17.0 and Blueprint 0.20 or newer. The tool installer verifies hashes
-and uses only the specified new directory.
+- Alpha support is best effort. Keep a fallback terminal. Physical displays, input methods, long sessions and memory retained after closing panes need more testing.
+- A slow destination can stall quitting during synchronous scrollback export. Resident input-tail latency blocks the experimental export changes.
+- Shell history, clipboard managers and logs may keep sensitive text. Use synthetic data in reports. [Report vulnerabilities privately](SECURITY.md).
 
-```bash
-git clone --branch develop https://github.com/SweetAlpac4/alpaca-terminal.git
-cd alpaca-terminal
-scripts/alpaca/tools.sh .alpaca-tools
-export PATH="$PWD/.alpaca-tools/zig-x86_64-linux-0.17.0:$PWD/.alpaca-tools/blueprint/bin:$PATH"
-scripts/alpaca/build.sh check
-git worktree add --detach ../ghostty-reference 83fb95624b0439ee660c2679b43b38c8b63769cd
-scripts/alpaca/build.sh baseline ../ghostty-reference
-scripts/alpaca/x11.sh python3 scripts/alpaca/smoke.py zig-out/baseline/bin/ghostty
-scripts/alpaca/build.sh app
-scripts/alpaca/build.sh vt
-app=zig-out/app/bin/alpaca-terminal
-scripts/alpaca/x11.sh python3 scripts/alpaca/smoke.py "$app"
-scripts/alpaca/x11.sh python3 scripts/alpaca/identity.py "$app" --upstream zig-out/baseline/bin/ghostty
-scripts/alpaca/x11.sh python3 scripts/alpaca/input.py "$app"
-```
+## Contribute
 
-## Developer tools
+Start with the [contributor guide](CONTRIBUTING.md) and [code of conduct](CODE_OF_CONDUCT.md).
+Native compilation requires **9 GiB available RAM and 6 GiB free disk**.
+Use a provisioned builder for the [guarded build](docs/BUILD.md).
+Small launcher tests run separately on the 8 GB target.
 
-The [Rust VT harness](tools/vt-harness/README.md) checks the private
-testing SDK. It has no role in launching or installing Alpaca Terminal.
+[Architecture](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Measurements](BENCHMARK.md) · [Changelog](CHANGELOG.md) · [Engineering log](docs/DEVLOG.md) · [Upstream sync](docs/UPSTREAM.md) · [Release gates](docs/RELEASING.md)
 
-## Maintenance
-
-- [Architecture and actual C API](ARCHITECTURE.md) · [Roadmap](ROADMAP.md) · [Engineering log](docs/DEVLOG.md)
-- [Contributing](CONTRIBUTING.md) · [Agent instructions](AGENTS.md) · [Security](SECURITY.md)
-- [Changelog](CHANGELOG.md) · [Upstream sync](docs/UPSTREAM.md) · [Release process](docs/RELEASING.md)
+## Credits and license
 
 Derived from Ghostty, copyright © 2024 Mitchell Hashimoto and Ghostty
-contributors. See [MIT license](LICENSE), [original README](README.ghostty.md)
-and [component notices](docs/NOTICES.md). Third-party components retain their
-own terms.
+contributors. See the [MIT license](LICENSE), [original README](README.ghostty.md),
+[component licenses and source obligations](docs/NOTICES.md) and
+[alpaca artwork provenance](images/alpaca/README.md). Third-party
+components retain their own terms.

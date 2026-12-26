@@ -123,7 +123,7 @@ No claim about terminal memory follows. Keep Python recovery and recheck both im
 
 | Candidate | Benefit to verify | API and integration | Dependencies and memory | Ownership, compatibility and maintenance | Rollback |
 |---|---|---|---|---|---|
-| Launcher registration | Recover interrupted installs and simplify prerequisites | Stable Linux filesystem and desktop formats, two user paths | Rust std and existing desktop validator, short-lived process | Own only verifiably matching files. Low upstream coupling, review template changes and XDG rules | Keep the same layout and Python fallback |
+| Launcher registration | Recover interrupted installs and simplify prerequisites | Stable Linux filesystem and desktop formats, one desktop entry and version-specific command links | Rust std and existing desktop validator, short-lived process | Own only verifiably matching files. Low upstream coupling, review template changes and XDG rules | Keep the same layout and Python fallback |
 | Scrollback export | Shorter renderer lock holds for large exports | Current writeScreenFile reads live Zig pages under the renderer mutex. The unstable VT formatter needs a compatible owned view | Snapshot and transfer could duplicate history. SDK packaging still open | High lifetime and reflow risk. Track selection, HTML, VT and permissions on every sync | Keep existing Zig action |
 | Input encoding | Lower dispatch cost if profiling identifies a bottleneck | Public encoders exist. GTK composition and live modes still span runtimes | Added boundary on every key or pointer event | High IME, focus and shortcut risk. Mode snapshots need synchronization | Select existing encoder per build |
 

@@ -1,5 +1,5 @@
 name: Reproducible bug
-description: Report a problem in Alpaca Terminal on Linux
+description: Report a problem in ALpy on Linux
 body:
   - type: markdown
     attributes:

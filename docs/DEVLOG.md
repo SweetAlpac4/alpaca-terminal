@@ -555,3 +555,15 @@ interruption between links. Tested duplicate and foreign commands, repair
 of either missing link and published alpha interoperability. Next run
 guarded full CI. Unregister both names with a current helper before
 reverting this commit. Codex assisted.
+
+### Public guide and naming
+
+On `docs/public-readiness`, documented `5bfa3aebb` and the shorter ALpy
+command while keeping the published alpha.1 installation path explicit.
+Captured the published `b7c6862cc` binary (SHA-256 `77ac9915d485935549e6783b9515bd9f0dc57273dd8c357278d66a80ac6dae8b`)
+in a dedicated Xvfb display with temporary HOME, a synthetic Zsh prompt
+and a small palette script. The image shows the released name. No personal
+display or settings were captured. Checked local links, verified the
+download commands through +version and exercised the alpha.1 installation
+example in a fresh home. The two-link package requires a separate check.
+Revert this guide commit to undo the documentation change. Codex assisted.
