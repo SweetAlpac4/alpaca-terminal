@@ -3,7 +3,7 @@
 ## Unreleased
 
 - Updated the Linux application and launcher icons and the README logo
-  with the mint terminal frame and grayscale Mayrell artwork.
+  with a mint terminal frame and independent grayscale alpaca mascot.
 
 - New Linux x86-64 archive staging includes the precompiled Rust launcher
   helper as the default for optional registration. Python remains available

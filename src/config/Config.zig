@@ -559,7 +559,7 @@ language: ?[:0]const u8 = null,
 /// systems with case-sensitive filesystems. It is an error for a theme name to
 /// include path separators unless it is an absolute pathname.
 ///
-/// The first directory is the `themes` subdirectory of your Alpaca Terminal
+/// The first directory is the `themes` subdirectory of your ALpy
 /// configuration directory. This is `$XDG_CONFIG_HOME/alpaca-terminal/themes` or
 /// `~/.config/alpaca-terminal/themes`.
 ///

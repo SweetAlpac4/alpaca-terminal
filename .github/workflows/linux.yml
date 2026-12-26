@@ -125,10 +125,11 @@ jobs:
           scripts/alpaca/build.sh baseline /tmp/reference
           zig-out/baseline/bin/ghostty +version
           scripts/alpaca/x11.sh python3 scripts/alpaca/smoke.py zig-out/baseline/bin/ghostty
-      - name: Build and validate Alpaca Terminal
+      - name: Build and validate ALpy
         if: steps.target.outputs.name == 'app'
         run: |
           scripts/alpaca/build.sh app
+          python3 -B scripts/alpaca/verify-icons.py zig-out/app
           zig-out/app/bin/alpaca-terminal +version
           scripts/alpaca/x11.sh python3 scripts/alpaca/smoke.py zig-out/app/bin/alpaca-terminal
       - name: Archive tested tree with executable bits and hidden shell files
@@ -179,7 +180,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends desktop-file-utils
+          sudo apt-get install -y --no-install-recommends desktop-file-utils libglib2.0-bin
           input="$RUNNER_TEMP/verified"
           stage="$RUNNER_TEMP/stage"
           scripts/alpaca/package.sh "$input" \

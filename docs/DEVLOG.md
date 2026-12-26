@@ -517,3 +517,41 @@ Use the native helper by default for registration in new packages and
 retain Python recovery. The published alpha is unchanged. Revert this
 evidence and documentation commit to restore the earlier guidance.
 Next require exact candidate testing and artwork review. Codex assisted.
+
+## 2026-12-26 | Independent mascot
+
+On `feat/original-mascot` from `927182d30`, retired the previous reference,
+master and derivatives because redistribution rights were unconfirmed.
+The published alpha.1 and four retained app CI archives instead contained
+the older silhouette. Their ten installed and twelve embedded icons each
+matched the alpha source. The earlier launcher rehearsal used the retired
+icons. Do not distribute that build. No historical objects were rewritten.
+
+The new text-only master and two small pixel grids preserve the mint
+terminal frame. Reviewed the light and dark contact sheet, regenerated
+all eleven sizes, and checked the 18 hicolor and GTK paths. Require matching
+installed and embedded icons before upload and during packaging. The old
+binary fails the new check. Validate the rebuilt app on both backends.
+If this change fails, restore the independent alpha.1 silhouette and
+rebuild. Do not restore the retired design. Codex assisted.
+
+## 2026-12-26 | ALpy and compatible commands
+
+On `feat/alpy-command` from `a6251e892`, use the owner-selected name
+ALpy for the menu, window, About dialog, notifications and version output.
+Keep the desktop ID, configuration, upstream compatibility signals and
+`alpaca-terminal` executable. The Linux build script and package expose
+`bin/alpy` as a relative link. Both helpers manage both command names for
+the new template and leave unrelated short names alone for old prefixes.
+A matching desktop entry identifies an interrupted operation. Retry with
+the same prefix and environment. Never use the old alpha helper for the
+new two-link layout.
+
+The helper SHA-256 was
+`46b3875382b87ab67b1fd097e3a9b32038cdacf29dda7bb2479926e2f3f0a3ab`.
+Formatting, Clippy, ShellCheck and Python syntax checks passed. Both
+helpers recovered 80 alpha and 96 ALpy injected failures, including
+interruption between links. Tested duplicate and foreign commands, repair
+of either missing link and published alpha interoperability. Next run
+guarded full CI. Unregister both names with a current helper before
+reverting this commit. Codex assisted.

@@ -18,7 +18,7 @@ STAGE = ".alpaca-terminal-registration"
 SYSCALLS = "mkdir,mkdirat,openat,write,fsync,link,linkat,symlink,symlinkat,unlink,unlinkat,rmdir,exit_group"
 
 
-def make_prefix(prefix):
+def make_prefix(prefix, *, short=False):
     template = prefix / "share/applications" / ENTRY
     template.parent.mkdir(parents=True)
     template.write_text("""[Desktop Entry]
@@ -35,6 +35,8 @@ Actions=new-window;
 Name=New Window
 Exec=alpaca-terminal --gtk-single-instance=true
 """)
+    if short:
+        template.write_text(template.read_text().replace("Name=Alpaca Terminal", "Name=ALpy"))
     exe = prefix / "bin/alpaca-terminal"
     exe.parent.mkdir()
     exe.write_text("#!/bin/sh\nexit 0\n")
@@ -51,6 +53,7 @@ class Sandbox:
         self.env = dict(HOME=str(home), PATH="/usr/bin:/bin", XDG_DATA_HOME=str(home / "data"),
                         XDG_CONFIG_HOME=str(home / "config"), LC_ALL="C.UTF-8")
         self.link = home / ".local/bin/alpaca-terminal"
+        self.short = home / ".local/bin/alpy"
         self.desktop = home / "data/applications" / ENTRY
         self.stage = self.desktop.parent / STAGE
         self.config = home / "config/ghostty/config"
@@ -67,11 +70,14 @@ class Sandbox:
 
     def check(self, prefix=None):
         if prefix is None:
-            verify(not any(os.path.lexists(p) for p in (self.link, self.desktop, self.stage)),
+            verify(not any(os.path.lexists(p) for p in (self.link, self.short, self.desktop, self.stage)),
                    "registration or staging remains")
         else:
             exe = prefix / "bin/alpaca-terminal"
             verify(self.link.readlink() == exe, "link differs")
+            template = (prefix / "share/applications" / ENTRY).read_text()
+            if "Name=ALpy" in template.splitlines():
+                verify(self.short.readlink() == exe, "short link differs")
             text = self.desktop.read_text()
             verify(f"TryExec={exe}\n" in text and text.count(f"\nExec={exe} ") == 2 and
                    "DBusActivatable=false" in text and not self.stage.exists(), "entry differs")
@@ -119,7 +125,9 @@ def faults(root, helper, other, prefix, action):
                                  [*strace, "-e", f"inject={call}:{fault}:when={index}"])
                 marker = "killed by SIGKILL" if mode == "SIGKILL" else "INJECTED"
                 verify(result.returncode != 0 and marker in trace.read_text(), (call, index, mode))
-                complete = box.desktop.exists() and box.link.is_symlink()
+                short = "Name=ALpy" in (prefix / "share/applications" / ENTRY).read_text().splitlines()
+                complete = box.desktop.exists() and box.link.is_symlink() and (
+                    not short or box.short.is_symlink())
                 if action == "install" and complete:
                     box.check(prefix)
                 elif action == "install":
@@ -259,6 +267,31 @@ def cases(root, helper, other, first, second):
             box.check()
 
 
+def alias_cases(root, helper, other, current, legacy):
+    with fresh(root) as box:
+        box.short.parent.mkdir(parents=True)
+        box.short.write_text("unrelated command")
+        box.run(helper, "install", current, 2)
+        verify(not box.desktop.exists() and not box.link.exists(), "partial conflicting install")
+        box.run(helper, "install", legacy)
+        box.run(other, "uninstall", legacy)
+        verify(box.short.read_text() == "unrelated command", "touched unrelated command")
+        box.short.unlink()
+        box.run(helper, "install", current)
+        box.short.unlink()
+        box.short.symlink_to(root / "foreign")
+        box.run(other, "uninstall", current, 2)
+        verify(box.link.is_symlink() and box.desktop.is_file(), "lost original registration")
+        box.short.unlink()
+        box.run(other, "install", current)
+        box.check(current)
+        box.link.unlink()
+        box.run(helper, "install", current)
+        box.check(current)
+        box.run(other, "uninstall", current)
+        box.check()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rust", type=Path)
@@ -267,12 +300,15 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         root = Path(work)
         first, second = (make_prefix(root / name) for name in ("first", "second"))
+        current = make_prefix(root / "current", short=True)
         rust = [args.rust.resolve()]
         for name, helper, other in (("python", PYTHON, rust), ("rust", rust, PYTHON)):
             cases(root, helper, other, first, second)
-            for action in ("install", "uninstall"):
-                print(json.dumps(dict(helper=name, action=action,
-                                      injected=faults(root, helper, other, first, action))))
+            alias_cases(root, helper, other, current, first)
+            for layout, prefix in (("alpha", first), ("alpy", current)):
+                for action in ("install", "uninstall"):
+                    print(json.dumps(dict(helper=name, layout=layout, action=action,
+                                          injected=faults(root, helper, other, prefix, action))))
             if args.legacy:
                 # Original Python and both new helpers use the same two files.
                 legacy = [sys.executable, "-B", args.legacy.resolve()]

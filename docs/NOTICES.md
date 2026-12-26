@@ -109,7 +109,10 @@ The compiler and Cargo stay on the builder. Review the build's dependency
 inventory and the complete application source at ALPACA_COMMIT before
 redistribution. System libraries remain distribution dependencies.
 
-The Mayrell artwork was supplied by the project owner. Confirm the
-copyright holder, redistribution and modification terms for the reference
-image, icons, screenshots and embedded resources before release. The
-general code license alone does not document those rights.
+The current [alpaca mascot](../images/alpaca/README.md) was created
+independently using text-only image generation and dedicated small
+pixel grids. Include its provenance in NOTICES. Retired development
+artwork lacks confirmed redistribution rights. Do not redistribute those
+trees or binaries. The published alpha.1 uses an earlier silhouette.
+Review historical branches separately. Replacing current files leaves
+prior Git objects intact.

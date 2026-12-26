@@ -37,7 +37,7 @@ tar xzf app.tar.gz
 ./app/bin/alpaca-terminal
 ```
 
-The Linux icon set uses the owner-supplied Mayrell pixel artwork.
+The Linux icon set uses the independent mint alpaca artwork.
 See the [icon source and contact sheet](images/alpaca/README.md).
 
 The desktop ID is `io.github.SweetAlpac4.AlpacaTerminal`. For a local menu

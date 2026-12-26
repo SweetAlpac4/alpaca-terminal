@@ -1,22 +1,24 @@
-# Alpaca Terminal icon
+# Alpaca icon source
 
-[Owner reference](reference.png) is the original Mayrell artwork supplied
-for this update. [Master](master.png) places its silhouette on a square
-transparent canvas. The generator uses the mint rim crossings on each
-scanline as the mask, preserving the source pixels inside the frame.
+The [master](master.png) is a new design for this repository. A woolly
+alpaca peeks over a mint terminal frame beside a shell prompt. The image
+was generated from a text description using OpenAI image generation on
+2026-12-26. No input image, character reference, tracing or pixels from
+the retired artwork were used. The 16 and 24 px versions use dedicated
+pixel grids in [the generator](../../scripts/alpaca/branding.py).
+The project distributes its contributions under the [MIT license](../../LICENSE).
+This statement applies to the current design only. It makes no claim
+of exclusivity over generated imagery.
 
-PNG sizes cover Linux hicolor and GTK resources at normal and HiDPI scales.
-Resizing uses nearest-neighbor sampling. At 16–32 px a coverage check
-retains source mint and prompt colors where thin marks fall between sample centers.
-Fine character details have progressively less resolution at those sizes.
-
-[Contact sheet](contact-sheet.png) shows the reference, transparent master,
-magnified small icons, and all sizes on light and dark backgrounds. Large
-sizes appear as scaled previews.
-
-With Pillow 12.1.1 installed, run from the repository root:
+Use Pillow 12.1.1 and run the following from the checkout root.
 
 ```sh
 python3 scripts/alpaca/branding.py
 python3 scripts/alpaca/branding.py --check
+python3 scripts/alpaca/verify-icons.py zig-out/app
 ```
+
+Review the [contact sheet](contact-sheet.png) against light and dark
+backgrounds. The final check compares each installed icon and the icon
+embedded in GTK with the exact PNG from the checkout. Regenerate the
+icons from the committed master, never from a previous build directory.

@@ -21,7 +21,9 @@ def extract(archive, root, name):
         for member in tar:
             path = Path(member.name)
             require(path.is_relative_to(name) and ".." not in path.parts and path not in paths
-                    and (member.isfile() or member.isdir()) and not member.mode & 0o7002,
+                    and ((member.issym() and path == Path("app/bin/alpy")
+                          and member.linkname == "alpaca-terminal")
+                         or ((member.isfile() or member.isdir()) and not member.mode & 0o7002)),
                     f"unsafe or duplicate archive member in {archive.name}")
             paths.add(path)
         tar.extractall(root, filter="data")
@@ -37,6 +39,7 @@ def check(stage, home, rehearsal):
     extract(stage / files[0], home, "app")
     extract(stage / files[1], home, "NOTICES")
     prefix = home / "app"
+    require(os.readlink(prefix / "bin/alpy") == "alpaca-terminal", "incorrect command alias")
     notes = prefix / "NOTICES"
     subprocess.run(["diff", "-qr", notes, home / "NOTICES"], check=True)
     subprocess.run(["sha256sum", "--quiet", "-c", "FILES.sha256"], cwd=prefix, check=True)
@@ -66,10 +69,13 @@ def check(stage, home, rehearsal):
     python = [sys.executable, "-B", prefix / "desktop.py"]
     link = home / ".local/bin/alpaca-terminal"
     desktop = home / "data/applications/io.github.SweetAlpac4.AlpacaTerminal.desktop"
+    alias = home / ".local/bin/alpy"
     for installer, remover in ((native, python), (python, native)):
         subprocess.run([*installer, "install", prefix], env=env, check=True, timeout=10)
+        require(alias.readlink() == prefix / "bin/alpaca-terminal", "short command missing")
         require(link.readlink() == prefix / "bin/alpaca-terminal" and desktop.is_file(), "install")
         subprocess.run([*remover, "uninstall", prefix], env=env, check=True, timeout=10)
+        require(not os.path.lexists(alias), "short command remains")
         require(not os.path.lexists(link) and not desktop.exists(), "uninstall")
     print(f"Verified {mode} archives, notices and cross-removal at {revision}")
 
