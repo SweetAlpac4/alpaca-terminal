@@ -1,0 +1,10 @@
+{
+  "run": "51944232583",
+  "event": "push",
+  "head": "38ec65998fbd5d30030211f4c7746c820e8c8af5",
+  "source": "38ec65998fbd5d30030211f4c7746c820e8c8af5",
+  "artifact_id": 17911204548,
+  "digest": "sha256:4338aed5727ec6ba2504643d304c9ead4d938938cad8b5ad0b7bdedcc95bd06d",
+  "application_job": "success",
+  "workflow": "success"
+}

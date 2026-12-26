@@ -615,3 +615,23 @@ recovery. The private Xvfb screenshot shows the tested development build
 and a synthetic profile. See [compatibility](../COMPATIBILITY.md#extracted-alpy-preview).
 Revert this evidence commit to restore the prior guide. Rebuild the
 versioned tree with the new glyph notices before release. Codex assisted.
+
+### Integrated ALpy validation
+
+On `docs/alpy-validation` recorded the exact `develop` build at
+`38ec65998fbd5d30030211f4c7746c820e8c8af5`. Both required workflows
+passed. The [staged results](../COMPATIBILITY.md#integrated-build-on-2026-12-26)
+cover both backends, launcher recovery, the expanded notice tree and
+actual pixels on an N100. No daily executable or real profile changed.
+The earlier build and this one have byte-identical terminal binaries,
+Python helpers and native helpers. Staging repeated locally. Hosted
+packaging hashes differed from local hashes.
+
+Warm registration took a median 80.87 ms for Python and 12.68 ms for
+Rust in [12 alternating pairs](../BENCHMARK.md#integrated-development-build-at-38ec65998).
+A separate local installation trial retained one 234.49 ms native
+registration delay. A second set of 24 pairs did not reproduce it.
+Keep timing variability visible. Do not extrapolate to interactive
+performance. Hold release for attribution, historical review and a
+versioned rebuild. Revert this evidence commit to undo the records
+without changing the app. Codex assisted.

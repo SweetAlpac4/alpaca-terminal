@@ -708,3 +708,72 @@ Do not attribute the whole difference between sessions to that extra
 operation. The paired results support a faster registration choice on
 this machine. They cannot establish a download, startup or terminal
 throughput benefit.
+
+## Integrated development build at 38ec65998
+
+[Linux run 51944232583](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51944232583)
+built this exact commit. Staging the authenticated inputs twice with
+Rust 1.99.1 yielded the same [checksums](benchmarks/n100-20261226-launcher/develop/SHA256SUMS)
+on the N100. The binary and both helpers matched the earlier PR 6
+files byte for byte. The new 24,536,144-byte archive includes the
+expanded notices and guide. The independent hosted staging check
+passed with different checksums. No public package was produced.
+
+Using the same procedures, [12 alternating registration pairs](benchmarks/n100-20261226-launcher/develop/pairs.jsonl)
+and a [separate 12-pair archive trial](benchmarks/n100-20261226-launcher/develop/timed.jsonl)
+produced the following medians [min–max]. Each switch uses two real
+extractions of the same archive. The Python and Rust paths run against
+the same files. Missing and edited links fail the correctness checks
+outside the measured interval. The last column is the distribution of
+paired differences.
+
+| Registration | Python | Rust | Python minus Rust |
+|---|---:|---:|---:|
+| First wall ms | 82.88 [73.91–96.98] | 10.77 [9.10–16.18] | 69.55 [64.09–81.91] |
+| First CPU ms | 74.90 [66.64–84.24] | 5.01 [3.29–9.39] | 68.54 [62.28–76.54] |
+| First removal wall ms | 71.47 [65.76–88.81] | 5.22 [4.12–6.90] | 66.60 [60.27–83.80] |
+| First removal CPU ms | 66.72 [61.69–83.85] | 1.91 [1.15–3.19] | 64.99 [59.88–82.40] |
+| Warm wall ms | 80.87 [69.98–98.89] | 12.68 [9.04–24.90] | 68.96 [52.98–79.39] |
+| Warm CPU ms | 74.25 [63.40–91.71] | 6.94 [3.53–12.10] | 68.12 [56.03–82.13] |
+| Warm USS KiB | 8786.00 [8776.00–8800.00] | 516.00 [504.00–520.00] | 8270.00 [8260.00–8284.00] |
+| Warm PSS KiB | 9620.50 [9603.00–9639.00] | 528.00 [516.00–532.00] | 9091.50 [9072.00–9118.00] |
+| Replace wall ms | 157.14 [143.01–167.37] | 17.19 [13.46–22.45] | 141.51 [123.40–152.59] |
+| Replace CPU ms | 145.86 [132.05–154.98] | 8.28 [4.92–10.53] | 138.28 [121.85–149.18] |
+| Rollback wall ms | 156.96 [141.07–164.35] | 18.99 [14.44–26.77] | 134.73 [121.56–148.44] |
+| Rollback CPU ms | 145.18 [130.23–151.43] | 9.81 [5.83–13.50] | 133.44 [120.03–145.48] |
+| Final removal wall ms | 74.69 [66.94–103.69] | 5.49 [4.37–7.47] | 69.35 [61.93–97.92] |
+| Final removal CPU ms | 70.02 [63.08–91.36] | 2.11 [1.30–3.42] | 68.15 [61.36–89.05] |
+
+| Local wall time in ms | Python | Rust | Python minus Rust |
+|---|---:|---:|---:|
+| Archive digest | 14.53 [13.91–16.35] | 14.58 [13.75–15.75] | 0.10 [-1.51–1.56] |
+| Extraction | 186.73 [180.36–199.37] | 187.16 [182.84–191.46] | -0.13 [-6.24–11.96] |
+| File checks | 32.60 [31.30–38.47] | 33.66 [31.22–36.35] | -1.22 [-4.13–6.12] |
+| Registration | 77.78 [70.43–88.82] | 13.85 [10.82–234.49] | 63.34 [-164.06–74.91] |
+| Local total | 312.18 [302.75–332.64] | 251.34 [241.33–467.15] | 66.11 [-164.40–81.10] |
+
+The warm medians differ substantially across sessions with identical
+executables. Median warm wall time minus process-tree CPU time fell
+from 31.76 to 6.99 ms for Python and from 30.73 to 6.07 ms for Rust.
+One-minute load averages also differed, with medians of 1.78 and 1.21.
+These observations do not isolate a cause. Both sessions show a similar
+median paired difference in warm wall time, 70.66 and 68.96 ms.
+
+In pair 10 of the integrated archive trial the native helper ran first
+and registration took 234.49 ms. This made that complete local install
+slower than its Python partner. The observation remains in the sample.
+
+A [24-pair follow-up](benchmarks/n100-20261226-launcher/develop/repeat.jsonl)
+used the same archive and timing script with `--pairs 24` after runtime
+testing completed. The delay did not recur. Each native registration
+finished in 10.99–15.62 ms. All 24 native totals were below their Python
+partners. The cause of the earlier delay remains unknown. These two
+sets are kept separate.
+
+| Follow-up wall ms | Python | Rust | Python minus Rust |
+|---|---:|---:|---:|
+| Archive digest | 14.53 [13.39–15.90] | 14.31 [13.62–15.53] | 0.31 [-1.27–1.95] |
+| Extraction | 185.46 [180.96–195.10] | 186.14 [181.51–193.18] | -1.69 [-8.35–10.48] |
+| File checks | 32.67 [30.43–35.89] | 33.05 [31.23–38.07] | -0.09 [-5.06–2.10] |
+| Registration | 75.24 [69.41–82.22] | 14.22 [10.99–15.62] | 61.08 [55.13–68.72] |
+| Local total | 310.09 [298.01–317.45] | 247.88 [242.46–254.41] | 61.38 [51.96–71.54] |
