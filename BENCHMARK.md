@@ -414,7 +414,7 @@ USS sums private pages. The validator's mappings are excluded.
 The stripped executable was 426,104 bytes or 205,450 bytes compressed with
 gzip level 9. The Python file was 6,842 bytes or 2,285 bytes compressed.
 The latter size excludes the interpreter. Rust ran with a validator-only
-PATH and uses libc, libgcc_s and the system loader. The app archive still
+PATH and uses libc, libgcc_s and the system loader. The published alpha.1 archive
 uses the Python helper by default. Both helpers completed every measured
 operation and all 80 injected interruption or error cases recovered. These
 measurements describe the optional registration process only.
@@ -562,3 +562,81 @@ or buffer reference. The longer mapping data and earlier arena
 experiment support allocator retention as a contributor. The trace
 does not identify a production ownership defect or a justified fix.
 Global arena caps, forced trimming and cleanup timers were excluded.
+
+## Packaged launcher rehearsal
+
+On 2026-12-26, the N100 ran Ubuntu 26.04.1, Python 3.14.4, Rust 1.99.1
+and desktop-file-utils 0.28 on local ext4. Each comparison alternated
+AB/BA over 12 pairs, with fresh HOME and XDG roots, no cache flush or
+CPU pinning. The release alpha.1 and verified cursor build were the two
+prefixes. The helper and runtime hashes are in the
+[raw samples](benchmarks/n100-20261226-launcher/pairs.jsonl).
+Values are medians [min–max]. Differences are Python minus Rust per
+pair. A positive time difference favors Rust.
+
+| Registration only | Python | Rust | Paired difference |
+|---|---:|---:|---:|
+| First wall ms | 102.66 [91.49–121.51] | 29.43 [26.46–33.11] | 74.16 [64.01–91.99] |
+| First CPU ms | 79.23 [67.45–91.63] | 6.22 [4.38–9.77] | 72.95 [62.84–85.33] |
+| First removal wall ms | 80.53 [72.68–90.09] | 14.20 [12.20–15.44] | 66.32 [60.48–75.50] |
+| First removal CPU ms | 67.98 [60.85–76.36] | 2.47 [1.22–3.42] | 65.63 [59.63–73.86] |
+| Warm wall ms | 99.62 [93.03–119.54] | 31.55 [28.18–32.64] | 67.91 [61.36–86.90] |
+| Warm CPU ms | 74.53 [69.87–92.05] | 7.90 [5.55–8.98] | 67.17 [60.98–85.16] |
+| Warm USS KiB | 8780.00 [8776.00–8792.00] | 512.00 [504.00–540.00] | 8268.00 [8236.00–8280.00] |
+| Warm PSS KiB | 9513.50 [9502.00–9536.00] | 525.00 [517.00–553.00] | 8988.50 [8955.00–9011.00] |
+| Replace wall ms | 177.11 [169.05–198.65] | 44.98 [42.37–47.73] | 132.30 [121.77–156.19] |
+| Replace CPU ms | 139.54 [134.39–161.53] | 10.34 [7.37–12.67] | 129.51 [123.69–154.16] |
+| Rollback wall ms | 181.70 [164.17–208.87] | 46.31 [43.08–53.51] | 137.28 [117.77–162.64] |
+| Rollback CPU ms | 143.94 [129.39–161.76] | 10.99 [8.12–14.97] | 134.04 [118.02–150.50] |
+| Final removal wall ms | 79.61 [74.06–85.61] | 14.89 [13.81–16.93] | 64.58 [58.80–70.56] |
+| Final removal CPU ms | 66.90 [62.04–73.22] | 2.76 [2.06–3.52] | 63.83 [58.92–70.50] |
+
+First means a new profile. Warm follows first removal. Replace and
+rollback each sum an uninstall and an install. CPU comes from wait4 and
+includes the validator. Peak sampled helper-only memory uses smaps_rollup
+and sums private pages for USS. All 192 operations yielded samples.
+Short peaks can be missed. The native binary adds 426,760 bytes
+(205,535 gzip level 9) alongside 7,010 bytes of Python (2,334 gzip).
+This excludes interpreter and license costs.
+
+Both paths were slower than the earlier pilot. A [same-session control](benchmarks/n100-20261226-launcher/control.jsonl)
+compared each helper against its pre-change build from c377e4b69 using
+the same two prefixes and 12 alternating pairs per language. Warm Rust
+measured 29.24 → 29.73 ms and Python 100.43 → 98.72 ms. The older
+helpers also showed higher wall times than in December 22's runs.
+The cause of that shift remains open. Cross-session results alone
+cannot attribute it to the new checks.
+
+### Fresh local installation
+
+This [separate trial](benchmarks/n100-20261226-launcher/timed.jsonl)
+used the same 22,819,318-byte [rehearsal archive](benchmarks/n100-20261226-launcher/SHA256SUMS)
+for both helpers. Time starts with reading and hashing the app archive
+and ends when registration returns. It includes tar extraction and
+checking the internal file manifest. Download, optional external notices,
+directory setup, starting the terminal and cleanup are excluded.
+Blocking waits avoid timeout polling in the timed section. Totals are
+measured for each operation and need not equal the sum of the medians.
+
+| Wall time in ms | Python | Rust | Paired difference |
+|---|---:|---:|---:|
+| Archive digest | 13.92 [12.46–19.61] | 13.47 [12.51–19.10] | 0.44 [-5.08–6.30] |
+| Extraction | 185.80 [175.62–196.88] | 180.03 [166.62–194.03] | 4.13 [-9.60–22.73] |
+| File checks | 30.88 [28.77–32.73] | 29.71 [28.52–32.88] | 1.08 [-1.49–4.17] |
+| Registration | 95.46 [88.06–116.05] | 30.76 [27.38–31.98] | 64.80 [59.09–85.76] |
+| Local total | 325.64 [312.05–347.33] | 257.63 [239.63–271.68] | 72.79 [55.28–87.96] |
+
+The measured local difference applies to this archive and host. No
+terminal startup, rendering, overall memory or download benefit follows.
+
+Reproduce from the repository root using verified inputs. Put OUT on a
+local ext4 volume, use a new empty directory and supply the expected
+digest independently. CURRENT is the extracted app directory. PREVIOUS
+is an intact alpha.1 prefix. Run without other workloads.
+
+```sh
+set -eu
+python3 -B benchmarks/registration-timing.py "$CURRENT/alpaca-launcher" "$PREVIOUS" "$CURRENT" "$OUT/pairs.jsonl" --work "$OUT"
+python3 -B benchmarks/registration-install.py "$ARCHIVE" "$APP_SHA" "$OUT/timed.jsonl"
+python3 -B benchmarks/registration-failures.py "$CURRENT/alpaca-launcher" --legacy "$PREVIOUS/desktop.py"
+```

@@ -297,3 +297,18 @@ Wayland and 1,815 on XWayland. All 24 recorded PTY children were gone at
 recheck and both wrappers returned zero. These short trials supplement
 the earlier alpha evidence. Physical display and long-session coverage
 remain open. [Raw reports](benchmarks/n100-20261222).
+
+## Packaged registration rehearsal on 2026-12-26
+
+The [raw evidence](benchmarks/n100-20261226-launcher) uses packaging
+`24484467c` with the previously verified `9515f5c20` app. These checks are
+limited to Ubuntu 26.04.1 x86-64 on Intel N100. They do not qualify a new
+release revision.
+
+| Surface | Observation | Remaining coverage |
+|---|---|---|
+| Staged files | Two identical archive pairs. Fresh extraction, inner hashes, notice equality, launcher with validator-only PATH and both cross-removals passed. Wrong digest and revision rejected. | Exact candidate provenance and distribution review |
+| Installer | Both paths passed clean install, upgrade, rollback, uninstall, edited target and foreign file refusal, missing dependencies, symlinks, read-only and competing installs. All 80 injected failures recovered. Verified alpha.1 interoperability. | Power loss, hostile concurrent editors and network filesystems |
+| Xvfb | Separate D-Bus owners and configuration, PTY exit, 882 red and 882 green Kitty spans, keyboard, mouse, selection copy/paste, matching glyph and ligature rasters, Zsh, Powerlevel10k, terminfo, tmux child, Neovim and Fastfetch passed. | Physical input, layout and font variety |
+| Private Intel Wayland and XWayland | Both helpers opened the registered app and reaped the child. The separate opacity runs on the same executable matched 7f7f7f and passed Kitty replacement, animation and deletion. All 24 recorded children were absent afterwards. | Physical desktop session and menu appearance |
+| Tab and split focus | XWayland completed. Wayland timed out on the second candidate's restored tab input once. The full unchanged retry passed. | Investigate intermittent key delivery before drawing a regression conclusion |

@@ -17,7 +17,7 @@ Milestones are gates, not a calendar. Status and evidence live in
 ## Candidates after Phase 1
 
 The Linux alpha shipped at b7c6862cc. The first isolated Rust harness
-passed on ba2763512 after that release. The optional launcher pilot runs
+passed on ba2763512 after that release. The native launcher helper runs
 outside the terminal process.
 Every experiment needs an owner, a baseline, a failure test and an off switch.
 Order favors actionable evidence at low risk.
@@ -114,13 +114,12 @@ as beta work. The [release procedure](docs/RELEASING.md) defines the checks.
 
 ## First production candidate
 
-**Pilot the optional Linux launcher registration helper** in place of
+**Package the native Linux registration helper** alongside
 scripts/alpaca/desktop.py. This is a distribution component outside the
 terminal process. The concrete opportunity is to recover from interruption
 between creating the executable link and writing the desktop entry, and
 to remove the Python interpreter requirement for that optional operation.
-No claim about terminal memory follows. First compare a Python fix with
-the Rust prototype. Keep Python if it meets the same needs more cheaply.
+No claim about terminal memory follows. Keep Python recovery and recheck both implementations on every change.
 
 | Candidate | Benefit to verify | API and integration | Dependencies and memory | Ownership, compatibility and maintenance | Rollback |
 |---|---|---|---|---|---|
@@ -130,11 +129,12 @@ the Rust prototype. Keep Python if it meets the same needs more cheaply.
 
 ### Pilot boundary and acceptance
 
-The [launcher pilot](tools/launcher-registration/README.md) passed the
-paired registration and recovery checks. Use Rust as an opt-in helper
-when avoiding a Python dependency has value. Keep Python as the packaged
-default given its smaller payload and existing distribution path. Continue
-with isolated M2 experiments. See [local results](BENCHMARK.md#launcher-registration).
+The [launcher](tools/launcher-registration/README.md) passed renewed
+paired registration, interoperability and fault testing. Use the precompiled
+native helper by default for registration in new packages. Python remains
+the supported fallback and the only packaged helper in alpha.1. See the
+[rehearsal and size tradeoff](BENCHMARK.md#packaged-launcher-rehearsal).
+Release still requires exact application CI and artifact review.
 
 1. Make a separate optional executable with install and uninstall for an
    explicit private prefix. Keep the terminal, configuration, system paths,

@@ -5,9 +5,12 @@
 - Updated the Linux application and launcher icons and the README logo
   with the mint terminal frame and grayscale Mayrell artwork.
 
-- Added recoverable per-user launcher registration and an optional native
-  Rust helper for x86-64 Linux. The Python installer and existing layout
-  remain supported.
+- New Linux x86-64 archive staging includes the precompiled Rust launcher
+  helper as the default for optional registration. Python remains available
+  for recovery. Both helpers preserve edited link targets. Packaging records
+  source revisions, runtime hashes, notices and an internal file manifest.
+- Limited blink scheduling to cursor states where a tick can change
+  the frame. See the [scope of the measurements](BENCHMARK.md#day-3-session-2).
 
 - Added a developer-only Rust VT replay tool with C signature and schema
   checks, bounded PTY replies and paired C API fixtures in Linux CI.

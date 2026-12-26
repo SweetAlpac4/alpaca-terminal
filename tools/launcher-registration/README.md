@@ -1,10 +1,13 @@
-# Optional native launcher registration
+# Per-user launcher registration
 
 The source checkout offers a standalone x86-64 Linux helper for a trusted
 private Alpaca prefix. It shares the install and uninstall layout with
-`scripts/alpaca/desktop.py` and the published alpha. The normal packaged
-installer is Python. This pilot has no Cargo dependencies and is built
-separately from the app.
+`scripts/alpaca/desktop.py` and the published alpha. The published alpha.1 uses Python.
+New packages use the precompiled native helper by default for optional
+registration. Keep Python for recovery. The native helper has no Cargo
+dependencies and builds separately from the app. For verified downloads
+use the [installation guide](../../docs/INSTALL.md). For source builds
+use the following commands as an ordinary user.
 
 ```sh
 cargo build --manifest-path tools/launcher-registration/Cargo.toml --release --locked --offline
@@ -13,7 +16,7 @@ helper=tools/launcher-registration/target/release/alpaca-launcher
 "$helper" uninstall "$prefix"
 ```
 
-Run as the desktop user, with the same absolute prefix, HOME and
+Run as the desktop user without sudo, with the same absolute prefix, HOME and
 XDG_DATA_HOME for every step. Installation needs `desktop-file-validate`
 in PATH. The executable needs the GNU Linux loader, libc and libgcc_s.
 Use a local filesystem that supports advisory directory locks, hard links

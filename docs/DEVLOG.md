@@ -498,3 +498,22 @@ and a conduct policy. Checked YAML, links and diff whitespace. These
 templates take effect on the default branch after promotion. Revert this
 commit to restore the prior repository guidance. Next update installation
 and compatibility evidence. Codex assisted with writing and checks.
+
+### Launcher and packaging acceptance
+
+On `docs/public-readiness`, checked `24484467c` staging and the
+`927182d30` integration including #4. Two builds using authenticated
+`9515f5c20` inputs yielded identical rehearsal archives. Hashes, isolated
+runtime checks and the interrupted Wayland focus run are retained in
+[the report](../benchmarks/n100-20261226-launcher). An unchanged repeat
+passed. All 80 injected errors and interruptions recovered. A bad input
+digest, wrong release revision and incorrectly labelled mode were refused.
+
+On local ext4 the 12-pair warm medians were 99.62 / 31.55 ms for Python
+and Rust. The same-archive local installation trial measured 325.64 /
+257.63 ms, excluding downloads. Historical timing differences persisted
+with older binaries. See [the controls](../BENCHMARK.md#packaged-launcher-rehearsal).
+Use the native helper by default for registration in new packages and
+retain Python recovery. The published alpha is unchanged. Revert this
+evidence and documentation commit to restore the earlier guidance.
+Next require exact candidate testing and artwork review. Codex assisted.

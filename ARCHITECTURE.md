@@ -372,7 +372,7 @@ release-fast, baseline CPU, default desktop VT features at Ghostty
   engine. It cannot substitute for independent engine tests, whole-screen
   equivalence or GTK validation.
 
-## Optional native launcher registration
+## Per-user launcher registration
 
 Launcher registration is a separate process with no VT or GTK linkage.
 The Python and Rust tools operate on the same executable symlink and
@@ -382,4 +382,7 @@ file before creating the link. Uninstall removes the link first, so after
 interruption a matching desktop-only entry can be completed or removed.
 Both reject mismatches. The Rust build uses the standard library plus
 Linux libc calls for directory locking, user identity and executability.
+New package staging builds the native helper offline and includes the
+Python fallback. The registration choice has no effect on interactive
+terminal performance. The first published alpha uses Python only.
 See [build and recovery](tools/launcher-registration/README.md).
