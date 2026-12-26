@@ -322,3 +322,30 @@ recovered 80 single-link and 96 two-link injected failures. A changed or
 unrelated `alpy` target blocks the new installation. Removing the earlier
 registration preserves an unrelated `alpy` command. These fixtures are
 distinct from application, icon and archive verification.
+
+### Extracted ALpy preview
+
+The [Linux workflow](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51940842669)
+on head `5bfa3aebb` built merge revision `1d6d7fd39`. Both trees have
+the same Git tree ID. The Ubuntu builder reported 14,886 MiB available
+before the native build. The VT and C suite passed 3,715 tests, skipped
+37 and failed none. GTK smoke, identity, input, Rust VT checks, icons
+and the separate package job passed. The optional SDK-only job did
+not run. These checks cover the development tree, which retains the
+alpha.1 version string.
+
+Two stages from the authenticated [inputs](benchmarks/n100-20261226-launcher/alpy/inputs.json)
+matched on the N100. Verified both manifests, the installed and embedded
+18-icon sets, all six embedded font faces against the published alpha,
+hidden shell files and notice copies. The extracted app resolved its
+libraries on Ubuntu 26.04.1. The combined binary predates the expanded
+glyph notices and the updated install guide. Do not distribute that
+staging archive. The Linux workflow's packaging job and local packaging
+used separate builder environments and produced different checksums.
+
+| N100 isolated test | Result |
+|---|---|
+| Registration | Both helpers installed, replaced, rolled back to alpha.1 and removed registrations. Verified the package with a validator-only PATH and cross-removal. The [176 injected failures](benchmarks/n100-20261226-launcher/alpy/faults.jsonl) recovered. |
+| Private Xvfb | Both commands returned the same version. The pinned upstream and the new app held separate D-Bus names and settings. The original config remained intact. Kitty rendered 882 red and 882 green spans. Mouse, keyboard, selection, clipboard, glyph and ligature checks passed. |
+| Shell applications | Zsh hooks, Powerlevel10k, terminfo, Git, tmux child exit, Neovim and Fastfetch passed in a disposable profile. |
+| Menu on Intel Wayland and XWayland | Both Python and Rust activated the correct desktop owner and resources in a private Sway session. The child and terminal exited on both backends. |

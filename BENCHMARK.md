@@ -640,3 +640,71 @@ python3 -B benchmarks/registration-timing.py "$CURRENT/alpaca-launcher" "$PREVIO
 python3 -B benchmarks/registration-install.py "$ARCHIVE" "$APP_SHA" "$OUT/timed.jsonl"
 python3 -B benchmarks/registration-failures.py "$CURRENT/alpaca-launcher" --legacy "$PREVIOUS/desktop.py"
 ```
+
+## ALpy registration and local installation
+
+On 2026-12-26 the N100 ran the [tested PR 6 tree](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51940842669)
+at merge revision `1d6d7fd39` with the same source tree as `5bfa3aebb`.
+The development package retains the previous version string. These
+[local hashes](benchmarks/n100-20261226-launcher/alpy/SHA256SUMS) describe
+test files only. Two local stages from the same CI inputs and Rust 1.99.1
+matched byte for byte. The independent GitHub packaging job produced
+different archives. Reproducibility across builders is unproven.
+
+Used Python 3.14.4 and the packaged native helper on Ubuntu 26.04.1
+x86-64, ext4 and desktop-file-utils 0.28. The Python script in the
+checkout matched the packaged bytes. Two distinct extractions of the
+same ALpy archive keep the two-link layout constant for both directions
+of the prefix switch. Separate acceptance tests switch from alpha.1.
+Run the reproduction commands above with two fresh ALpy paths for
+the timing trial. Use the real alpha.1 script for the legacy check.
+
+Both trials alternated Python-first and Rust-first for 12 pairs in
+temporary profiles. Each measured operation had an independent
+postcondition check outside the interval. No cache flush or CPU pinning.
+The [registration samples](benchmarks/n100-20261226-launcher/alpy/pairs.jsonl)
+use the wait4 and smaps method above. All 192 operations yielded memory
+samples. First means an empty profile, warm follows first removal.
+Replacement and rollback each include removal and registration.
+Values are medians [min–max]. Differences are paired Python minus Rust.
+
+| Registration | Python | Rust | Paired difference |
+|---|---:|---:|---:|
+| First wall ms | 118.45 [99.67–152.72] | 42.20 [35.19–47.84] | 76.48 [64.48–110.83] |
+| First CPU ms | 81.99 [69.43–116.84] | 6.74 [4.70–11.08] | 75.67 [64.73–106.79] |
+| First removal wall ms | 101.57 [81.71–134.07] | 21.10 [19.29–24.07] | 80.75 [60.28–111.19] |
+| First removal CPU ms | 79.95 [63.07–91.69] | 2.63 [1.54–3.27] | 77.89 [60.46–89.24] |
+| Warm wall ms | 110.75 [106.25–161.37] | 39.60 [35.40–51.21] | 70.66 [58.05–123.76] |
+| Warm CPU ms | 79.35 [74.14–95.11] | 8.90 [5.67–11.34] | 69.72 [63.59–86.21] |
+| Warm USS KiB | 8792.00 [8788.00–8796.00] | 516.00 [508.00–524.00] | 8276.00 [8264.00–8284.00] |
+| Warm PSS KiB | 9622.50 [9529.00–9640.00] | 528.50 [520.00–537.00] | 9096.50 [9000.00–9120.00] |
+| Replace wall ms | 211.06 [189.19–306.20] | 61.25 [56.19–64.03] | 150.51 [130.60–242.17] |
+| Replace CPU ms | 157.85 [137.51–173.86] | 10.81 [5.55–13.55] | 146.73 [128.21–162.23] |
+| Rollback wall ms | 213.58 [198.54–440.99] | 60.31 [55.04–64.80] | 152.41 [137.07–384.85] |
+| Rollback CPU ms | 161.58 [144.61–177.51] | 10.92 [6.26–14.12] | 149.27 [132.93–170.09] |
+| Final removal wall ms | 93.53 [85.07–151.63] | 21.74 [20.89–40.17] | 69.14 [57.70–130.06] |
+| Final removal CPU ms | 71.33 [66.39–80.90] | 2.87 [1.93–3.40] | 68.65 [63.00–78.18] |
+
+The [separate installation trial](benchmarks/n100-20261226-launcher/alpy/timed.jsonl)
+starts with SHA-256 verification of the same 24,524,457-byte local archive
+and ends at registration. It includes extraction and file checks, excludes
+download, terminal startup, profile creation and cleanup, and uses
+blocking waits. Phase medians are independent.
+
+| Local wall time in ms | Python | Rust | Paired difference |
+|---|---:|---:|---:|
+| Archive digest | 14.04 [13.46–20.59] | 14.73 [14.01–20.23] | -0.99 [-5.59–5.68] |
+| Extraction | 188.39 [183.53–213.61] | 184.92 [180.78–187.77] | 4.49 [-1.20–29.54] |
+| File checks | 32.06 [30.92–36.81] | 32.62 [31.38–35.91] | -0.52 [-3.49–2.34] |
+| Registration | 108.85 [97.79–125.61] | 39.12 [37.44–40.30] | 69.42 [57.49–88.17] |
+| Local total | 342.79 [325.75–389.67] | 272.29 [265.43–277.85] | 74.02 [54.39–115.63] |
+
+The packaged native helper added 429,432 bytes (207,066 at gzip level 9).
+Python recovery used 7,462 bytes (2,481 compressed). Neither figure
+includes notices or an interpreter. Both paths took longer here than
+in the earlier single-command trial. Each new registration publishes and
+syncs another link. The trials also differ in load and prefix contents.
+Do not attribute the whole difference between sessions to that extra
+operation. The paired results support a faster registration choice on
+this machine. They cannot establish a download, startup or terminal
+throughput benefit.

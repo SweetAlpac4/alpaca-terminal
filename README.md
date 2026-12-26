@@ -12,9 +12,12 @@ and precompiled registration helper are under review for the next alpha.
 
 [Install and roll back](docs/INSTALL.md) · [Compatibility](COMPATIBILITY.md) · [Build](docs/BUILD.md) · [Report a bug](https://github.com/SweetAlpac4/alpaca-terminal/issues/new/choose)
 
-![Alpaca Terminal alpha.1 running Zsh and displaying its version and six Rosé Pine color swatches](docs/images/alpha-1.png)
+![ALpy running Zsh with a mint prompt, version output and six Rosé Pine colors](docs/images/alpy-preview.png)
 
-*Published alpha.1 in an isolated GTK session with a temporary Zsh profile and Rosé Pine colors. The theme collection is excluded from downloads.*
+*Development build [5bfa3aebb](https://github.com/SweetAlpac4/alpaca-terminal/pull/6)
+in a temporary GTK session. Its version string still says alpha.1.
+The [published alpha](docs/images/alpha-1.png) uses the original name.
+Both examples use a local palette.*
 
 ## Why try it?
 
@@ -90,12 +93,11 @@ upstream build. The VT engine, PTY, font stack, GTK frontend and OpenGL
 renderer stay native. Rust is used for a standalone launcher helper and
 an [offline VT checker](tools/vt-harness/README.md).
 
-On an Intel N100, 12 paired trials of the earlier single-command launcher
-measured **31.55 ms** median warm registration with Rust and **99.62 ms**
-with Python. Those numbers describe registration only. The stripped
-helper added about 427 KB before compression. See the [raw pairs,
-variability and separate extraction trial](BENCHMARK.md#packaged-launcher-rehearsal).
-The two-command ALpy layout requires its own measurements.
+On an Intel N100, 12 alternating pairs of the two-command preview
+measured **39.60 ms** median warm registration with Rust and **110.75 ms**
+with Python. This one-time setup change adds a 429 KB executable before
+compression. It has no effect on shell or rendering speed.
+[See the samples, ranges and separate local extraction trial](BENCHMARK.md#alpy-registration-and-local-installation).
 
 The [cursor experiment](BENCHMARK.md#isolated-cursor-build) avoided
 unnecessary renderer wakeups for steady and hidden cursors. Whole-process

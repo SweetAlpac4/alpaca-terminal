@@ -1,0 +1,10 @@
+{"helper": "python", "layout": "alpha", "action": "install", "injected": {"SIGKILL": 16, "EIO": 15}}
+{"helper": "python", "layout": "alpha", "action": "uninstall", "injected": {"SIGKILL": 5, "EIO": 4}}
+{"helper": "python", "layout": "alpy", "action": "install", "injected": {"SIGKILL": 18, "EIO": 17}}
+{"helper": "python", "layout": "alpy", "action": "uninstall", "injected": {"SIGKILL": 7, "EIO": 6}}
+{"helper": "python", "alpha_interop": "passed"}
+{"helper": "rust", "layout": "alpha", "action": "install", "injected": {"SIGKILL": 16, "EIO": 15}}
+{"helper": "rust", "layout": "alpha", "action": "uninstall", "injected": {"SIGKILL": 5, "EIO": 4}}
+{"helper": "rust", "layout": "alpy", "action": "install", "injected": {"SIGKILL": 18, "EIO": 17}}
+{"helper": "rust", "layout": "alpy", "action": "uninstall", "injected": {"SIGKILL": 7, "EIO": 6}}
+{"helper": "rust", "alpha_interop": "passed"}

@@ -594,3 +594,24 @@ names with the pinned font patcher. Added all seven LICENSE files in the
 The existing notices collector copies this directory. Recheck the staged
 archives and remaining component rights before release. Revert this
 change only with equivalent replacement notices. Codex assisted.
+
+### ALpy development build and installation trials
+
+On `docs/public-readiness`, reviewed [the Linux build](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51940842669)
+of `1d6d7fd39` (same tree as `5bfa3aebb`). The native build, VT and C
+suite, GTK and offline Rust checks and packaging passed. Verified the
+artifact digest before staging twice. The resulting [build record](../benchmarks/n100-20261226-launcher/alpy/BUILD.txt)
+binds the binaries and inputs. Verified 18 installed and 18 embedded
+icons in the binary. The 8 older feature tips received only the same
+image sources, provenance and generator through ordinary commits.
+Old Git objects remain reachable. Never redistribute the earlier design.
+
+On the N100 both helpers passed the alpha.1 switch and rollback, menu,
+failure and recovery checks. The two-link warm registration medians were
+110.75 ms Python and 39.60 ms Rust. The separate local totals were
+342.79 and 272.29 ms. See [paired results and ranges](../BENCHMARK.md#alpy-registration-and-local-installation).
+The native helper is the default for new packages. Keep Python for
+recovery. The private Xvfb screenshot shows the tested development build
+and a synthetic profile. See [compatibility](../COMPATIBILITY.md#extracted-alpy-preview).
+Revert this evidence commit to restore the prior guide. Rebuild the
+versioned tree with the new glyph notices before release. Codex assisted.
