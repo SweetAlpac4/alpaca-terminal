@@ -45,6 +45,53 @@ The mapping checks encoded slots. It cannot prove identical outlines,
 clear rights to logos or custom drawings, or cover arbitrary compressed
 resources. Review those separately before distribution.
 
+## Exact candidate check
+
+[Linux run 51950253903](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51950253903)
+built the candidate linked above. The following SHA-256 values identify
+the downloaded CI zip and the executable extracted from the staged
+package. The zip includes development files and is unsuitable for release.
+
+| File | SHA-256 |
+|---|---|
+| Actions artifact 17913912332 | `167b5fe70439201fc6e4df72a83884934bc4ec693a34e1688794d0cf65b5ad6c` |
+| `bin/alpaca-terminal` | `e61d45ba132802f699bbb34ac75479383cbfaf46a60f30773f2e107311a0e079` |
+
+The six standalone font hashes matched the candidate inventory. Running
+the example below on this executable reproduced the same TSV digest as
+the development build at `38ec65998`. The mapping rejected an unrelated
+file in place of the executable. The input manifest check rejected a
+changed name index.
+
+## Source and attribution follow-up
+
+The `_nf` suffix in the [SVG guide](https://github.com/ryanoasis/nerd-fonts/blob/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/src/svgs/README.md)
+identifies a collection. Some of those files redraw existing brand
+symbols. For example, the [Bazel change](https://github.com/ryanoasis/nerd-fonts/commit/7d7ab4c3d6b43d90c50af8d9c1ab4050bcf2cfdb)
+describes working from the project website. The
+[Firebase change](https://github.com/ryanoasis/nerd-fonts/commit/e13ef508610ec831c9711a69efc7406d54f3a5de)
+flags a concern about adapting a logo to a single-color font. Its
+`firebase_nf.svg` blob `02a34a83e691c5967ff5c8401512197b8b8369e7`
+matches the pinned tree. Offset 93 in the SVG list maps through
+`original-source.otf` U+E557 to U+E657. Check the other Firebase
+labels at U+E787 and U+F0967 separately. The
+[brand guide](https://firebase.google.com/brand-guidelines) discusses
+monochrome variants and limits on modifying the logo. The upstream
+comment alone cannot establish whether those rules apply to distributing
+a terminal fallback font.
+
+For Pomicons, compare the [original project](https://github.com/gabrielelana/pomicons/tree/d04478259e7be6ca44234661a2752975f977a4fe)
+with the [Nerd Fonts input](https://github.com/ryanoasis/nerd-fonts/tree/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/src/glyphs/pomicons).
+Both have the same OTF blob `c19a396ff6e19df1712df3f1300750a441a5e5f9`
+and license blob `5dd70fa0e0bc67c638079585bdb8d56e0648ff87`.
+The font's name record 0 credits Davide Bignotti (2014). The OFL
+notice credits Gabriele Lana (2021) and reserves the name Pomicons.
+The project README credits Bignotti as designer and Lana as sponsor.
+Preserve both credits when reviewing the eleven remapped glyphs.
+The candidate's notice archive contains the Lana license. A search
+for Bignotti in its notice files returned no matches. Carry the original
+designer credit into the distribution review before freezing the files.
+
 ## Reproduce the mapping
 
 Use the extracted candidate executable and a fresh directory. This

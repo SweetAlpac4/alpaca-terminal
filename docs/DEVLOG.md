@@ -643,3 +643,21 @@ Keep timing variability visible. Do not extrapolate to interactive
 performance. Hold release for attribution, historical review and a
 versioned rebuild. Revert this evidence commit to undo the records
 without changing the app. Codex assisted.
+
+### 2026-12-26 | Alpha.2 symbol verification
+
+On `docs/alpha2-audit`, ran the example from `31f89136d` against the
+staged executable from `release/0.1.0-alpha.2` at
+`b68a3f05f670c327b34078cd49c93aa64695978d`.
+[Linux](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51950253903)
+and [launcher](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51950253832)
+passed on that push. VT/C reported 3,715 passes, 37 skips and no
+failures. All five Rust tests passed. Two local stages from the verified
+artifact produced identical archive hashes with Rust 1.99.1.
+
+The [symbol audit](SYMBOL-AUDIT.md#exact-candidate-check) matched the six
+font hashes and reproduced all 10,410 rows. Traced the Firebase adaptation
+and the original Pomicons designer credit. Review the custom artwork,
+branding and attribution before redistribution. Keep promotion on hold.
+Revert this documentation change to drop the follow-up evidence without
+changing the candidate. Codex assisted with the investigation and checks.
