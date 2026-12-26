@@ -627,6 +627,14 @@ The earlier build and this one have byte-identical terminal binaries,
 Python helpers and native helpers. Staging repeated locally. Hosted
 packaging hashes differed from local hashes.
 
+On 2026-12-26, `docs/alpha2-audit` compared the Symbols Nerd Font span
+from this binary with the inventory pinned at `b68a3f05f`. The
+[reproducible mapping](SYMBOL-AUDIT.md) accounts for 10,410 encoded
+slots across 14 inputs, including 24 missing from the glyph-name index.
+The example verified the downloaded source hashes and rejected a wrong
+binary and an altered input. Review custom SVG and logo rights separately.
+Revert the documentation commit to remove the mapping. Codex assisted.
+
 Warm registration took a median 80.87 ms for Python and 12.68 ms for
 Rust in [12 alternating pairs](../BENCHMARK.md#integrated-development-build-at-38ec65998).
 A separate local installation trial retained one 234.49 ms native
