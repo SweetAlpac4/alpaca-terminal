@@ -627,28 +627,17 @@ The earlier build and this one have byte-identical terminal binaries,
 Python helpers and native helpers. Staging repeated locally. Hosted
 packaging hashes differed from local hashes.
 
-On 2026-12-26, `docs/alpha2-audit` compared the Symbols Nerd Font span
-from this binary with the inventory pinned at `b68a3f05f`. The
+#### 2026-12-26 | Alpha.2 symbol verification
+
+`docs/alpha2-audit` first compared the Symbols Nerd Font span from
+`38ec65998` with the inventory pinned at `b68a3f05f`. The
 [reproducible mapping](SYMBOL-AUDIT.md) accounts for 10,410 encoded
 slots across 14 inputs, including 24 missing from the glyph-name index.
 The example verified the downloaded source hashes and rejected a wrong
-binary and an altered input. Review custom SVG and logo rights separately.
-Revert the documentation commit to remove the mapping. Codex assisted.
+binary and an altered input.
 
-Warm registration took a median 80.87 ms for Python and 12.68 ms for
-Rust in [12 alternating pairs](../BENCHMARK.md#integrated-development-build-at-38ec65998).
-A separate local installation trial retained one 234.49 ms native
-registration delay. A second set of 24 pairs did not reproduce it.
-Keep timing variability visible. Do not extrapolate to interactive
-performance. Hold release for attribution, historical review and a
-versioned rebuild. Revert this evidence commit to undo the records
-without changing the app. Codex assisted.
-
-### 2026-12-26 | Alpha.2 symbol verification
-
-On `docs/alpha2-audit`, ran the example from `31f89136d` against the
-staged executable from `release/0.1.0-alpha.2` at
-`b68a3f05f670c327b34078cd49c93aa64695978d`.
+The same example from `31f89136d` ran against the staged executable from
+`release/0.1.0-alpha.2` at `b68a3f05f670c327b34078cd49c93aa64695978d`.
 [Linux](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51950253903)
 and [launcher](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51950253832)
 passed on that push. VT/C reported 3,715 passes, 37 skips and no
@@ -659,5 +648,16 @@ The [symbol audit](SYMBOL-AUDIT.md#exact-candidate-check) matched the six
 font hashes and reproduced all 10,410 rows. Traced the Firebase adaptation
 and the original Pomicons designer credit. Review the custom artwork,
 branding and attribution before redistribution. Keep promotion on hold.
-Revert this documentation change to drop the follow-up evidence without
-changing the candidate. Codex assisted with the investigation and checks.
+For rollback, revert the documentation commits on this branch newest
+first. The candidate is unchanged. Codex assisted with the checks.
+
+#### Registration measurements at `38ec65998`
+
+Warm registration took a median 80.87 ms for Python and 12.68 ms for
+Rust in [12 alternating pairs](../BENCHMARK.md#integrated-development-build-at-38ec65998).
+A separate local installation trial retained one 234.49 ms native
+registration delay. A second set of 24 pairs did not reproduce it.
+Keep timing variability visible. Do not extrapolate to interactive
+performance. Hold release for attribution, historical review and a
+versioned rebuild. Revert this evidence commit to undo the records
+without changing the app. Codex assisted.
