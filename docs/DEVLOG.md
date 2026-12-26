@@ -486,3 +486,15 @@ packaged helpers after the guarded app job. ShellCheck and syntax checks
 passed. Next run the labelled rehearsal and compare the artifacts and
 registration samples. Revert this packaging change to restore the prior
 Python-only staging process. No new release or CI pass is implied.
+
+## 2026-12-26 | Contribution and support paths
+
+On `docs/public-readiness` from `927182d30`, replaced inherited Ghostty
+triage and vouch prompts with a local issue form and PR guide. The
+upstream records remain available in the pinned history. Verified that
+GitHub Issues and private vulnerability reporting are enabled. Added build
+and test entry points, dependency review guidance, reporting expectations
+and a conduct policy. Checked YAML, links and diff whitespace. These
+templates take effect on the default branch after promotion. Revert this
+commit to restore the prior repository guidance. Next update installation
+and compatibility evidence. Codex assisted with writing and checks.

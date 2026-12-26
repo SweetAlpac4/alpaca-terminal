@@ -1,0 +1,29 @@
+name: Reproducible bug
+description: Report a problem in Alpaca Terminal on Linux
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For security or privacy defects use [private reporting](https://github.com/SweetAlpac4/alpaca-terminal/security/advisories/new).
+        Use synthetic data. Remove names, paths, keys, tokens, command history and unrelated windows.
+  - type: textarea
+    id: platform
+    attributes:
+      label: Version and environment
+      description: Include the release or commit, install method, Linux version, desktop, display backend and shell. For rendering issues include GPU, driver and scale.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Minimal steps
+      description: Give a short sequence another person can run in a disposable profile.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual results
+      description: Include frequency and the last working version if known. Mention pinned Ghostty behavior if already tested.
+    validations:
+      required: true
