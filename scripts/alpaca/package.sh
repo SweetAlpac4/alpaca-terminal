@@ -64,7 +64,7 @@ mkdir "$app/share/ghostty/themes"
 cp scripts/alpaca/desktop.py docs/INSTALL.md "$app/"
 cp --parents vendor/glad/{src/*.c,include/*/*.h} docs/NOTICES.md "$notes/"
 cp /usr/share/common-licenses/{CC0-1.0,Apache-2.0,LGPL-2.1} "$notes/"
-cp docs/licenses/MIT-CMU.txt "$notes/licenses/"
+cp -R docs/licenses/. "$notes/licenses/"
 # Link only the standard library from the packaging toolchain. Include
 # its corresponding third-party inventory with the shipped executable.
 rustdocs="$(rustc --print sysroot)/share/doc/rust"

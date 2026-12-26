@@ -144,9 +144,46 @@ Only the byte-order mark, line endings and trailing whitespace were normalized.
 | Pomicons | pomicons.txt |
 | Powerline Extra Symbols and Powerline Symbols | powerline-extra.txt and powerline-symbols.txt |
 
-The [Nerd Fonts audit](https://github.com/ryanoasis/nerd-fonts/blob/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/license-audit.md)
-identifies additional sources. Review Devicons, Seti, Font Awesome Extension,
-Weather Icons, IEC symbols, [Font Logos](https://github.com/lukas-w/font-logos)
-and custom glyphs against the actual release. Keep applicable notices and
-respect third-party marks. This inventory is incomplete until that review
-is recorded. Repeat the binary inspection when inputs or build flags change.
+### Additional sources in Symbols Nerd Font 3.4.0
+
+The [versioned glyph audit](https://github.com/ryanoasis/nerd-fonts/blob/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/license-audit.md)
+is a starting point. Preserve these additional source notices in the same
+directory. The links identify the source of each notice. They do not
+imply that the patcher used the exact same commit of every component.
+
+| Notice file | Source |
+|---|---|
+| devicon.txt | [devicons/devicon](https://github.com/devicons/devicon/blob/6910f0503efdd315c8f9b858234310c06e04d9c0/LICENSE) |
+| devicons.txt | [vorillaz/devicons](https://github.com/vorillaz/devicons/blob/9a4bc2db2092a2754616432d2cac6ed70098fb07/LICENSE) |
+| seti-ui.txt | [jesseweed/seti-ui](https://github.com/jesseweed/seti-ui/blob/2d6c5e68b4ded73c92dac291845ee44e1182d511/LICENSE.md) |
+| font-awesome-extension.txt | [AndreLZGava/font-awesome-extension](https://github.com/AndreLZGava/font-awesome-extension/blob/09d80249058ee8018a45da30add4339289dbb466/LICENCE) |
+| unicode.txt | [jloughry/Unicode](https://github.com/jloughry/Unicode/blob/805536fb6f93604da985d80e0c6b099f98f8b4d9/LICENSE.txt) |
+| font-logos.txt | [Lukas-W/font-logos](https://github.com/Lukas-W/font-logos/blob/e92426e28ee5bbf4ca328b33e3a393b7a5045f01/LICENSE) |
+| hack.txt | [source-foundry/Hack](https://github.com/source-foundry/Hack/blob/b47d21f808fbf4784565feccde2213ef2af924b3/LICENSE.md) |
+
+The [Devicon inputs](https://github.com/ryanoasis/nerd-fonts/tree/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/src/glyphs/devicons)
+include a custom 2.16.0 build and older icons from Vorillaz. The
+[original-source inputs](https://github.com/ryanoasis/nerd-fonts/tree/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/src/svgs)
+combine modified Seti-UI and Nerd Fonts icons. The extra glyph source
+identifies Hack, Source Foundry and Bitstream.
+
+Font Awesome Extension by André Luiz Gava and the IEC symbol font by
+Joe Loughry have separate MIT notices. [Weather Icons](https://github.com/erikflowers/weather-icons/blob/bb80982bf1f43f2d57f9dd753e7413bf88beb9ed/README.md)
+credits Erik Flowers and Lukas Bischoff (v1 art). The font uses SIL OFL
+1.1, included in src/font/res/OFL.txt. Those three input font files
+matched the respective source repositories byte for byte. Font Logos
+1.3.0 credits Lukas W (2014–2024). Its project uses the Unlicense.
+Brand icons remain subject to their owners' marks.
+
+Keep the font copyright records, modifications and attribution links with
+the package. Review individual logo permissions, custom SVG provenance
+and any changes in the patcher's inputs before redistribution. An
+inventory alone cannot resolve third-party rights.
+
+### Embedded font checks
+
+The list in licenses/embedded-fonts.sha256 records a hash of each SFNT
+from its signature through the last referenced table, excluding external
+padding. It covers the six faces above in the verified Linux executable.
+A changed set requires inspection of the font inputs and associated
+notices. This check does not enumerate arbitrary compressed assets.

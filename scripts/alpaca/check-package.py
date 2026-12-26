@@ -3,7 +3,9 @@ import argparse
 import hashlib
 import os
 from pathlib import Path
+import re
 import shutil
+import struct
 import subprocess
 import sys
 import tarfile
@@ -13,6 +15,39 @@ import tempfile
 def require(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+def font_hashes(binary):
+    """Inventory uncompressed standalone SFNT files, independent of ELF offsets."""
+    data = binary.read_bytes()
+    found = []
+    for match in re.finditer(b"\x00\x01\x00\x00|OTTO", data):
+        start = match.start()
+        base = start + 12
+        if base > len(data):
+            continue
+        count, search, selector, shift = struct.unpack_from(">4H", data, start + 4)
+        if not 5 <= count <= 4095 or selector != count.bit_length() - 1:
+            continue
+        end = base + count * 16
+        if end > len(data) or search != 16 << selector or shift != count * 16 - search:
+            continue
+        tables = {tag: offset + size for tag, _, offset, size in
+                  struct.iter_unpack(">4sIII", data[base:end])}
+        if not {b"head", b"maxp", b"name", b"cmap"} <= tables.keys():
+            continue
+        last = start + max(tables.values())
+        require(last <= len(data), "truncated embedded font")
+        found.append(hashlib.sha256(data[start:last]).hexdigest())
+    return sorted(found)
+
+
+def verify_notices(notes, binary):
+    source = Path(__file__).resolve().parents[2] / "docs/licenses"
+    subprocess.run(["diff", "-qr", source, notes / "licenses"], check=True)
+    expected = (source / "embedded-fonts.sha256").read_text().splitlines()
+    require(expected and font_hashes(binary) == sorted(row.split()[0] for row in expected),
+            "embedded font inventory changed, review the sources and notices")
 
 
 def extract(archive, root, name):
@@ -45,6 +80,7 @@ def check(stage, home, rehearsal):
     subprocess.run(["sha256sum", "--quiet", "-c", "FILES.sha256"], cwd=prefix, check=True)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     app_revision = (notes / "ALPACA_COMMIT").read_text().strip()
+    verify_notices(notes, prefix / "bin/alpaca-terminal")
     mode = "rehearsal" if rehearsal else "release"
     build = (notes / "BUILD.txt").read_text().splitlines()
     require(f"packaging={revision}" in build and f"application={app_revision}" in build

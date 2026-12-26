@@ -635,3 +635,18 @@ Keep timing variability visible. Do not extrapolate to interactive
 performance. Hold release for attribution, historical review and a
 versioned rebuild. Revert this evidence commit to undo the records
 without changing the app. Codex assisted.
+
+### 2026-12-26 | Symbol font distribution review
+
+Integrated the evidence in #9 at `ea33c47eb` after checking 72 table
+cells and the archive, runtime and fault records. On
+`release/0.1.0-alpha.2`, supplemented seven Nerd Fonts notices with
+seven source-project notices. Recorded Weather Icons attribution and
+mapped the Hack source for extra glyphs. Check the six standalone
+SFNT spans and the checkout license directory during packaging.
+The retained `38ec65998` binary matched the inventory. A changed font
+byte and a missing notice failed separate negative controls.
+
+Keep logo permissions and custom SVG provenance under review.
+Reverting the inventory check requires equivalent release verification
+and retention of the notices. Codex assisted.
