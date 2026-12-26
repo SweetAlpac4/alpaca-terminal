@@ -91,3 +91,25 @@ Apache-2.0, LGPL-2.1 and KDE's [MIT-CMU text](https://github.com/KDE/plasma-wayl
 with the kde-output-order-v1.xml copyright. These additions are in the
 verified published NOTICES.tar.gz, including inside app.tar.gz. Preserve
 them when preparing future artifacts. The CI notices alone are incomplete.
+
+## Packaging after alpha.1
+
+The release script now carries forward the published MIT-CMU text, the
+glad sources and platform headers, CC0, Apache and LGPL texts. The Bash
+and Zsh integrations derived from Kitty retain their GPL-3.0-or-later
+headers. On 2026-12-21 Alpaca contributors changed the SSH helper in
+Bash, Zsh, Fish, Nushell and Elvish to invoke alpaca-terminal. The
+distributed scripts are checked against the supplied source, including
+hidden files. Keep GPL-3 alongside that source.
+
+The standalone MIT launcher uses the Rust standard library. Keep the
+matching toolchain's COPYRIGHT-library.html and licenses in NOTICES/rust,
+the crate and Python source, and the revision and hashes in BUILD.txt.
+The compiler and Cargo stay on the builder. Review the build's dependency
+inventory and the complete application source at ALPACA_COMMIT before
+redistribution. System libraries remain distribution dependencies.
+
+The Mayrell artwork was supplied by the project owner. Confirm the
+copyright holder, redistribution and modification terms for the reference
+image, icons, screenshots and embedded resources before release. The
+general code license alone does not document those rights.

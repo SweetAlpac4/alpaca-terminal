@@ -2,8 +2,8 @@
 
 Alpaca versions are independent of Ghostty. Choose MAJOR for breaking changes,
 MINOR for compatible functionality and PATCH for fixes. Use alpha for experiments,
-beta for feature-complete testing and rc for release candidates. The first
-planned tag is `v0.1.0-alpha.1`. Critical functional, security or data-loss
+beta for feature-complete testing and rc for release candidates. The published
+alpha.1 tag is immutable. The next planned experiment is 0.1.0-alpha.2. Critical functional, security or data-loss
 regressions block every milestone. Stop when a required check lacks evidence.
 
 ## Cumulative gates
@@ -60,7 +60,7 @@ regressions block every milestone. Stop when a required check lacks evidence.
 set -eu
 repo=SweetAlpac4/alpaca-terminal
 tag="v$(cat ALPACA_VERSION)"
-test "$tag" = v0.1.0-alpha.1  # Change only for the next approved milestone.
+test "$tag" = v0.1.0-alpha.2  # Only after explicit approval.
 test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
 test -z "$(git status --porcelain)"
 test -s "$NOTES"
@@ -80,16 +80,31 @@ Never move a published tag. Withdraw a faulty binary, document the incident
 and issue a corrected version after validation. Restore the prior private
 prefix and launcher to roll back. Ordinary pushes have no publishing rights.
 
-For the Linux alpha, unpack the successful CI artifact in a new directory.
-Verify SHA256SUMS before extracting its app.tar.gz and NOTICES.tar.gz.
-From the exact checkout run the following with a new STAGING path.
+## Stage an application archive
+
+Use a fresh, clean checkout at the exact tested revision on GNU/Linux
+x86-64. Verify the Actions artifact digest against the successful build
+run, extract the outer zip into CI_TREE and read APP_SHA and NOTICES_SHA
+from that verified manifest. Use a trusted Rust toolchain with Cargo and
+its matching standard library copyright and license files, GNU tar,
+coreutils, binutils, desktop-file-utils, Python 3.12+ and common-licenses.
+Record the toolchain, system package versions and build flags. The CI
+package job is a registration check. It publishes no release.
 
 ```sh
-scripts/alpaca/package.sh "$CI_TREE/app" "$CI_TREE/NOTICES" "$STAGING"
+set -eu
+scripts/alpaca/package.sh "$CI_TREE" "$APP_SHA" "$NOTICES_SHA" "$STAGING"
+python3 -B scripts/alpaca/check-package.py "$STAGING"
 ```
 
-Run the smoke, identity, input and launcher checks on a fresh extraction
-from STAGING. Check for missing runtime dependencies, verify supplied
-notices and provenance, and follow [the private install guide](INSTALL.md).
-Publish only the staged assets. Compare the downloaded draft files to
-the trusted local manifest, including the manifest itself, before publishing.
+Repeat in a second new directory and compare manifests. Inspect BUILD.txt,
+FILES.sha256, linked libraries, shell sources, fonts, artwork permissions
+and all licenses. Re-extract and repeat the full runtime, identity, input,
+launcher, fallback and rollback checks on the target. A matching digest
+checks integrity only. Authenticate the run and source independently.
+Verify the drafted files against the local checksums before publication.
+
+For development only, both scripts accept `--rehearse` for a verified
+ancestor with matching application sources. That archive carries a
+REHEARSAL file and both revisions. Never publish it or substitute its
+test results for release validation.

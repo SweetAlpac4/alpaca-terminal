@@ -454,3 +454,19 @@ All 80 injected failures recovered. Both helpers cross-removed the
 published alpha's registrations, refused edited links and passed upgrade
 and rollback between the verified alpha and cursor prefixes. Revert this
 commit to undo the checks. Next verify packaging and measure both paths.
+
+### Packaging the launcher
+
+On `feat/packaged-launcher`, tested the helper at `6617c6a34` against the
+verified `9515f5c20` runtime. Both helpers registered and removed the
+launcher on private Intel Wayland, XWayland and Xvfb. The six GTK launches
+resolved the expected application owner and resource directory. Each PTY
+child exited. No change to either installed terminal.
+
+Stage from authenticated archives, with a locked offline native build,
+Python recovery, matching Rust notices, package provenance, normalized
+archive metadata and fresh extraction checks. Linux CI must exercise the
+packaged helpers after the guarded app job. ShellCheck and syntax checks
+passed. Next run the labelled rehearsal and compare the artifacts and
+registration samples. Revert this packaging change to restore the prior
+Python-only staging process. No new release or CI pass is implied.
