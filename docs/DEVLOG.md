@@ -486,3 +486,20 @@ packaged helpers after the guarded app job. ShellCheck and syntax checks
 passed. Next run the labelled rehearsal and compare the artifacts and
 registration samples. Revert this packaging change to restore the prior
 Python-only staging process. No new release or CI pass is implied.
+
+## 2026-12-26 | Independent mascot
+
+On `feat/original-mascot` from `927182d30`, retired the previous reference,
+master and derivatives because redistribution rights were unconfirmed.
+The published alpha.1 and four retained app CI archives instead contained
+the older silhouette. Their ten installed and twelve embedded icons each
+matched the alpha source. The earlier launcher rehearsal used the retired
+icons. Do not distribute that build. No historical objects were rewritten.
+
+The new text-only master and two small pixel grids preserve the mint
+terminal frame. Reviewed the light and dark contact sheet, regenerated
+all eleven sizes, and checked the 18 hicolor and GTK paths. Require matching
+installed and embedded icons before upload and during packaging. The old
+binary fails the new check. Validate the rebuilt app on both backends.
+If this change fails, restore the independent alpha.1 silhouette and
+rebuild. Do not restore the retired design. Codex assisted.

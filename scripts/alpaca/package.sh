@@ -56,6 +56,8 @@ diff -qr src/shell-integration "$notes/shell-integration"
 while IFS= read -r -d '' script; do
     cmp "$script" "$notes/${script#"$app/share/ghostty/"}"
 done < <(find "$app/share/ghostty/shell-integration" -type f -print0)
+python3 -B scripts/alpaca/verify-icons.py "$app"
+cp --parents images/alpaca/README.md "$notes/"
 mkdir "$app/share/ghostty/themes"
 cp scripts/alpaca/desktop.py docs/INSTALL.md "$app/"
 cp --parents vendor/glad/{src/*.c,include/*/*.h} docs/NOTICES.md "$notes/"
