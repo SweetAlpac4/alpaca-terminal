@@ -1,0 +1,2 @@
+{"helper": "desktop.py", "id": "io.github.SweetAlpac4.AlpacaTerminal", "backend": "x11", "launch": "passed", "child_exit": "passed"}
+{"helper": "alpaca-launcher", "id": "io.github.SweetAlpac4.AlpacaTerminal", "backend": "x11", "launch": "passed", "child_exit": "passed"}

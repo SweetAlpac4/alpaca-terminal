@@ -20,7 +20,7 @@ pub const css_path = "src/apprt/gtk/css";
 /// If any size doesn't exist then it will be an error. We could
 /// infer this completely from available files but we wouldn't be
 /// able to error when they don't exist that way.
-pub const icon_sizes: []const comptime_int = &.{ 16, 32, 128, 256, 512, 1024 };
+pub const icon_sizes: []const comptime_int = &.{ 16, 24, 32, 48, 64, 128, 256, 512, 1024 };
 
 /// The oldest libadwaita Ghostty supports. Individual blueprints can
 /// require newer than this, never older, so the build checks the headers
@@ -147,7 +147,7 @@ pub fn main(init: std.process.Init) !void {
 }
 
 /// Generate the icon resources. This works by looking up all the icons
-/// specified by `icon_sizes` in `images/icons/`. They are asserted to exist
+/// specified by `icon_sizes` in `images/alpaca/`. They are asserted to exist
 /// by trying to access the file.
 fn genIcons(io: std.Io, writer: *std.Io.Writer) !void {
     try writer.print(

@@ -1,0 +1,9 @@
+[package]
+name = "alpaca-vt-harness"
+version = "0.1.0-dev"
+edition = "2021"
+rust-version = "1.82"
+publish = false
+license = "MIT"
+
+[dependencies]

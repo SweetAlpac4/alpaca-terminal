@@ -1,4 +1,4 @@
-# Alpaca Terminal architecture
+# ALpy architecture
 
 ## Phase 0 source audit
 
@@ -100,6 +100,11 @@ snapshot while holding the terminal lock. It ends the update after unlocking
 so further work such as resolving styles can overlap I/O. The I/O thread
 has a synchronized-output reset timer. Preserve this separation for programs
 that update the screen in batches.
+
+The renderer owns the cursor timer and evaluates eligibility on the
+viewport snapshot. Focused, visible cursors arm a 600 ms tick when the
+blink phase changes their appearance. Steady, hidden and IME preedit
+states allow a pending tick to expire without scheduling another.
 
 ### Fonts and glyphs
 
@@ -330,3 +335,57 @@ write callback returned all three expected cursor reports and the processing
 error flag remained clear. This demonstrates one usable C boundary and
 provides a regression fixture for a future Rust test. It does not validate
 the full ABI or provide a Linux application interface.
+
+## Offline Rust VT harness
+
+[The harness](tools/vt-harness/README.md) runs in its own process without
+a PTY, display, file export or network. The application has no dependency
+on Rust. The supported build is native x86-64 GNU/Linux, Zig 0.17.0
+release-fast, baseline CPU, default desktop VT features at Ghostty
+83fb95624 or the unchanged VT interface in Alpaca b7c6862cc.
+
+- build.rs checks the extracted headers against include/ghostty.
+  verify.py compares the sorted set of 211 ghostty_* exports and the
+  exact ghostty_type_json bytes to reviewed SHA-256 fingerprints. The
+  hashes cover a specific build configuration. They do not certify ABI
+  stability. A C fixture validates six signatures, the write callback,
+  enum widths, size and alignment, exercises a failing allocator, and
+  emits the Rust constants from the installed headers.
+- src/terminal.rs contains the unsafe boundary. One non-cloneable owner
+  holds a thread-confined opaque pointer and a separate stable reply
+  allocation. Construction checks the result and non-null handle before
+  registering userdata and the callback. Partial setup drops the owner.
+  Drop clears the callback and userdata before freeing the terminal,
+  retaining the context until free returns even on cleanup failure.
+- The option setter receives the callback address directly. This assumes
+  the pinned Linux function pointer representation. The synchronous
+  callback only copies into a 4 KiB buffer, without allocation, unwinding
+  or reentry. Rust lends the captured bytes until the next mutation.
+  The screen getters return copied u16 values. The bool flag is read into
+  one byte after each void VT write and resize. Other results preserve
+  numeric library errors. The tool rejects zero dimensions, more than
+  one million cells and oversized input or replies.
+- The fixture splits a UTF-8 code point, changes screens, checks cursor
+  restoration, resizes with a 9×18 pixel cell and records three replies.
+  CI checks fixed expectations and independently executes benchmarks/vt.py
+  through ctypes on the same library. This tests binding agreement on one
+  engine. It cannot substitute for independent engine tests, whole-screen
+  equivalence or GTK validation.
+
+## Per-user launcher registration
+
+Launcher registration is a separate process with no VT or GTK linkage.
+Both tools use the original desktop ID and absolute private-prefix paths.
+The ALpy template adds an `alpy` link alongside `alpaca-terminal`.
+Older templates own the original link only. Both commands resolve to
+the same native binary. Configuration and shell hooks retain their
+original paths.
+They lock managed directories and publish a complete, validated desktop
+file before creating links. Uninstall removes links first. A matching
+desktop entry allows either helper to repair a partial registration.
+Both reject mismatches. The Rust build uses the standard library plus
+Linux libc calls for directory locking, user identity and executability.
+New package staging builds the native helper offline and includes the
+Python fallback. The registration choice has no effect on interactive
+terminal performance. The first published alpha uses Python only.
+See [build and recovery](tools/launcher-registration/README.md).

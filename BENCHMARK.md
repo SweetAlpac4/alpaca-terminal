@@ -372,3 +372,408 @@ whether growth plateaus before drawing conclusions about leaks or parity.
 Different activity and unknown sampling conditions make this unsuitable
 for a regression or improvement claim. Keep the matched data above as the
 reference. Extended trials and retention diagnosis are beta requirements.
+
+## Interpreting the Rust harness
+
+The isolated fixture has no shipping CPU or memory measurements. The
+Rust and ctypes checks in [compatibility](COMPATIBILITY.md#developer-vt-checks-after-alpha)
+compare correctness only. The production experiment proposed in
+[the roadmap](ROADMAP.md#first-production-candidate) has its own
+installation workload. Do not use the terminal startup table to infer
+an installer speedup.
+
+## Launcher registration
+
+Twelve alternating pairs on the N100 used separate disposable homes on ext4.
+Both implementations used the same two verified alpha trees, one from the
+published archive and one from the alpha CI archive. The paths differed and
+the terminal binaries had the same hash. Python 3.14.4, Rust 1.99.1 and
+desktop-file-utils 0.28 ran with four CPUs. Available RAM stayed above
+2,388,192 KiB during the paired trials. There was no cold boot or cache flush.
+First use here means an empty registration profile.
+
+Wall and CPU times are medians in ms [minimum, maximum]. Replacement and
+rollback each include both the removal and installation invocation.
+
+| Phase | Python wall | Rust wall | Python CPU | Rust CPU |
+|---|---:|---:|---:|---:|
+| First install | 81.51 [69.34, 102.13] | 10.44 [7.97, 13.06] | 75.58 [64.26, 95.06] | 5.43 [3.55, 8.33] |
+| First removal | 70.39 [67.28, 86.30] | 3.85 [3.01, 5.36] | 66.81 [64.37, 81.08] | 1.69 [1.06, 3.00] |
+| Warm install | 76.37 [72.10, 88.20] | 10.66 [7.26, 19.54] | 70.62 [67.01, 81.68] | 6.04 [3.35, 9.94] |
+| Replacement | 152.61 [141.48, 163.75] | 15.04 [10.63, 19.57] | 143.04 [132.91, 154.41] | 8.10 [4.48, 11.16] |
+| Rollback | 145.92 [143.26, 169.23] | 15.41 [12.01, 19.21] | 137.29 [134.70, 156.87] | 8.12 [5.58, 11.18] |
+| Removal after rollback | 73.79 [66.24, 77.34] | 4.97 [3.44, 5.67] | 69.90 [63.16, 74.22] | 2.22 [1.48, 2.73] |
+
+CPU uses wait4 and includes the reaped desktop validator. The sampled
+helper-only warm-install peaks were 9,483.5 [9,470, 9,504] KiB PSS and
+8,748 [8,744, 8,776] KiB USS for Python. Rust recorded 520.5 [513, 541] KiB
+PSS and 508 [500, 528] KiB USS. All 192 invocations yielded at least one
+reading. Short memory peaks can fall between smaps_rollup reads.
+USS sums private pages. The validator's mappings are excluded.
+
+The stripped executable was 426,104 bytes or 205,450 bytes compressed with
+gzip level 9. The Python file was 6,842 bytes or 2,285 bytes compressed.
+The latter size excludes the interpreter. Rust ran with a validator-only
+PATH and uses libc, libgcc_s and the system loader. The published alpha.1 archive
+uses the Python helper by default. Both helpers completed every measured
+operation and all 80 injected interruption or error cases recovered. These
+measurements describe the optional registration process only.
+
+[Raw paired samples](benchmarks/n100-20261222/registration.jsonl)
+include artifact hashes, resource samples and per-process memory data.
+Reproduce with `python3 -B benchmarks/registration-timing.py RUST PREVIOUS CURRENT NEW_OUTPUT --work SCRATCH`.
+Put SCRATCH on the same filesystem for both candidates.
+
+## Day 3 session 2
+
+### Isolated cursor build
+
+The guarded build tested `9515f5c204bc08b719e96b064037dc8379ab8239`
+from develop `1c5641488`. The runtime executable SHA-256 is
+`b8aa2c9fac2159e1bc1700b65b1459a2fd155c12a45a05a25f31a5a269db583d`.
+The build includes cursor scheduling only. OpenGL texture reuse and the
+original [Day 3 evidence](https://github.com/SweetAlpac4/alpaca-terminal/blob/d401bf7db/BENCHMARK.md#day-3-runtime-lifecycle)
+are retained on the original performance branch.
+
+The renderer thread owns the libxev timer and both completion records.
+It arms the 600 ms interval after rendering an eligible viewport
+snapshot. A queued expiration checks visibility, focus and the last
+rendered state before changing phase. Only the render path arms the
+next expiration. When a mode or focus update restores eligibility,
+the renderer draws the visible phase and rearms. A reset of an active
+timer uses libxev's cancellation completion. Surface teardown joins
+the renderer before releasing its loop and timers.
+
+The N100 used the same private Intel Sway compositor and the existing
+scratch shader cache. Two alternating pairs on each backend measured
+three-second plateaus after checking real cursor pixels.
+
+| Backend and state | Develop dispatches | Cursor build dispatches | Develop renderer CPU ms | Cursor build renderer CPU ms |
+|---|---:|---:|---:|---:|
+| Wayland steady | 10 | 0 | 2.99 [2.56, 3.43] | 0 |
+| Wayland hidden | 10 | 0 | 2.71 [2.59, 2.82] | 0 |
+| XWayland steady | 10 | 0 | 3.48 [3.42, 3.54] | 0 |
+| XWayland hidden | 10 | 0 | 2.94 [2.83, 3.05] | 0 |
+
+Blinking and workspace restoration showed both cursor phases. The
+process continued to service unrelated work, including termios.
+Scheduler dispatches and renderer thread CPU time came from
+`/proc/PID/task/TID/schedstat`. Whole-process CPU ticks are reported
+separately and have 10 ms granularity.
+
+The earlier matched five-second trials on the same binaries measured
+16 [16, 18] Ghostty dispatches on Wayland and 17 [17, 19] on XWayland
+across steady and hidden samples. Those results provide historical
+context for the shorter standalone runs. [Wayland baseline](https://github.com/SweetAlpac4/alpaca-terminal/blob/d401bf7db/benchmarks/n100-20261223/cursor-wayland.jsonl)
+[XWayland baseline](https://github.com/SweetAlpac4/alpaca-terminal/blob/d401bf7db/benchmarks/n100-20261223/cursor-xwayland.jsonl)
+
+Two alternating pairs per backend verified PTY routing when a tab
+closed and split focus moved. Time from launching the local injector
+to the child reading one byte was 10.37 [4.27, 16.77] → 8.68
+[4.68, 16.31] ms on Wayland and 12.12 [7.04, 19.44] → 13.33
+[6.66, 24.94] ms on XWayland. Each binary contributed 32 keys per
+backend. These small samples include injector process startup and
+do not measure physical input-to-pixel latency.
+
+The initial PTY replay used 10.125 MiB of output per launch and eight
+alternating pairs per backend. The table covers seven warm pairs.
+Startup ends at the PTY child's ready response.
+
+| Backend and metric | Develop | Cursor build |
+|---|---:|---:|
+| Wayland startup ms | 368.69 [361.60, 380.34] | 367.74 [360.41, 384.76] |
+| Wayland output MiB/s | 57.68 [54.10, 64.76] | 55.62 [46.32, 67.09] |
+| Wayland idle PSS MiB | 74.97 [74.86, 75.06] | 71.65 [71.54, 71.73] |
+| XWayland startup ms | 440.15 [423.10, 453.96] | 445.18 [425.70, 464.98] |
+| XWayland output MiB/s | 58.39 [50.91, 64.52] | 61.08 [57.18, 66.47] |
+| XWayland idle PSS MiB | 75.36 [75.30, 75.49] | 72.04 [71.80, 72.14] |
+
+Paired bootstrap intervals crossed zero for both startup and output.
+The Wayland output interval was [−6.43, +2.67] MiB/s. The three-second
+whole-process idle medians were 0.33% of one core on Wayland and
+0.67% → 0.33% on XWayland. These intervals are too short to attribute a
+whole-process CPU change to cursor scheduling.
+
+To follow up the Wayland first-burst result, four alternating pairs
+each emitted six 10.125 MiB batches per launch. The median of the
+per-launch medians was 59.51 [56.89, 61.39] MiB/s on develop and
+60.15 [58.36, 61.53] MiB/s on the candidate. The paired median was
++0.64 MiB/s with a paired range of [−1.24, +2.84]. One late candidate
+batch dropped to 38.53 MiB/s during elevated system-wide I/O pressure.
+The sustained replay did not reproduce the first-burst slowdown.
+
+In three warm Wayland pairs with pinned Ghostty, startup medians were
+370.36 → 364.14 ms. First-burst output medians were
+60.37 → 56.48 MiB/s and paired differences ranged from −5.04 to
++1.65 MiB/s. Idle PSS was 71.46 → 71.65 MiB. The measurements establish
+neither a throughput advantage nor an overall RAM reduction against
+Ghostty. The observed scheduler savings apply to the renderer thread
+under the steady and hidden cursor workloads.
+
+Raw samples, binary hashes and commands are in the
+[session 2 evidence](benchmarks/n100-20261223-session2).
+
+### M2 promotion gate
+
+The exact clean artifact at `7d91a961c` passed export parity, file-limit
+failure cleanup, and FUSE error and cancellation cleanup. Wayland peak
+incremental PSS for compressed history was 47.09 → 0.37 MiB. The
+inherited slow-writer quit delay remained about 2.99 seconds on both
+builds. In the 16-pair resident series, median export time was
+78.88 → 82.33 ms and empirical p95 key delivery was
+95.41 → 114.10 ms. The paired bootstrap interval for the p95
+difference was [+1.69, +24.86] ms. At 16 pairs the empirical p95 is
+the largest observed sample. Resident-tail non-regression remains the
+promotion gate. [M2 report and raw evidence](https://github.com/SweetAlpac4/alpaca-terminal/blob/1127515da/docs/M2-PROMOTION.md)
+
+### Window retention follow-up
+
+The prior warm 50-cycle Wayland window runs retained 39.93 MiB on
+Ghostty and 36.70 MiB on develop. Secondary malloc-heap-layout
+mappings accounted for 30.67 and 27.45 MiB of that growth. The main
+heap accounted for another 9.53 and 9.46 MiB. Both builds had one
+fewer FD and two fewer threads than at their startup samples. Heap
+residency describes pages held by the allocator and can include
+live allocations as well as reusable capacity.
+
+Each new GTK toplevel owns a GDK surface and a GSK presentation
+renderer. A tab or split can reuse its window's presentation path.
+An Alpaca window disposes its template, config and tab bindings.
+Its finalize method releases the per-window Wayland decoration,
+blur and slide state. Unrealizing a terminal widget disconnects
+scale notifications and releases its GDK texture. Each terminal
+surface joins its renderer and I/O workers, releases graphics
+resources and its per-surface EGL context, and drops the shared
+font-grid reference. The app holds the shared device until app
+deinitialization. GTK and Mesa can retain internal heap capacity
+after the application-visible objects go away.
+
+A bounded native Wayland probe traced three window cycles and three tab
+cycles on each executable. Observed live application windows and
+terminal widgets returned to one each. Observed GDK toplevels, GSK
+renderers and public EGL contexts likewise returned to one each.
+Observed DMA-BUF texture counts returned to or below the startup count.
+Only the window workload constructed additional GDK toplevels and GSK
+renderers. In the window workload, 10-second retained PSS was 14.12 MiB
+on Ghostty and 12.85 MiB on develop. App-visible i915 system residency
+separately rose by 44.56 and 59.04 MiB. The short trace measures public
+object lifetimes and cannot account for every Mesa or GTK allocation
+or buffer reference. The longer mapping data and earlier arena
+experiment support allocator retention as a contributor. The trace
+does not identify a production ownership defect or a justified fix.
+Global arena caps, forced trimming and cleanup timers were excluded.
+
+## Packaged launcher rehearsal
+
+On 2026-12-26, the N100 ran Ubuntu 26.04.1, Python 3.14.4, Rust 1.99.1
+and desktop-file-utils 0.28 on local ext4. Each comparison alternated
+AB/BA over 12 pairs, with fresh HOME and XDG roots, no cache flush or
+CPU pinning. The release alpha.1 and verified cursor build were the two
+prefixes. The helper and runtime hashes are in the
+[raw samples](benchmarks/n100-20261226-launcher/pairs.jsonl).
+Values are medians [min–max]. Differences are Python minus Rust per
+pair. A positive time difference favors Rust.
+
+| Registration only | Python | Rust | Paired difference |
+|---|---:|---:|---:|
+| First wall ms | 102.66 [91.49–121.51] | 29.43 [26.46–33.11] | 74.16 [64.01–91.99] |
+| First CPU ms | 79.23 [67.45–91.63] | 6.22 [4.38–9.77] | 72.95 [62.84–85.33] |
+| First removal wall ms | 80.53 [72.68–90.09] | 14.20 [12.20–15.44] | 66.32 [60.48–75.50] |
+| First removal CPU ms | 67.98 [60.85–76.36] | 2.47 [1.22–3.42] | 65.63 [59.63–73.86] |
+| Warm wall ms | 99.62 [93.03–119.54] | 31.55 [28.18–32.64] | 67.91 [61.36–86.90] |
+| Warm CPU ms | 74.53 [69.87–92.05] | 7.90 [5.55–8.98] | 67.17 [60.98–85.16] |
+| Warm USS KiB | 8780.00 [8776.00–8792.00] | 512.00 [504.00–540.00] | 8268.00 [8236.00–8280.00] |
+| Warm PSS KiB | 9513.50 [9502.00–9536.00] | 525.00 [517.00–553.00] | 8988.50 [8955.00–9011.00] |
+| Replace wall ms | 177.11 [169.05–198.65] | 44.98 [42.37–47.73] | 132.30 [121.77–156.19] |
+| Replace CPU ms | 139.54 [134.39–161.53] | 10.34 [7.37–12.67] | 129.51 [123.69–154.16] |
+| Rollback wall ms | 181.70 [164.17–208.87] | 46.31 [43.08–53.51] | 137.28 [117.77–162.64] |
+| Rollback CPU ms | 143.94 [129.39–161.76] | 10.99 [8.12–14.97] | 134.04 [118.02–150.50] |
+| Final removal wall ms | 79.61 [74.06–85.61] | 14.89 [13.81–16.93] | 64.58 [58.80–70.56] |
+| Final removal CPU ms | 66.90 [62.04–73.22] | 2.76 [2.06–3.52] | 63.83 [58.92–70.50] |
+
+First means a new profile. Warm follows first removal. Replace and
+rollback each sum an uninstall and an install. CPU comes from wait4 and
+includes the validator. Peak sampled helper-only memory uses smaps_rollup
+and sums private pages for USS. All 192 operations yielded samples.
+Short peaks can be missed. The native binary adds 426,760 bytes
+(205,535 gzip level 9) alongside 7,010 bytes of Python (2,334 gzip).
+This excludes interpreter and license costs.
+
+Both paths were slower than the earlier pilot. A [same-session control](benchmarks/n100-20261226-launcher/control.jsonl)
+compared each helper against its pre-change build from c377e4b69 using
+the same two prefixes and 12 alternating pairs per language. Warm Rust
+measured 29.24 → 29.73 ms and Python 100.43 → 98.72 ms. The older
+helpers also showed higher wall times than in December 22's runs.
+The cause of that shift remains open. Cross-session results alone
+cannot attribute it to the new checks.
+
+### Fresh local installation
+
+This [separate trial](benchmarks/n100-20261226-launcher/timed.jsonl)
+used the same 22,819,318-byte [rehearsal archive](benchmarks/n100-20261226-launcher/SHA256SUMS)
+for both helpers. Time starts with reading and hashing the app archive
+and ends when registration returns. It includes tar extraction and
+checking the internal file manifest. Download, optional external notices,
+directory setup, starting the terminal and cleanup are excluded.
+Blocking waits avoid timeout polling in the timed section. Totals are
+measured for each operation and need not equal the sum of the medians.
+
+| Wall time in ms | Python | Rust | Paired difference |
+|---|---:|---:|---:|
+| Archive digest | 13.92 [12.46–19.61] | 13.47 [12.51–19.10] | 0.44 [-5.08–6.30] |
+| Extraction | 185.80 [175.62–196.88] | 180.03 [166.62–194.03] | 4.13 [-9.60–22.73] |
+| File checks | 30.88 [28.77–32.73] | 29.71 [28.52–32.88] | 1.08 [-1.49–4.17] |
+| Registration | 95.46 [88.06–116.05] | 30.76 [27.38–31.98] | 64.80 [59.09–85.76] |
+| Local total | 325.64 [312.05–347.33] | 257.63 [239.63–271.68] | 72.79 [55.28–87.96] |
+
+The measured local difference applies to this archive and host. No
+terminal startup, rendering, overall memory or download benefit follows.
+
+Reproduce from the repository root using verified inputs. Put OUT on a
+local ext4 volume, use a new empty directory and supply the expected
+digest independently. CURRENT is the extracted app directory. PREVIOUS
+is an intact alpha.1 prefix. Run without other workloads.
+
+```sh
+set -eu
+python3 -B benchmarks/registration-timing.py "$CURRENT/alpaca-launcher" "$PREVIOUS" "$CURRENT" "$OUT/pairs.jsonl" --work "$OUT"
+python3 -B benchmarks/registration-install.py "$ARCHIVE" "$APP_SHA" "$OUT/timed.jsonl"
+python3 -B benchmarks/registration-failures.py "$CURRENT/alpaca-launcher" --legacy "$PREVIOUS/desktop.py"
+```
+
+## ALpy registration and local installation
+
+On 2026-12-26 the N100 ran the [tested PR 6 tree](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51940842669)
+at merge revision `1d6d7fd39` with the same source tree as `5bfa3aebb`.
+The development package retains the previous version string. These
+[local hashes](benchmarks/n100-20261226-launcher/alpy/SHA256SUMS) describe
+test files only. Two local stages from the same CI inputs and Rust 1.99.1
+matched byte for byte. The independent GitHub packaging job produced
+different archives. Reproducibility across builders is unproven.
+
+Used Python 3.14.4 and the packaged native helper on Ubuntu 26.04.1
+x86-64, ext4 and desktop-file-utils 0.28. The Python script in the
+checkout matched the packaged bytes. Two distinct extractions of the
+same ALpy archive keep the two-link layout constant for both directions
+of the prefix switch. Separate acceptance tests switch from alpha.1.
+Run the reproduction commands above with two fresh ALpy paths for
+the timing trial. Use the real alpha.1 script for the legacy check.
+
+Both trials alternated Python-first and Rust-first for 12 pairs in
+temporary profiles. Each measured operation had an independent
+postcondition check outside the interval. No cache flush or CPU pinning.
+The [registration samples](benchmarks/n100-20261226-launcher/alpy/pairs.jsonl)
+use the wait4 and smaps method above. All 192 operations yielded memory
+samples. First means an empty profile, warm follows first removal.
+Replacement and rollback each include removal and registration.
+Values are medians [min–max]. Differences are paired Python minus Rust.
+
+| Registration | Python | Rust | Paired difference |
+|---|---:|---:|---:|
+| First wall ms | 118.45 [99.67–152.72] | 42.20 [35.19–47.84] | 76.48 [64.48–110.83] |
+| First CPU ms | 81.99 [69.43–116.84] | 6.74 [4.70–11.08] | 75.67 [64.73–106.79] |
+| First removal wall ms | 101.57 [81.71–134.07] | 21.10 [19.29–24.07] | 80.75 [60.28–111.19] |
+| First removal CPU ms | 79.95 [63.07–91.69] | 2.63 [1.54–3.27] | 77.89 [60.46–89.24] |
+| Warm wall ms | 110.75 [106.25–161.37] | 39.60 [35.40–51.21] | 70.66 [58.05–123.76] |
+| Warm CPU ms | 79.35 [74.14–95.11] | 8.90 [5.67–11.34] | 69.72 [63.59–86.21] |
+| Warm USS KiB | 8792.00 [8788.00–8796.00] | 516.00 [508.00–524.00] | 8276.00 [8264.00–8284.00] |
+| Warm PSS KiB | 9622.50 [9529.00–9640.00] | 528.50 [520.00–537.00] | 9096.50 [9000.00–9120.00] |
+| Replace wall ms | 211.06 [189.19–306.20] | 61.25 [56.19–64.03] | 150.51 [130.60–242.17] |
+| Replace CPU ms | 157.85 [137.51–173.86] | 10.81 [5.55–13.55] | 146.73 [128.21–162.23] |
+| Rollback wall ms | 213.58 [198.54–440.99] | 60.31 [55.04–64.80] | 152.41 [137.07–384.85] |
+| Rollback CPU ms | 161.58 [144.61–177.51] | 10.92 [6.26–14.12] | 149.27 [132.93–170.09] |
+| Final removal wall ms | 93.53 [85.07–151.63] | 21.74 [20.89–40.17] | 69.14 [57.70–130.06] |
+| Final removal CPU ms | 71.33 [66.39–80.90] | 2.87 [1.93–3.40] | 68.65 [63.00–78.18] |
+
+The [separate installation trial](benchmarks/n100-20261226-launcher/alpy/timed.jsonl)
+starts with SHA-256 verification of the same 24,524,457-byte local archive
+and ends at registration. It includes extraction and file checks, excludes
+download, terminal startup, profile creation and cleanup, and uses
+blocking waits. Phase medians are independent.
+
+| Local wall time in ms | Python | Rust | Paired difference |
+|---|---:|---:|---:|
+| Archive digest | 14.04 [13.46–20.59] | 14.73 [14.01–20.23] | -0.99 [-5.59–5.68] |
+| Extraction | 188.39 [183.53–213.61] | 184.92 [180.78–187.77] | 4.49 [-1.20–29.54] |
+| File checks | 32.06 [30.92–36.81] | 32.62 [31.38–35.91] | -0.52 [-3.49–2.34] |
+| Registration | 108.85 [97.79–125.61] | 39.12 [37.44–40.30] | 69.42 [57.49–88.17] |
+| Local total | 342.79 [325.75–389.67] | 272.29 [265.43–277.85] | 74.02 [54.39–115.63] |
+
+The packaged native helper added 429,432 bytes (207,066 at gzip level 9).
+Python recovery used 7,462 bytes (2,481 compressed). Neither figure
+includes notices or an interpreter. Both paths took longer here than
+in the earlier single-command trial. Each new registration publishes and
+syncs another link. The trials also differ in load and prefix contents.
+Do not attribute the whole difference between sessions to that extra
+operation. The paired results support a faster registration choice on
+this machine. They cannot establish a download, startup or terminal
+throughput benefit.
+
+## Integrated development build at 38ec65998
+
+[Linux run 51944232583](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51944232583)
+built this exact commit. Staging the authenticated inputs twice with
+Rust 1.99.1 yielded the same [checksums](benchmarks/n100-20261226-launcher/develop/SHA256SUMS)
+on the N100. The binary and both helpers matched the earlier PR 6
+files byte for byte. The new 24,536,144-byte archive includes the
+expanded notices and guide. The independent hosted staging check
+passed with different checksums. No public package was produced.
+
+Using the same procedures, [12 alternating registration pairs](benchmarks/n100-20261226-launcher/develop/pairs.jsonl)
+and a [separate 12-pair archive trial](benchmarks/n100-20261226-launcher/develop/timed.jsonl)
+produced the following medians [min–max]. Each switch uses two real
+extractions of the same archive. The Python and Rust paths run against
+the same files. Missing and edited links fail the correctness checks
+outside the measured interval. The last column is the distribution of
+paired differences.
+
+| Registration | Python | Rust | Python minus Rust |
+|---|---:|---:|---:|
+| First wall ms | 82.88 [73.91–96.98] | 10.77 [9.10–16.18] | 69.55 [64.09–81.91] |
+| First CPU ms | 74.90 [66.64–84.24] | 5.01 [3.29–9.39] | 68.54 [62.28–76.54] |
+| First removal wall ms | 71.47 [65.76–88.81] | 5.22 [4.12–6.90] | 66.60 [60.27–83.80] |
+| First removal CPU ms | 66.72 [61.69–83.85] | 1.91 [1.15–3.19] | 64.99 [59.88–82.40] |
+| Warm wall ms | 80.87 [69.98–98.89] | 12.68 [9.04–24.90] | 68.96 [52.98–79.39] |
+| Warm CPU ms | 74.25 [63.40–91.71] | 6.94 [3.53–12.10] | 68.12 [56.03–82.13] |
+| Warm USS KiB | 8786.00 [8776.00–8800.00] | 516.00 [504.00–520.00] | 8270.00 [8260.00–8284.00] |
+| Warm PSS KiB | 9620.50 [9603.00–9639.00] | 528.00 [516.00–532.00] | 9091.50 [9072.00–9118.00] |
+| Replace wall ms | 157.14 [143.01–167.37] | 17.19 [13.46–22.45] | 141.51 [123.40–152.59] |
+| Replace CPU ms | 145.86 [132.05–154.98] | 8.28 [4.92–10.53] | 138.28 [121.85–149.18] |
+| Rollback wall ms | 156.96 [141.07–164.35] | 18.99 [14.44–26.77] | 134.73 [121.56–148.44] |
+| Rollback CPU ms | 145.18 [130.23–151.43] | 9.81 [5.83–13.50] | 133.44 [120.03–145.48] |
+| Final removal wall ms | 74.69 [66.94–103.69] | 5.49 [4.37–7.47] | 69.35 [61.93–97.92] |
+| Final removal CPU ms | 70.02 [63.08–91.36] | 2.11 [1.30–3.42] | 68.15 [61.36–89.05] |
+
+| Local wall time in ms | Python | Rust | Python minus Rust |
+|---|---:|---:|---:|
+| Archive digest | 14.53 [13.91–16.35] | 14.58 [13.75–15.75] | 0.10 [-1.51–1.56] |
+| Extraction | 186.73 [180.36–199.37] | 187.16 [182.84–191.46] | -0.13 [-6.24–11.96] |
+| File checks | 32.60 [31.30–38.47] | 33.66 [31.22–36.35] | -1.22 [-4.13–6.12] |
+| Registration | 77.78 [70.43–88.82] | 13.85 [10.82–234.49] | 63.34 [-164.06–74.91] |
+| Local total | 312.18 [302.75–332.64] | 251.34 [241.33–467.15] | 66.11 [-164.40–81.10] |
+
+The warm medians differ substantially across sessions with identical
+executables. Median warm wall time minus process-tree CPU time fell
+from 31.76 to 6.99 ms for Python and from 30.73 to 6.07 ms for Rust.
+One-minute load averages also differed, with medians of 1.78 and 1.21.
+These observations do not isolate a cause. Both sessions show a similar
+median paired difference in warm wall time, 70.66 and 68.96 ms.
+
+In pair 10 of the integrated archive trial the native helper ran first
+and registration took 234.49 ms. This made that complete local install
+slower than its Python partner. The observation remains in the sample.
+
+A [24-pair follow-up](benchmarks/n100-20261226-launcher/develop/repeat.jsonl)
+used the same archive and timing script with `--pairs 24` after runtime
+testing completed. The delay did not recur. Each native registration
+finished in 10.99–15.62 ms. All 24 native totals were below their Python
+partners. The cause of the earlier delay remains unknown. These two
+sets are kept separate.
+
+| Follow-up wall ms | Python | Rust | Python minus Rust |
+|---|---:|---:|---:|
+| Archive digest | 14.53 [13.39–15.90] | 14.31 [13.62–15.53] | 0.31 [-1.27–1.95] |
+| Extraction | 185.46 [180.96–195.10] | 186.14 [181.51–193.18] | -1.69 [-8.35–10.48] |
+| File checks | 32.67 [30.43–35.89] | 33.05 [31.23–38.07] | -0.09 [-5.06–2.10] |
+| Registration | 75.24 [69.41–82.22] | 14.22 [10.99–15.62] | 61.08 [55.13–68.72] |
+| Local total | 310.09 [298.01–317.45] | 247.88 [242.46–254.41] | 61.38 [51.96–71.54] |

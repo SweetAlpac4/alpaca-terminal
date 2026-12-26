@@ -11,7 +11,8 @@ repeat Alpaca checks with the revised config guidance. LazyVim was tested
 only against this follow-up and the reference. The paired tests used neither
 the installed Ghostty nor the user's profiles. Temporary HOME and XDG directories protect real settings.
 
-For newer coverage, see the [Session 02 results](#session-02-on-intel-graphics).
+For newer coverage, see [Session 02](#session-02-on-intel-graphics) and
+[the isolated cursor build](#day-3-session-2).
 The tables below preserve the initial probes and their scope.
 
 ## Desktop and terminal
@@ -181,6 +182,27 @@ benchmarks/headless.sh wayland python3 -B benchmarks/workflows.py "$base" "$app"
   --panel "$SONORA_PANEL" --sonora "$SONORA_MODULE_DIR" --codex "$CODEX_BIN"
 ```
 
+## Day 3 session 2
+
+The isolated cursor build at `9515f5c204bc08b719e96b064037dc8379ab8239`
+passed 39 focused engine tests and five matching SDK tests. A private
+bus confirmed two independent terminal owners and configuration
+isolation with pinned Ghostty. The Xvfb input suite passed keyboard,
+mouse, selection and clipboard round trips.
+
+| Area | Verified behavior |
+|---|---|
+| Native Wayland and XWayland | Both cursor phases restored after hide/show and workspace switching. The alternate screen showed a blinking underline, the inactive tab hid its cursor, and split focus routed key events to the expected PTY. Closing the tab, split and final surface reaped their children. |
+| GTK preedit | XWayland Unicode entry displayed preedit, committed λ and resumed both blink phases with the cursor mode held constant through commit. Wayland Compose displayed preedit and committed é. The Wayland fixture can leave a steady outline after commit on the baseline, which bounds its immediate rearm coverage. |
+| Kitty graphics | Native pixel checks passed on both backends for transparency, replacement, red/green animation and deletion. Pinfetch preview produced 1,610 matching red and green spans on Xvfb. |
+| Unicode, Nerd Font, emoji and ligatures | Glyph rasters matched pinned Ghostty on Xvfb. The selection check copied all 160 lines. |
+| Zsh, Powerlevel10k, tmux, Neovim and Fastfetch | Isolated prompt hooks, terminfo, tmux child and Fastfetch modules passed. LazyVim 15.15.0 displayed the UI, Unicode fixture and true colour with its minimal profile. |
+| Yazi, Sonora and Codex CLI | With isolated profiles on Wayland, Yazi navigated and returned the expected directory, Sonora redrew and quit, and Codex onboarding responded to input and exited. Live Spotify, authenticated Codex and personal plugins remain outside the fixture. |
+
+The [raw evidence](benchmarks/n100-20261223-session2) contains the run
+results. The M2 export branch has its own
+[compatibility and promotion report](https://github.com/SweetAlpac4/alpaca-terminal/blob/1127515da/docs/M2-PROMOTION.md).
+
 ## Manual acceptance checklist
 
 Use a disposable desktop login and both verified private trees with matched
@@ -222,3 +244,146 @@ records, during a session when the wrapper itself was edited. The shorter
 fixed-wrapper rerun returned zero. No application failure or lost PTY was
 observed in the completed records. The cause remains unresolved. Treat it
 as a noncritical test limitation and repeat the longer batch for beta.
+
+## Alpha runtime checks
+
+The private runtime at b7c6862cc reported 0.1.0-alpha.1 and Ghostty
+1.4.0. Dynamic dependencies resolved on the N100. Xvfb probes confirmed
+two independent bus owners, config isolation, key, mouse, clipboard,
+420 cyan and 882 red and green spans, alternate restoration and injected
+Zsh hooks. The private launcher switched from the development prefix
+to the alpha and back, refused collisions and retained settings.
+Private Wayland and XWayland each passed a single Intel Kitty animation,
+replacement, delete and tab/split cycle with three child hangups.
+The final package contained the same runtime files. No new performance
+campaign or blanket physical desktop sign-off. See [published files](docs/DEVLOG.md#2026-12-21--session-03--alpha-published).
+
+## Developer VT checks after alpha
+
+The [Rust fixture](tools/vt-harness/README.md) and Python ctypes probe
+agreed on the reference and candidate libraries. The zero-based cursor
+was [43,0] on primary, [4,3] on alternate, [43,0] after restore and
+[11,1] at 32×24. Replies were ESC[1;44R, ESC[4;5R and ESC[2;12R.
+Neither set the processing-error flag. The allocation denial fixture,
+invalid sizes, malformed UTF-8, embedded NUL, callback limit, independent
+handles, repeated teardown, changed header and stdin limit were exercised.
+No leak was reported in local LeakSanitizer runs of the five Rust tests
+on both libraries. Coverage excludes allocator paths outside those tests,
+full cell and attribute comparisons and the terminal process itself.
+
+## Owner report on the published alpha
+
+The owner uses 0.1.0-alpha.1 as a daily driver and reports that it feels
+the same as Ghostty, with no issues that interfere with daily work.
+This is manual user feedback. The unchecked compatibility rows remain open.
+
+## Transactional launcher pilot
+
+The updated Python and native Rust helpers installed and removed each
+other's entries and the original alpha layout in temporary homes. They
+passed 80 injected SIGKILL and EIO cases, concurrent install tests, missing
+icon and validator checks, read-only directories, stale and modified file
+refusals and symlink conflicts. [Real desktop ID launches](benchmarks/n100-20261222)
+through GTK passed on private Wayland and Xvfb. Both opened the verified
+alpha executable under the Alpaca bus name, used its resource prefix,
+and exited with their test PTY. Physical menu appearance and display
+integration in a dedicated login remain on the manual checklist.
+
+The follow-up Intel run used both verified binaries with the existing
+private compositor harness. Two AB/BA pairs per backend exercised Kitty
+pixels, replacement, animation and deletion, and one tab/split cycle
+per launch. Each solid frame produced 1,890 matching spans per color on
+Wayland and 1,815 on XWayland. All 24 recorded PTY children were gone at
+recheck and both wrappers returned zero. These short trials supplement
+the earlier alpha evidence. Physical display and long-session coverage
+remain open. [Raw reports](benchmarks/n100-20261222).
+
+## Packaged registration rehearsal on 2026-12-26
+
+The [raw evidence](benchmarks/n100-20261226-launcher) uses packaging
+`24484467c` with the previously verified `9515f5c20` app. These checks are
+limited to Ubuntu 26.04.1 x86-64 on Intel N100. They do not qualify a new
+release revision.
+
+| Surface | Observation | Remaining coverage |
+|---|---|---|
+| Staged files | Two identical archive pairs. Fresh extraction, inner hashes, notice equality, launcher with validator-only PATH and both cross-removals passed. Wrong digest and revision rejected. | Exact candidate provenance and distribution review |
+| Installer | Both paths passed clean install, upgrade, rollback, uninstall, edited target and foreign file refusal, missing dependencies, symlinks, read-only and competing installs. All 80 injected failures recovered. Verified alpha.1 interoperability. | Power loss, hostile concurrent editors and network filesystems |
+| Xvfb | Separate D-Bus owners and configuration, PTY exit, 882 red and 882 green Kitty spans, keyboard, mouse, selection copy/paste, matching glyph and ligature rasters, Zsh, Powerlevel10k, terminfo, tmux child, Neovim and Fastfetch passed. | Physical input, layout and font variety |
+| Private Intel Wayland and XWayland | Both helpers opened the registered app and reaped the child. The separate opacity runs on the same executable matched 7f7f7f and passed Kitty replacement, animation and deletion. All 24 recorded children were absent afterwards. | Physical desktop session and menu appearance |
+| Tab and split focus | XWayland completed. Wayland timed out on the second candidate's restored tab input once. The full unchanged retry passed. | Investigate intermittent key delivery before drawing a regression conclusion |
+
+### ALpy two-command layout
+
+[Local fault counts](benchmarks/n100-20261226-launcher/faults-alpy.jsonl)
+and [launcher CI](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51940842666)
+at `5bfa3aebb` cover both templates. In temporary homes the helpers
+recovered 80 single-link and 96 two-link injected failures. A changed or
+unrelated `alpy` target blocks the new installation. Removing the earlier
+registration preserves an unrelated `alpy` command. These fixtures are
+distinct from application, icon and archive verification.
+
+### Extracted ALpy preview
+
+The [Linux workflow](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51940842669)
+on head `5bfa3aebb` built merge revision `1d6d7fd39`. Both trees have
+the same Git tree ID. The Ubuntu builder reported 14,886 MiB available
+before the native build. The VT and C suite passed 3,715 tests, skipped
+37 and failed none. GTK smoke, identity, input, Rust VT checks, icons
+and the separate package job passed. The optional SDK-only job did
+not run. These checks cover the development tree, which retains the
+alpha.1 version string.
+
+Two stages from the authenticated [inputs](benchmarks/n100-20261226-launcher/alpy/inputs.json)
+matched on the N100. Verified both manifests, the installed and embedded
+18-icon sets, all six embedded font faces against the published alpha,
+hidden shell files and notice copies. The extracted app resolved its
+libraries on Ubuntu 26.04.1. The combined binary predates the expanded
+glyph notices and the updated install guide. Do not distribute that
+staging archive. The Linux workflow's packaging job and local packaging
+used separate builder environments and produced different checksums.
+
+| N100 isolated test | Result |
+|---|---|
+| Registration | Both helpers installed, replaced, rolled back to alpha.1 and removed registrations. Verified the package with a validator-only PATH and cross-removal. The [176 injected failures](benchmarks/n100-20261226-launcher/alpy/faults.jsonl) recovered. |
+| Private Xvfb | Both commands returned the same version. The pinned upstream and the new app held separate D-Bus names and settings. The original config remained intact. Kitty rendered 882 red and 882 green spans. Mouse, keyboard, selection, clipboard, glyph and ligature checks passed. |
+| Shell applications | Zsh hooks, Powerlevel10k, terminfo, Git, tmux child exit, Neovim and Fastfetch passed in a disposable profile. |
+| Menu on Intel Wayland and XWayland | Both Python and Rust activated the correct desktop owner and resources in a private Sway session. The child and terminal exited on both backends. |
+
+### Integrated build on 2026-12-26
+
+The [full Linux job](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51944232583)
+and [launcher job](https://github.com/SweetAlpac4/alpaca-terminal/actions/runs/51944232576)
+passed at `38ec65998fbd5d30030211f4c7746c820e8c8af5`. The VT and C
+suite reported 3,715 passed, 37 skipped and zero failures. Five Rust
+tests passed. Verified the [downloaded inputs](benchmarks/n100-20261226-launcher/develop/inputs.json)
+against the Actions artifact ID, digest, source markers and checksums.
+Repeated staging on the N100. The packaged app and helper bytes matched
+the preview above. The expanded glyph licenses, install guide, hidden
+shell sources and both notice copies matched the intended files. The six
+recognized embedded font spans matched the original alpha.1. Tested
+menu and command ownership, alpha.1 switching, rollback, fallback and
+[176 injected recoveries](benchmarks/n100-20261226-launcher/develop/faults.jsonl).
+The checker also rejected a changed digest, altered alias, hard link,
+duplicate member, setuid file and parent traversal before extraction.
+
+The [isolated Xvfb probes](benchmarks/n100-20261226-launcher/develop/xvfb.jsonl)
+passed for independent owners, config, PTY, keyboard, mouse, clipboard,
+Kitty, Unicode, ligatures, Zsh, Powerlevel10k and tmux. The [menu launches](benchmarks/n100-20261226-launcher/develop/menu.jsonl)
+passed with both helpers on Xvfb, Wayland and XWayland.
+
+Two trials per binary and backend ran on private Intel Sway sessions.
+Both ALpy and the pinned Ghostty rendered 7f7f7f for the opacity probe,
+replaced, animated and deleted Kitty images, and reaped all 24 tracked
+PTY children across both backends. Separate cursor, tab, split and input
+probes completed on both backends. Process IDs were converted to counts
+and machine-specific timestamps were removed from the graphics records.
+
+| Private backend | Pixel and lifecycle probes | Focus probes |
+|---|---|---|
+| Wayland | [Results](benchmarks/n100-20261226-launcher/develop/native-wayland.jsonl) | [Results](benchmarks/n100-20261226-launcher/develop/focus-wayland.jsonl) |
+| XWayland | [Results](benchmarks/n100-20261226-launcher/develop/native-x11.jsonl) | [Results](benchmarks/n100-20261226-launcher/develop/focus-x11.jsonl) |
+
+Physical display sessions and other GPUs remain untested here. This
+integration still has the old version string. Historical artwork rights
+and full glyph attribution remain open. These are development results.

@@ -35,11 +35,11 @@ pub fn run(alloc: Allocator) !u8 {
     var stdout_writer = std.Io.File.stdout().writer(global.io(), &buffer);
     const stdout = &stdout_writer.interface;
     try stdout.writeAll(
-        \\Usage: alpaca-terminal [+action] [options]
+        \\Usage: alpy [+action] [options]
         \\
-        \\Run Alpaca Terminal or a specific helper action.
+        \\Run ALpy or a specific helper action.
         \\
-        \\If no `+action` is specified, run Alpaca Terminal.
+        \\If no `+action` is specified, run ALpy.
         \\All configuration keys are available as command line options.
         \\To specify a configuration key, use the `--<key>=<value>` syntax
         \\where key and value are the same format you'd put into a configuration
@@ -51,7 +51,7 @@ pub fn run(alloc: Allocator) !u8 {
         \\
         \\A special command line argument `-e <command>` can be used to run
         \\the specific command inside the terminal emulator. For example,
-        \\`alpaca-terminal -e top` will run the `top` command inside the terminal.
+        \\`alpy -e top` will run the `top` command inside the terminal.
         \\
         \\On macOS, launching the terminal emulator from the CLI is not
         \\supported and only actions are supported. Use `open -na Ghostty.app`

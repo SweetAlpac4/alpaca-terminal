@@ -1,0 +1,6 @@
+{"helper": "python", "action": "install", "injected": {"SIGKILL": 16, "EIO": 15}}
+{"helper": "python", "action": "uninstall", "injected": {"SIGKILL": 5, "EIO": 4}}
+{"helper": "python", "alpha_interop": "passed"}
+{"helper": "rust", "action": "install", "injected": {"SIGKILL": 16, "EIO": 15}}
+{"helper": "rust", "action": "uninstall", "injected": {"SIGKILL": 5, "EIO": 4}}
+{"helper": "rust", "alpha_interop": "passed"}

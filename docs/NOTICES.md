@@ -1,6 +1,6 @@
 # Attribution and distribution inventory
 
-Alpaca Terminal is derived from [Ghostty](https://github.com/ghostty-org/ghostty)
+ALpy (Alpaca Terminal) is derived from [Ghostty](https://github.com/ghostty-org/ghostty)
 at commit `83fb95624b0439ee660c2679b43b38c8b63769cd`. The root MIT license
 retains the original copyright notice for Mitchell Hashimoto and Ghostty
 contributors. Alpaca's project additions are MIT licensed except where an
@@ -9,7 +9,7 @@ existing component carries other terms. Keep the source headers with copies.
 | Component | Notice to retain |
 |---|---|
 | Terminal, GTK code and bundled upstream sources | LICENSE and individual source notices |
-| Zsh integration, derived from Kitty | Headers in src/shell-integration/zsh/.zshenv and ghostty-integration, GPL v3 or later |
+| Bash and Zsh integrations derived from Kitty | Headers in bash/ghostty.bash, zsh/.zshenv and zsh/ghostty-integration under src/shell-integration, GPL v3 or later |
 | Nautilus extension, adapted from WezTerm | Header in dist/linux/ghostty_nautilus.py, copyright 2022 Sebastian Wiesner, GPL v2 or later |
 | Font and glyph resources | [font inventory](../src/font/res/README.md), OFL, MIT and BSD-2-Clause texts as applicable, embedded font notices and vendor/nerd-fonts/LICENSE |
 | Development tools | pkg/afl++/LICENSE and relevant package-level notices |
@@ -48,13 +48,13 @@ Prefer an application-only release. Stage a new private tree without SDK
 headers, libraries, builder-specific pkg-config files or Ghostty
 completions. Keep the runtime resources, terminfo, shell integration and
 launcher assets together. Recheck the final tree, startup, activation,
-rollback and checksums. This selection has not been packaged or tested.
+rollback and checksums. The later alpha payload review follows below.
 
 ## Linux alpha payload
 
 scripts/alpaca/package.sh selects the binary, private shell integration,
-terminfo, translations, icons and Alpaca desktop metadata. The launcher
-only registers a link and desktop file. It leaves services private.
+terminfo, translations, icons and desktop metadata. Registration adds
+a desktop file and command links. It leaves services private.
 Do not publish the CI development tree. Exclude the VT SDK, pkg-config,
 completions, editor and file manager extensions. Exclude the third-party
 theme pack because the [collection license](https://github.com/mbadolato/iTerm2-Color-Schemes/blob/86a776d947b6f0c95d35005cb67f3cea435362fc/LICENSE)
@@ -68,7 +68,7 @@ some build-only inputs.
 - z2d carries MPL 2.0 terms. Its source is supplied in z2d-source. The
   Zig runtime, LLVM C++ runtime and unwind notices are in zig. The
   protocol XML includes its original notices. Keep the corresponding
-  source of the Zsh integration in shell-integration alongside GPL-3.
+  source of the Bash and Zsh integrations in shell-integration alongside GPL-3.
 - Check the fetched Zig modules including libxev, uucode, zig-wayland,
   zigimg, vaxis and zf and native inputs including Dear ImGui, glslang,
   SPIRV-Cross, Highway, Oniguruma, Wuffs and compression libraries against
@@ -83,3 +83,70 @@ some build-only inputs.
   [simdutf](https://github.com/simdutf/simdutf/tree/v9.0.0).
   The vendored simdutf header identifies 9.0.0 despite the older wrapper
   version. System libraries are supplied by the distribution.
+
+For v0.1.0-alpha.1 the staging review added ALPACA-NOTICES.md with the
+2026-12-21 SSH command change and Bash/Zsh GPL source locations, the four
+vendor/glad source and platform files with original notices, CC0-1.0,
+Apache-2.0, LGPL-2.1 and KDE's [MIT-CMU text](https://github.com/KDE/plasma-wayland-protocols/blob/master/LICENSES/MIT-CMU.txt)
+with the kde-output-order-v1.xml copyright. These additions are in the
+verified published NOTICES.tar.gz, including inside app.tar.gz. Preserve
+them when preparing future artifacts. The CI notices alone are incomplete.
+
+## Packaging after alpha.1
+
+The release script now carries forward the published MIT-CMU text, the
+glad sources and platform headers, CC0, Apache and LGPL texts. The Bash
+and Zsh integrations derived from Kitty retain their GPL-3.0-or-later
+headers. On 2026-12-21 Alpaca contributors changed the SSH helper in
+Bash, Zsh, Fish, Nushell and Elvish to invoke alpaca-terminal. The
+distributed scripts are checked against the supplied source, including
+hidden files. Keep GPL-3 alongside that source.
+
+The standalone MIT launcher uses the Rust standard library. Keep the
+matching toolchain's COPYRIGHT-library.html and licenses in NOTICES/rust,
+the crate and Python source, and the revision and hashes in BUILD.txt.
+The compiler and Cargo stay on the builder. Review the build's dependency
+inventory and the complete application source at ALPACA_COMMIT before
+redistribution. System libraries remain distribution dependencies.
+
+The current [alpaca mascot](../images/alpaca/README.md) was created
+independently using text-only image generation and dedicated small
+pixel grids. Include its provenance in NOTICES. Retired development
+artwork lacks confirmed redistribution rights. Do not redistribute those
+trees or binaries. The published alpha.1 uses an earlier silhouette.
+Review historical branches separately. Replacing current files leaves
+prior Git objects intact.
+
+## Embedded faces and symbol sources
+
+The released Linux alpha.1 executable contains six recognizable standalone
+OpenType faces. The JetBrains Mono Project Authors supply regular, italic
+and an additional static regular face at version 2.304. Google supplies
+Noto Color Emoji 2.051 and Noto Emoji Regular 3.005. Keep the embedded
+notices, the JetBrains Mono package's OFL and the OFL text from src/font/res.
+Test resources in that directory have a larger inventory.
+
+The sixth face, Symbols Nerd Font 3.4.0, credits Ryan McIntyre (2016).
+It combines and remaps glyphs from multiple sources. The font has no
+name-table license field. Keep the package's MIT text and the vendor
+inventory. Also retain the individual notices under
+`licenses/nerd-fonts-3.4.0/` in the packaged NOTICES directory.
+They come from [the glyph sources for 3.4.0](https://github.com/ryanoasis/nerd-fonts/tree/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/src/glyphs).
+Each filename uses the source directory with a .txt extension.
+Only the byte-order mark, line endings and trailing whitespace were normalized.
+
+| Input to the symbol font | Included notice |
+|---|---|
+| [Microsoft Codicons](https://github.com/microsoft/vscode-codicons) | codicons.txt, CC BY 4.0 |
+| [Font Awesome Free by Fonticons](https://fontawesome.com/license/free) | font-awesome.txt, including the distinctions between icons, fonts and code |
+| Pictogrammers Material Design Icons | materialdesign.txt and Apache-2.0 |
+| GitHub Octicons | octicons.txt |
+| Pomicons | pomicons.txt |
+| Powerline Extra Symbols and Powerline Symbols | powerline-extra.txt and powerline-symbols.txt |
+
+The [Nerd Fonts audit](https://github.com/ryanoasis/nerd-fonts/blob/fa7b859994228a9c8759f99c55a8d31ee92a1b5e/license-audit.md)
+identifies additional sources. Review Devicons, Seti, Font Awesome Extension,
+Weather Icons, IEC symbols, [Font Logos](https://github.com/lukas-w/font-logos)
+and custom glyphs against the actual release. Keep applicable notices and
+respect third-party marks. This inventory is incomplete until that review
+is recorded. Repeat the binary inspection when inputs or build flags change.

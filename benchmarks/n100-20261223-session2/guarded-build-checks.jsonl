@@ -1,0 +1,4 @@
+{"binary": "alpaca-terminal", "exit_status": 0, "spans": {"primary": {"cyan": 420, "red": 0, "green": 0}, "kitty": {"cyan": 0, "red": 882, "green": 882}, "restored": {"cyan": 420, "red": 0, "green": 0}}}
+{"app_id": "io.github.SweetAlpac4.AlpacaTerminal", "independent_owners": 1, "config": "isolated"}
+{"binary": "alpaca-terminal", "mouse": "\u001b[<0;15;7M\u001b[<0;15;7m", "key": "\u001b[97u", "selection_copy_paste": true}
+{"sha256": "5c9a4603095970b8ed615c0372c441c427f0eb2e70073f9011e8f2d88078a920", "state": {"alternate": [4, 3], "primary": [43, 0], "processing_error": false, "replies": "\u001b[1;44R\u001b[4;5R\u001b[2;12R", "resized": [11, 1], "restored": [43, 0], "size": [32, 24]}}

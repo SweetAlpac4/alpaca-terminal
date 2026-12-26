@@ -46,3 +46,10 @@ No web runtimes, speculative rewrites, background services or gratuitous depende
   and procedures when relevant. Distinguish planned, tested and shipped work.
 - Upstream contributor policies are archived in docs for reference when
   working with Ghostty. Follow this repository's CONTRIBUTING.md here.
+
+## Developer VT tool
+
+Use scripts/alpaca/rust-vt.sh with a verified matching private SDK for
+tools/vt-harness changes. The [tool guide](tools/vt-harness/README.md)
+covers CI reuse and ABI review. Keep Rust out of the shipping terminal
+unless a separate migration clears its evidence gate.

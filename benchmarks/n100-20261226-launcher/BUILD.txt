@@ -1,0 +1,17 @@
+mode=rehearsal
+application=9515f5c204bc08b719e96b064037dc8379ab8239
+packaging=24484467cec7b1dc9101d463738c19644b3719c3
+upstream=83fb95624b0439ee660c2679b43b38c8b63769cd
+input_app_sha256=5905a986d241da64ffe44d005203c88fa3a08e61f7f5a13cd0b1be63a065d9ca
+input_notices_sha256=e1a5bd7e684ec26a5170ae35db8ec99ea9f724c03dee5cd2a9ee3035749f3072
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+cargo 1.99.1 (5f94df478 2026-08-27)
+b8aa2c9fac2159e1bc1700b65b1459a2fd155c12a45a05a25f31a5a269db583d  bin/alpaca-terminal
+dc980b1cd28ef547b3c5cabe0ebcb5f9796ffa22ce73d4bee3d456bb5caa9727  alpaca-launcher
+a3acfc2b4f6588b3bc60f8116b638a68b757913ca11de9a3d0b1bcc262a86387  desktop.py

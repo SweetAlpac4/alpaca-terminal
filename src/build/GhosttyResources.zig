@@ -246,7 +246,7 @@ fn addLinuxAppResources(
     // Background:
     // https://developer.gnome.org/documentation/guidelines/maintainer/integrating.html
 
-    const name = b.fmt("Alpaca Terminal{s}", .{
+    const name = b.fmt("ALpy{s}", .{
         switch (cfg.optimize) {
             .debug, .safe => " (Debug)",
             .fast, .small => "",
@@ -374,52 +374,23 @@ fn addLinuxAppResources(
         "share/nautilus-python/extensions/alpaca_terminal.py",
     ).step);
 
-    // Various icons that our application can use, including the icon
-    // that will be used for the desktop.
-    try steps.append(b.allocator, &b.addInstallFile(
-        b.path("images/alpaca/16.png"),
-        "share/icons/hicolor/16x16/apps/io.github.SweetAlpac4.AlpacaTerminal.png",
-    ).step);
-    try steps.append(b.allocator, &b.addInstallFile(
-        b.path("images/alpaca/32.png"),
-        "share/icons/hicolor/32x32/apps/io.github.SweetAlpac4.AlpacaTerminal.png",
-    ).step);
-    try steps.append(b.allocator, &b.addInstallFile(
-        b.path("images/alpaca/128.png"),
-        "share/icons/hicolor/128x128/apps/io.github.SweetAlpac4.AlpacaTerminal.png",
-    ).step);
-    try steps.append(b.allocator, &b.addInstallFile(
-        b.path("images/alpaca/256.png"),
-        "share/icons/hicolor/256x256/apps/io.github.SweetAlpac4.AlpacaTerminal.png",
-    ).step);
-    try steps.append(b.allocator, &b.addInstallFile(
-        b.path("images/alpaca/512.png"),
-        "share/icons/hicolor/512x512/apps/io.github.SweetAlpac4.AlpacaTerminal.png",
-    ).step);
-    // Flatpaks only support icons up to 512x512.
-    if (!cfg.flatpak) {
-        try steps.append(b.allocator, &b.addInstallFile(
-            b.path("images/alpaca/1024.png"),
-            "share/icons/hicolor/1024x1024/apps/io.github.SweetAlpac4.AlpacaTerminal.png",
-        ).step);
+    // Install matching native and HiDPI app icons in the hicolor theme.
+    const icon_id = "io.github.SweetAlpac4.AlpacaTerminal";
+    for ([_]usize{ 16, 24, 32, 48, 64, 128, 256, 512, 1024 }) |size| {
+        for ([_]usize{ 1, 2 }) |scale| {
+            const pixels = size * scale;
+            // Flatpaks support icon files up to 512x512.
+            if (cfg.flatpak and pixels > 512) continue;
+            const resolution = if (scale == 1)
+                b.fmt("{d}x{d}", .{ size, size })
+            else
+                b.fmt("{d}x{d}@{d}", .{ size, size, scale });
+            try steps.append(b.allocator, &b.addInstallFile(
+                b.path(b.fmt("images/alpaca/{d}.png", .{pixels})),
+                b.fmt("share/icons/hicolor/{s}/apps/{s}.png", .{ resolution, icon_id }),
+            ).step);
+        }
     }
-
-    try steps.append(b.allocator, &b.addInstallFile(
-        b.path("images/alpaca/32.png"),
-        "share/icons/hicolor/16x16@2/apps/io.github.SweetAlpac4.AlpacaTerminal.png",
-    ).step);
-    try steps.append(b.allocator, &b.addInstallFile(
-        b.path("images/alpaca/64.png"),
-        "share/icons/hicolor/32x32@2/apps/io.github.SweetAlpac4.AlpacaTerminal.png",
-    ).step);
-    try steps.append(b.allocator, &b.addInstallFile(
-        b.path("images/alpaca/256.png"),
-        "share/icons/hicolor/128x128@2/apps/io.github.SweetAlpac4.AlpacaTerminal.png",
-    ).step);
-    try steps.append(b.allocator, &b.addInstallFile(
-        b.path("images/alpaca/512.png"),
-        "share/icons/hicolor/256x256@2/apps/io.github.SweetAlpac4.AlpacaTerminal.png",
-    ).step);
 }
 
 pub fn install(self: *const GhosttyResources) void {

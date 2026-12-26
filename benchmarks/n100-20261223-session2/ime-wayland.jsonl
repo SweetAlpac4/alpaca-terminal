@@ -1,0 +1,20 @@
+{"pair": 1, "label": "reference", "event": "binary", "sha256": "8979e6ba4fe3fc08be5641eed01610f74480a895fb1b629a3782bf9192e90ee5", "backend": "wayland"}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "initial", "observed": [false, true]}
+{"pair": 1, "label": "reference", "event": "ime", "preedit_visible": true, "committed": "\u00e9"}
+{"pair": 1, "label": "reference", "event": "pixels", "phase": "cursor_after_commit", "observed": [true]}
+{"pair": 1, "label": "reference", "event": "exit", "children": 1}
+{"pair": 1, "label": "candidate", "event": "binary", "sha256": "b8aa2c9fac2159e1bc1700b65b1459a2fd155c12a45a05a25f31a5a269db583d", "backend": "wayland"}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "initial", "observed": [false, true]}
+{"pair": 1, "label": "candidate", "event": "ime", "preedit_visible": true, "committed": "\u00e9"}
+{"pair": 1, "label": "candidate", "event": "pixels", "phase": "cursor_after_commit", "observed": [true]}
+{"pair": 1, "label": "candidate", "event": "exit", "children": 1}
+{"pair": 2, "label": "candidate", "event": "binary", "sha256": "b8aa2c9fac2159e1bc1700b65b1459a2fd155c12a45a05a25f31a5a269db583d", "backend": "wayland"}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "initial", "observed": [false, true]}
+{"pair": 2, "label": "candidate", "event": "ime", "preedit_visible": true, "committed": "\u00e9"}
+{"pair": 2, "label": "candidate", "event": "pixels", "phase": "cursor_after_commit", "observed": [true]}
+{"pair": 2, "label": "candidate", "event": "exit", "children": 1}
+{"pair": 2, "label": "reference", "event": "binary", "sha256": "8979e6ba4fe3fc08be5641eed01610f74480a895fb1b629a3782bf9192e90ee5", "backend": "wayland"}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "initial", "observed": [false, true]}
+{"pair": 2, "label": "reference", "event": "ime", "preedit_visible": true, "committed": "\u00e9"}
+{"pair": 2, "label": "reference", "event": "pixels", "phase": "cursor_after_commit", "observed": [true]}
+{"pair": 2, "label": "reference", "event": "exit", "children": 1}

@@ -32,7 +32,7 @@ pub fn run(alloc: Allocator) !u8 {
             .{commit_hash},
         );
     };
-    try stdout.print("Alpaca Terminal {s}\n\n", .{build_config.version_string});
+    try stdout.print("ALpy {s}\n\n", .{build_config.version_string});
     if (tty) try stdout.print("\x1b]8;;\x1b\\", .{});
 
     try stdout.print("Ghostty base {s}\n", .{build_config.upstream_version});
