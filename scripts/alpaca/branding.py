@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mask the supplied logo and generate Linux icons and a visual proof."""
+"""Build Linux icon sizes and a visual proof from the independent alpaca master."""
 import argparse
 from pathlib import Path
 
@@ -10,70 +10,79 @@ ASSETS = ROOT / "images/alpaca"
 SIZES = (16, 24, 32, 48, 64, 96, 128, 256, 512, 1024, 2048)
 
 
-def master(reference):
-    # Only the rim meets this mint threshold. The left/right rim crossings
-    # on each scanline define the opaque silhouette, including its interior.
-    mask = Image.new("L", reference.size)
-    draw = ImageDraw.Draw(mask)
-    pixels = reference.load()
-    for y in range(reference.height):
-        rim = []
-        for x in range(reference.width):
-            r, g, b, _ = pixels[x, y]
-            if mint(r, g, b):
-                rim.append(x)
-        if rim:
-            draw.line((rim[0], y, rim[-1], y), fill=255)
-    side = max(reference.size)
-    result = Image.new("RGBA", (side, side))
-    result.paste(reference, ((side - reference.width) // 2, (side - reference.height) // 2), mask)
-    return result
-
-
-def mint(r, g, b):
-    return g > 140 and g > r + 35 and b > r + 20
+# Small-size glyphs have dedicated pixel grids. At desktop menu scale
+# simple downsampling can lose the prompt, eye highlights or ear gaps.
+PALETTE = {".": "#00000000", "#": "#191b24", "m": "#56edc1",
+           "g": "#9da1b1", "s": "#c5c8d4", "w": "#f7f7fc"}
+GLYPHS = {
+    16: """
+......##...##...
+.#####ww###ww##.
+#mmmmmwsmmmwsmm#
+#m####sw#w#sw#m#
+#m#####wwwww##m#
+#mm###wwwwwww#m#
+#m#m##sswwsss#m#
+#mm###w#www#w#m#
+#m##m#www#www#m#
+#m####sswwwss#m#
+#m###wwsssswwwm#
+#m##wwwwwwwwwsm#
+#m##sswwsswwsgm#
+#m###ggssggss#m#
+#mmmmmmmmmmmmmm#
+.##############.
+""",
+    24: """
+.........##......##.....
+........#ww#....#ww#....
+.#######wwww####wwww###.
+#mmmmmmmwgswmmmmwsgwmmm#
+#m######wgsw####wsgw##m#
+#m######sww#wwww#wws##m#
+#m#######wwwwwwwwww###m#
+#m######wwwwwwwwwwww##m#
+#m#m###wwwwwwwwwwwwww#m#
+#m##m###sswwsswwsssss#m#
+#m###m##swwwwwwwwwwss#m#
+#m##m##sw##wwwwww##ws#m#
+#m#m###sw##wwwwww##ws#m#
+#m###mmswwww#ww#wwwws#m#
+#m######wwwww##wwwww##m#
+#m#####sswwww##wwwwss#m#
+#m######sswwwwwwwwss##m#
+#m#####wwwsssssssswww#m#
+#m####wwwwwwwsswwwwwwsm#
+#m###sswwwwwwwwwwwsssgm#
+#m###gsssswwsswwssggggm#
+#m####################m#
+#mmmmmmmmmmmmmmmmmmmmmm#
+.######################.
+""",
+}
 
 
 def rasterize(logo, size):
-    icon = logo.resize((size, size), Image.Resampling.NEAREST)
-    if size > 32:
+    if size in GLYPHS:
+        rows = GLYPHS[size].strip().splitlines()
+        if len(rows) != size or any(len(row) != size for row in rows):
+            raise ValueError(f"Invalid {size}px grid")
+        icon = Image.new("RGBA", (size, size))
+        draw = ImageDraw.Draw(icon)
+        for y, row in enumerate(rows):
+            for x, color in enumerate(row):
+                draw.point((x, y), fill=PALETTE[color])
         return icon
-
-    # At small sizes the narrow rim can fall between sampling centers.
-    # Retain source rim color where it covers enough of an opaque pixel.
-    rim = logo.copy()
-    alpha = Image.new("L", logo.size)
-    alpha.putdata([a if mint(r, g, b) else 0
-                   for r, g, b, a in logo.get_flattened_data()])
-    rim.putalpha(alpha)
-    coverage = rim.resize(icon.size, Image.Resampling.BOX)
-    # Source crop around the pale prompt, in the square master's coordinates.
-    prompt = Image.new("RGBA", logo.size)
-    bounds = (145, 160, 320, 285)
-    prompt.paste(logo.crop(bounds), bounds[:2])
-    prompt.putalpha(Image.frombytes("L", logo.size, bytes(
-        a if min(r, g, b) > 220 else 0 for r, g, b, a in prompt.get_flattened_data()
-    )))
-    prompt = prompt.resize(icon.size, Image.Resampling.BOX)
-    for y in range(size):
-        for x in range(size):
-            pixel = coverage.getpixel((x, y))
-            if pixel[3] >= 56 and icon.getpixel((x, y))[3]:
-                icon.putpixel((x, y), (*pixel[:3], 255))
-            pale = prompt.getpixel((x, y))
-            if pale[3] >= 44:
-                icon.putpixel((x, y), (*pale[:3], 255))
-    return icon
+    return logo.resize((size, size), Image.Resampling.NEAREST)
 
 
-def sheet(reference, logo, icons):
+def sheet(logo, icons):
     canvas = Image.new("RGBA", (1040, 715), "#eef1f4")
     draw = ImageDraw.Draw(canvas)
     font = ImageFont.load_default(size=15)
-    for x, caption, source in ((32, "Owner reference", reference), (409, "Transparent master", logo)):
+    for x, caption, source in ((32, "Pixel grid (24 px)", icons[24]), (409, "Transparent master", logo)):
         draw.text((x, 18), caption, font=font, fill="#18222d")
-        preview = source.copy()
-        preview.thumbnail((320, 320), Image.Resampling.NEAREST)
+        preview = source.resize((320, 320), Image.Resampling.NEAREST)
         if source is logo:
             for y in range(20):
                 for i in range(20):
@@ -105,11 +114,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    reference = Image.open(ASSETS / "reference.png").convert("RGBA")
-    logo = master(reference)
+    logo = Image.open(ASSETS / "master.png").convert("RGBA")
     icons = {size: rasterize(logo, size) for size in SIZES}
-    generated = {"master.png": logo, **{f"{size}.png": icon for size, icon in icons.items()},
-                 "contact-sheet.png": sheet(reference, logo, icons)}
+    generated = {**{f"{size}.png": icon for size, icon in icons.items()},
+                 "contact-sheet.png": sheet(logo, icons)}
     for name, image in generated.items():
         path = ASSETS / name
         if args.check:
