@@ -1,8 +1,9 @@
 name: Launcher registration
 on:
   push:
-    branches: [develop, 'feat/launcher-registration']
+    branches: [develop, 'feat/launcher-registration', 'release/**']
     paths:
+      - 'ALPACA_VERSION'
       - 'scripts/alpaca/desktop.py'
       - 'tools/launcher-registration/**'
       - 'benchmarks/registration*.py'

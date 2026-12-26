@@ -188,3 +188,6 @@ jobs:
             "$(awk '$2 == "NOTICES.tar.gz" {print $1}' "$input/SHA256SUMS")" "$stage"
           python3 -B scripts/alpaca/check-package.py "$stage"
           cat "$stage/SHA256SUMS"
+          tar -xOf "$stage/NOTICES.tar.gz" NOTICES/BUILD.txt
+          tar -xOf "$stage/app.tar.gz" app/FILES.sha256 | sha256sum
+          dpkg-query -W tar gzip coreutils binutils base-files

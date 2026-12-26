@@ -34,7 +34,9 @@ def run(binary, upstream, home):
     check(short.samefile(binary), "command alias does not resolve to the same executable")
     versions = [subprocess.check_output([exe, "+version"], cwd=home, env=env)
                 for exe in (short, binary)]
-    check(versions[0].startswith(b"ALpy ") and versions[0] == versions[1], "command versions")
+    version = (Path(__file__).resolve().parents[2] / "ALPACA_VERSION").read_bytes().strip()
+    check(versions[0] == versions[1] and versions[0].splitlines()[0] == b"ALpy " + version,
+          "command versions must match the checkout")
     for path in (desktop, share / "dbus-1/services" / (APP_ID + ".service"),
                  share / "systemd/user" / ("app-" + APP_ID + ".service")):
         text = path.read_text()

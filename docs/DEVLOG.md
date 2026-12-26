@@ -650,3 +650,16 @@ byte and a missing notice failed separate negative controls.
 Keep logo permissions and custom SVG provenance under review.
 Reverting the inventory check requires equivalent release verification
 and retention of the notices. Codex assisted.
+
+### 2026-12-26 | Version and provenance gates
+
+On `release/0.1.0-alpha.2` at packaging parent `a5cdfd583`, the local
+rehearsal from the verified `38ec65998` inputs passed the new font and
+notice checks and both cross-removals. The Xvfb identity test now
+requires both names to print the version in ALPACA_VERSION. The retained
+binary passed against its own version. Check launcher recovery on a
+release version push and log the hosted packaging toolchain, manifest
+digest and executable hashes for comparison. Actionlint passed.
+Revert these workflow and test changes together to restore previous CI.
+Keep independent exact-version verification before any release.
+Codex assisted.
