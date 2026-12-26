@@ -62,20 +62,34 @@ def resources(pid):
                                          "drm-shared-system0")} for d in clients.values()])
 
 
-def wait_for(proc, test):
+def wait_for(proc, test, description="condition"):
     deadline = time.monotonic() + 10
     while time.monotonic() < deadline and proc.poll() is None:
         value = test()
         if value:
             return value
         time.sleep(.08)
-    raise RuntimeError(f"condition failed, exit={proc.poll()}")
+    raise RuntimeError(f"{description} failed, exit={proc.poll()}")
 
 
 def frame():
     header, rgb = run("grim", "-t", "ppm", "-").split(b"\n255\n", 1)
     check(header.startswith(b"P6\n") and len(rgb) == 1280 * 800 * 3, "unexpected frame")
     return rgb
+
+
+def opacity_sample(proc):
+    # headless.sh uses a white desktop. The shell can signal readiness
+    # before the compositor has presented the first terminal frame.
+    def visible_center():
+        center = (400 * 1280 + 640) * 3
+        shade = frame()[center:center + 3]
+        if shade != b"\xff\xff\xff":
+            return shade
+
+    shade = wait_for(proc, visible_center, "opacity (waiting for non-white center)")
+    check(len(set(shade)) == 1 and 120 <= shade[0] <= 135, f"opacity {shade.hex()}")
+    return shade.hex()
 
 
 def graphics(proc, home, emit):
@@ -93,11 +107,7 @@ def graphics(proc, home, emit):
 
     wait_for(proc, (home / "ready").exists)
     time.sleep(.5)
-    rgb = frame()
-    center = (400 * 1280 + 640) * 3
-    shade = rgb[center:center + 3]
-    check(len(set(shade)) == 1 and 120 <= shade[0] <= 135, f"opacity {shade.hex()}")
-    emit("opacity", center=shade.hex(), **resources(proc.pid))
+    emit("opacity", center=opacity_sample(proc), **resources(proc.pid))
     red, green = [True, False], [False, True]
     with (home / "fifo").open("r+b", buffering=0) as out:
         out.write(image(b"T,c=12,r=6", b"\xff\0\0"))
