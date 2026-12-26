@@ -8,7 +8,8 @@ ALpy is a native Linux terminal built on [Ghostty 1.4.0](https://github.com/ghos
 
 The published [0.1.0-alpha.1](https://github.com/SweetAlpac4/alpaca-terminal/releases/tag/v0.1.0-alpha.1)
 is named **Alpaca Terminal**. The shorter name, `alpy` command, new icon
-and precompiled registration helper are under review for the next alpha.
+and precompiled registration helper are under review for **0.1.0-alpha.2**.
+There is no alpha.2 download yet.
 
 [Install and roll back](docs/INSTALL.md) · [Compatibility](COMPATIBILITY.md) · [Build](docs/BUILD.md) · [Report a bug](https://github.com/SweetAlpac4/alpaca-terminal/issues/new/choose)
 
@@ -52,10 +53,18 @@ Stop on any error. Never overlay a system directory or an existing
 prefix. For optional menu registration install desktop-file-utils.
 Alpha.1 uses `python3 "$prefix/desktop.py" install "$prefix"`.
 
-### ALpy packages under review
+### Register a verified alpha.2 review package
 
-In a **verified new package**, start `"$prefix/bin/alpy"` or register
-the menu and both commands with `"$prefix/alpaca-launcher" install "$prefix"`.
+If you have a review archive, follow the [verification and extraction steps](docs/INSTALL.md#verify-and-extract)
+in a fresh directory. Set `prefix` to its absolute installation path.
+Confirm the expected version, then register the menu and both commands.
+
+```sh
+"$prefix/bin/alpy" +version
+"$prefix/alpaca-launcher" install "$prefix"
+```
+
+For recovery use `python3 "$prefix/desktop.py" install "$prefix"` instead.
 The native helper runs once. It requires neither Rust nor Cargo. Python
 remains a recovery option. These commands require the new files and
 will not work with the alpha.1 download.
@@ -93,11 +102,11 @@ upstream build. The VT engine, PTY, font stack, GTK frontend and OpenGL
 renderer stay native. Rust is used for a standalone launcher helper and
 an [offline VT checker](tools/vt-harness/README.md).
 
-On an Intel N100, 12 alternating pairs of the two-command preview
-measured **39.60 ms** median warm registration with Rust and **110.75 ms**
+On an Intel N100, 12 alternating pairs at `38ec65998` measured
+**12.68 ms** median warm registration with Rust and **80.87 ms**
 with Python. This one-time setup change adds a 429 KB executable before
-compression. It has no effect on shell or rendering speed.
-[See the samples, ranges and separate local extraction trial](BENCHMARK.md#alpy-registration-and-local-installation).
+compression. These measurements cover launcher setup only.
+[See the samples, ranges and separate local extraction trial](BENCHMARK.md#integrated-development-build-at-38ec65998).
 
 The [cursor experiment](BENCHMARK.md#isolated-cursor-build) avoided
 unnecessary renderer wakeups for steady and hidden cursors. Whole-process

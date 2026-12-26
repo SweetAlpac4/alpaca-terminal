@@ -1,8 +1,8 @@
 # Install ALpy for one user
 
 The [published v0.1.0-alpha.1](https://github.com/SweetAlpac4/alpaca-terminal/releases/tag/v0.1.0-alpha.1)
-is called Alpaca Terminal. It runs from its own directory. Its optional menu helper is Python. The
-next package under review includes a precompiled Rust helper and Python
+is called Alpaca Terminal. It runs from its own directory. Its optional
+menu helper uses Python. The unpublished 0.1.0-alpha.2 candidate includes a precompiled Rust helper and Python
 recovery. Neither package requires a compiler, Cargo, Zig, a system
 service or sudo. Keep a working terminal available during upgrades.
 
@@ -39,8 +39,9 @@ sha256sum -c SHA256SUMS
 version=0.1.0-alpha.1
 ```
 
-For a later verified package, use **its** release version and trusted
-manifest digest instead. Choose a new, permanent path without spaces.
+For the alpha.2 review package, use the same checks with its independently
+obtained manifest digest and set `version=0.1.0-alpha.2`. The alpha.1 digest
+and version above apply only to the published release. Choose a new, permanent path without spaces.
 Check that your home and installation parent are yours and resolve to
 a private location. Never overlay /usr, /usr/local, ~/.local or a Ghostty
 tree. Do not merge the app's share directory into XDG_DATA_DIRS.

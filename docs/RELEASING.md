@@ -3,7 +3,7 @@
 Alpaca versions are independent of Ghostty. Choose MAJOR for breaking changes,
 MINOR for compatible functionality and PATCH for fixes. Use alpha for experiments,
 beta for feature-complete testing and rc for release candidates. The published
-alpha.1 tag is immutable. The next planned experiment is 0.1.0-alpha.2. Critical functional, security or data-loss
+alpha.1 tag is immutable. The current unpublished candidate is 0.1.0-alpha.2. Critical functional, security or data-loss
 regressions block every milestone. Stop when a required check lacks evidence.
 
 ## Cumulative gates
@@ -29,7 +29,7 @@ regressions block every milestone. Stop when a required check lacks evidence.
    Record the exact upstream tag, commit, toolchain, dependency set, build
    flags and tested release commit. Check upstream security fixes.
 2. On a suitably provisioned Linux builder, compile both the unmodified pin
-   and candidate. Use the Linux workflow or the scripts in README.md.
+   and candidate. Use the Linux workflow or the scripts in [BUILD.md](BUILD.md).
    The Linux workflow is on main. For baseline dispatch select the
    baseline input and leave both SDK fields empty. A Rust-only dispatch
    cannot qualify an application release.

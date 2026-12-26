@@ -387,3 +387,12 @@ and machine-specific timestamps were removed from the graphics records.
 Physical display sessions and other GPUs remain untested here. This
 integration still has the old version string. Historical artwork rights
 and full glyph attribution remain open. These are development results.
+
+### Alpha.2 review scope
+
+The results at `38ec65998` precede the version change. Require fresh
+Linux and launcher runs at the release branch SHA. Check the installed
+version through both names, the original desktop ID, all 36 icon paths,
+the source and notice inventories and the isolated runtime matrix.
+Record any failures and retries separately. Physical desktop coverage
+and historical redistribution review remain open.

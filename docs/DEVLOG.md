@@ -663,3 +663,14 @@ digest and executable hashes for comparison. Actionlint passed.
 Revert these workflow and test changes together to restore previous CI.
 Keep independent exact-version verification before any release.
 Codex assisted.
+
+### 2026-12-26 | Prepare 0.1.0-alpha.2 for review
+
+On `release/0.1.0-alpha.2` from `681926233`, set ALPACA_VERSION for the
+unpublished candidate. Updated the install guide and kept the alpha.1
+download clearly separate. Confirmed that the identity check rejects
+the earlier executable against the new version. Require exact branch
+CI, isolated package tests, redistribution review and owner approval.
+Roll back by retaining the published alpha.1 directory and switching the
+registration back with a current helper. Do not move its tag.
+Codex assisted.
