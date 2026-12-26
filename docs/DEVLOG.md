@@ -438,3 +438,19 @@ version. Next work may start on the offline Rust harness only.
   revert its documentation and validation commit and then
   `9515f5c204bc08b719e96b064037dc8379ab8239`. The isolated archive is
   available for owner testing without an installation change.
+
+## 2026-12-26 | Launcher ownership checks
+
+On `feat/packaged-launcher` from `c377e4b69`, both helpers now compare
+the literal link target. Component normalization previously let a helper
+remove a manually edited link containing an extra `./`. Both refuse root,
+missing or empty HOME, and linked executable or icon files during install.
+Keep the trusted prefix and XDG roots under the user's control.
+
+Rust 1.99.1, locked offline release, formatting and Clippy passed. The
+tested helper SHA-256 was
+`dc980b1cd28ef547b3c5cabe0ebcb5f9796ffa22ce73d4bee3d456bb5caa9727`.
+All 80 injected failures recovered. Both helpers cross-removed the
+published alpha's registrations, refused edited links and passed upgrade
+and rollback between the verified alpha and cursor prefixes. Revert this
+commit to undo the checks. Next verify packaging and measure both paths.

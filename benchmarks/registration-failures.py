@@ -147,6 +147,27 @@ def cases(root, helper, other, first, second):
         box.run(other, "uninstall", first, XDG_DATA_HOME="")
         box.check()
 
+    with fresh(root) as box:
+        box.run(helper, "install", first, 2, HOME="")
+        box.check()
+        box.run(helper, "install", first)
+        box.link.unlink()
+        # Path equality normalizes "./" and repeated separators. A changed
+        # symlink, even one that still resolves, belongs to the user.
+        changed = str(first) + "/./bin/alpaca-terminal"
+        box.link.symlink_to(changed)
+        box.run(helper, "uninstall", first, 2)
+        verify(os.readlink(box.link) == changed and box.desktop.exists(), "removed edited link")
+
+    for name in ("bin/alpaca-terminal", f"share/icons/hicolor/256x256/apps/{APP}.png"):
+        with fresh(root) as box:
+            bad = make_prefix(box.home / "bad")
+            asset = bad / name
+            asset.unlink()
+            asset.symlink_to(first / name)
+            box.run(helper, "install", bad, 2)
+            box.check()
+
     for target in ("link", "desktop", "parent", "stage", "stage_symlink", "malformed_stage"):
         with fresh(root) as box:
             sentinel = box.home / "foreign"

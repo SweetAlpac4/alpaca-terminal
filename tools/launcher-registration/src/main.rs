@@ -103,7 +103,7 @@ fn read_entry(path: &Path) -> io::Result<Option<Vec<u8>>> {
 
 fn matches_link(path: &Path, target: &Path) -> io::Result<bool> {
     match fs::read_link(path) {
-        Ok(actual) if actual == target => Ok(true),
+        Ok(actual) if actual.as_os_str() == target.as_os_str() => Ok(true),
         Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(false),
         _ => Err(invalid("registration link differs from this prefix")),
     }
@@ -166,6 +166,13 @@ fn validate(path: &Path) -> io::Result<()> {
 }
 
 fn register(install: bool, prefix: &Path) -> io::Result<()> {
+    // SAFETY: geteuid has no arguments or caller-owned state.
+    if unsafe { geteuid() } == 0 {
+        return Err(invalid("run as a desktop user without sudo"));
+    }
+    let home = env::var_os("HOME")
+        .map(PathBuf::from)
+        .ok_or_else(|| invalid("HOME must be set"))?;
     let root = prefix.canonicalize()?;
     if root == Path::new("/")
         || !root
@@ -197,14 +204,15 @@ fn register(install: bool, prefix: &Path) -> io::Result<()> {
         return Err(invalid("generated desktop entry is too large"));
     }
     if install
-        && (!executable(&exe)?
+        && (exe.is_symlink()
+            || icon.is_symlink()
+            || !executable(&exe)?
             || !icon.is_file()
             || !text.contains(&format!("Exec={} ", exe.display())))
     {
         return Err(invalid("incomplete private app prefix"));
     }
 
-    let home = env::home_dir().ok_or_else(|| invalid("HOME does not exist"))?;
     let xdg = env::var_os("XDG_DATA_HOME").filter(|path| !path.is_empty());
     if !home.is_absolute()
         || xdg

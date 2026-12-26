@@ -45,7 +45,7 @@ def read_entry(path):
 
 def matches_link(path, target):
     try:
-        if path.readlink() == target:
+        if os.readlink(path) == str(target):
             return True
     except FileNotFoundError:
         return False
@@ -77,6 +77,8 @@ def remove_stage(staged, apps, expected):
 
 
 def register(install, prefix):
+    if os.geteuid() == 0 or not os.environ.get("HOME"):
+        raise ValueError("run as a desktop user with HOME set")
     root = prefix.resolve(strict=True)
     if not re.fullmatch(r"/[a-zA-Z0-9_./+-]+", str(root)):
         raise ValueError("use a private prefix with simple path components and no spaces")
@@ -91,7 +93,7 @@ def register(install, prefix):
              .replace("DBusActivatable=true", "DBusActivatable=false").encode())
     if len(entry) > MAX_ENTRY:
         raise ValueError("generated desktop entry is too large")
-    if install and (not exe.is_file() or not os.access(exe, os.X_OK)
+    if install and (exe.is_symlink() or icon.is_symlink() or not exe.is_file() or not os.access(exe, os.X_OK)
                     or not icon.is_file() or f"Exec={exe} ".encode() not in entry):
         raise ValueError("incomplete private app prefix")
     home = Path.home()
