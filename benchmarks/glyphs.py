@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Compare rasterized text between two terminals on an isolated Xvfb display."""
+import argparse
 import hashlib
 import json
 import os
@@ -14,7 +15,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/alpaca"))
 from benchmark import isolated_env
 from smoke import require_xvfb
 
-TEXT = ["!= === -> => <= >= //", "\uf17c  \uf120  \uf09b  \ue0b0  ", "😀"]
+TEXT = ["!= === -> => <= >= //", "\ue0b0  \ue0b2  ", "😀"]
+if os.environ.get("TEST_GLYPHS_WITH_ICONS") == "1":
+    TEXT[1] += "\uf17c  \uf120  \uf09b"
 MARK = "\x1b[48;2;255;0;255m" + " " * 24 + "\x1b[0m"
 
 
@@ -82,17 +85,21 @@ def probe():
     raise ValueError("glyph sampling failed")
 
 
-def measure(binary, flags):
+def measure(binary, flags, family, font_files):
     with tempfile.TemporaryDirectory() as tmp:
         home = Path(tmp)
         env = isolated_env(home)
         env["XDG_RUNTIME_DIR"] = tmp
         fonts = Path(env["XDG_DATA_HOME"]) / "fonts"
         fonts.mkdir()
-        for face in (Path(__file__).resolve().parents[1] / "src/font/res").glob("JetBrainsMonoNerdFont*.ttf"):
+        for face in font_files:
             (fonts / face.name).symlink_to(face)
+        config = home / "fonts.conf"
+        config.write_text(f"<fontconfig><dir>{fonts}</dir><cachedir>{home / 'cache'}</cachedir></fontconfig>")
+        env["FONTCONFIG_FILE"] = str(config)
+        env["TEST_GLYPHS_WITH_ICONS"] = "0" if family == "JetBrains Mono" else "1"
         subprocess.run([binary.absolute(), "--gtk-single-instance=false", "--background=#000000",
-                        "--foreground=#ffffff", "--font-family=JetBrainsMono Nerd Font",
+                        "--foreground=#ffffff", f"--font-family={family}",
                         "--font-size=14", "--keybind=ctrl+shift+a=select_all", *flags,
                         "-e", sys.executable, "-B", "-E", "-s", "-S",
                         Path(__file__).resolve(), "--probe"],
@@ -105,13 +112,21 @@ if __name__ == "__main__":
     if sys.argv[1:] == ["--probe"]:
         probe()
     else:
-        baseline, candidate = map(Path, sys.argv[1:])
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("baseline", type=Path)
+        parser.add_argument("candidate", type=Path)
+        parser.add_argument("--font-family", default="JetBrains Mono")
+        parser.add_argument("--font-file", type=Path, action="append")
+        args = parser.parse_args()
+        baseline, candidate = args.baseline, args.candidate
         if baseline.samefile(candidate):
             raise ValueError("provide two builds")
+        fonts = ([font.resolve(strict=True) for font in args.font_file] if args.font_file else
+                 [Path(__file__).resolve().parents[1] / "src/font/res/JetBrainsMonoNoNF-Regular.ttf"])
         results = {}
         for binary in (baseline, candidate):
-            normal = measure(binary, [])
-            disabled = measure(binary, ["--font-feature=-calt,-liga,-dlig"])
+            normal = measure(binary, [], args.font_family, fonts)
+            disabled = measure(binary, ["--font-feature=-calt,-liga,-dlig"], args.font_family, fonts)
             if normal["ligatures"] == disabled["ligatures"]:
                 raise ValueError("font features have no visible effect")
             results[binary.name] = dict(default=normal, disabled=disabled)

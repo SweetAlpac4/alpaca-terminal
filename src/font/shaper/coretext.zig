@@ -1035,17 +1035,17 @@ test "shape" {
     try testing.expectEqual(@as(usize, 1), count);
 }
 
-test "shape nerd fonts" {
+test "shape a supplementary private-use glyph" {
     const testing = std.testing;
     const alloc = testing.allocator;
 
-    var testdata = try testShaperWithFont(alloc, .nerd_font);
+    var testdata = try testShaperWithFont(alloc, .test_symbols);
     defer testdata.deinit();
 
     var buf: [32]u8 = undefined;
     var buf_idx: usize = 0;
     buf_idx += try std.unicode.utf8Encode(' ', buf[buf_idx..]); // space
-    buf_idx += try std.unicode.utf8Encode(0xF024B, buf[buf_idx..]); // nf-md-folder
+    buf_idx += try std.unicode.utf8Encode(0xF024B, buf[buf_idx..]); // Geometric test glyph.
     buf_idx += try std.unicode.utf8Encode(' ', buf[buf_idx..]); // space
 
     // Make a screen with some data
@@ -2536,7 +2536,7 @@ const TestFont = enum {
     inconsolata,
     jetbrains_mono,
     monaspace_neon,
-    nerd_font,
+    test_symbols,
 };
 
 /// Helper to return a fully initialized shaper.
@@ -2553,7 +2553,7 @@ fn testShaperWithFont(alloc: Allocator, font_req: TestFont) !TestShaper {
         .geist_mono => font.embedded.geist_mono,
         .jetbrains_mono => font.embedded.jetbrains_mono,
         .monaspace_neon => font.embedded.monaspace_neon,
-        .nerd_font => font.embedded.test_nerd_font,
+        .test_symbols => font.embedded.test_symbols,
     };
 
     var lib = try Library.init(alloc);

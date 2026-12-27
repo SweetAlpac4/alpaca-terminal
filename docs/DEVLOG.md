@@ -699,3 +699,23 @@ Before promotion, record passing CI and repeat the staged archive checks
 for the reviewed release tip, and resolve the artwork rights and owner
 approval gates. Revert the package integrity commit to roll it back.
 Codex assisted with implementation and validation.
+
+### 2026-12-27 | Limit the distributed font payload
+
+Started `fix/alpha2-font-boundary` at `5d430c167` to reuse PR #11's
+package checks. The earlier `b68a3f05f670` executable selected the bundled
+Symbols face for U+E657. All four patched source test fonts carried the
+same flagged Firebase slots. Removed the Symbols dependency and the
+patched test inputs. A small original rectangle fixture retains private-use
+shaping and font metrics coverage. The regular discovery path supplies
+optional icons from installed fonts, and the renderer draws Powerline
+separators. This avoids maintaining a forked font with mixed artwork terms.
+
+The five retained SFNT hashes matched their build inputs in the earlier
+candidate. The new package and fallback checks rejected that exact binary.
+Eleven Python regression tests, Zig formatting and Actionlint passed.
+Qualify the rebuilt executable and default and optional-font rendering on
+the guarded builder and target. The history in PR #10 records the earlier
+font. Revert this commit to restore the previous behavior, subject to the
+original redistribution blocker. Codex assisted with implementation and
+validation.

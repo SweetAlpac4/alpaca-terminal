@@ -108,6 +108,14 @@ launcher, fallback and rollback checks on the target. A matching digest
 checks integrity only. Authenticate the run and source independently.
 Verify the drafted files against the local checksums before publication.
 
+For alpha.2, run `python3 -B scripts/alpaca/font-fallback.py /absolute/path/to/bin/alpaca-terminal`
+on the extracted application. This uses a private Fontconfig configuration
+to check built-in text, emoji and Powerline separators and to verify that
+installing a local font restores its private-use glyph. The packaged
+executable must match the five-face allowlist, and the archive must contain
+no standalone font files. Review the applicable copyright and license
+notices alongside those checks.
+
 For development only, both scripts accept `--rehearse` for a verified
 ancestor with matching application sources. That archive carries a
 REHEARSAL file and both revisions. Never publish it or substitute its

@@ -37,3 +37,8 @@ An accompanying FAQ is also available at <https://openfontlicense.org/>.
 A full copy of the MIT license can be found at [MIT.txt](./MIT.txt).
 
 A full copy of the BSD 2-Clause license can be found at [BSD-2-Clause.txt](./BSD-2-Clause.txt).
+
+AlpyTestSymbols.ttf is an MIT-licensed test fixture with a space and a
+rectangle in a supplementary private-use slot. It exercises shaping,
+missing cap and x heights, and system font discovery. Regenerate it with
+make-test-symbols.py and FontTools. The application does not embed it.

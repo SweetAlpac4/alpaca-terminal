@@ -88,6 +88,7 @@ git archive "$revision" "$crate" scripts/alpaca/{desktop.py,package.sh} | tar xf
     (cd "$app" && sha256sum bin/alpaca-terminal alpaca-launcher desktop.py)
 } > "$notes/BUILD.txt"
 mv "$notes" "$app/"
+python3 -B scripts/alpaca/verify_fonts.py "$app"
 if grep -arlF -e '/__w/alpaca-terminal/' -e "$PWD/" "$app/bin" "$app/share" "$app/alpaca-launcher"; then
     echo 'Found a builder path in runtime files' >&2
     exit 1
