@@ -66,7 +66,8 @@ level and pkg/* manifests. The collector is conservative and includes
 some build-only inputs.
 
 - z2d carries MPL 2.0 terms. Its source is supplied in z2d-source. The
-  Zig runtime, LLVM C++ runtime and unwind notices are in zig. The
+  test-only font binaries are available in the [pinned z2d source bundle](https://deps.files.ghostty.org/z2d-40af3e84a4e15a9f31d126b3f281f23ce6a3dae5.tar.gz).
+  The Zig runtime, LLVM C++ runtime and unwind notices are in zig. The
   protocol XML includes its original notices. Keep the corresponding
   source of the Bash and Zsh integrations in shell-integration alongside GPL-3.
 - Check the fetched Zig modules including libxev, uucode, zig-wayland,

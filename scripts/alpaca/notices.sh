@@ -12,6 +12,10 @@ cp --parents LICENSE ALPACA_VERSION README.md docs/NOTICES.md build.zig.zon \
 cp -R src/shell-integration docs/licenses "$out/"
 cp --parents src/apprt/gtk/winproto/wayland/protocols/*.xml pkg/*/build.zig.zon "$out/"
 cp -R zig-pkg/z2d-* "$out/z2d-source"
+# Include the corresponding library source and notices. The z2d test-only
+# font binaries are available in the pinned dependency.
+find "$out/z2d-source" -path '*/src/internal/test-fonts/*' -type f \
+    \( -name '*.ttf' -o -name '*.ttc' \) -delete
 zig_dir=$(dirname "$(command -v zig)")
 mkdir "$out/zig"
 (cd "$zig_dir" && cp --parents LICENSE lib/{libcxx,libcxxabi,libunwind}/LICENSE.TXT "$out/zig/")

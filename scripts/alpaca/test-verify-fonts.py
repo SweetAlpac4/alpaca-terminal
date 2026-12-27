@@ -38,8 +38,10 @@ class FontPayloadTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "embedded font inventory changed"):
             verify_font_payload(self.prefix, self.inventory)
 
-    def test_stray_font_file(self):
-        (self.prefix / "unexpected.otf").touch()
+    def test_stray_font_file_in_notices(self):
+        fixtures = self.prefix / "NOTICES/z2d-source/src/internal/test-fonts"
+        fixtures.mkdir(parents=True)
+        (fixtures / "unexpected.ttc").touch()
         with self.assertRaisesRegex(ValueError, "unexpected standalone font"):
             verify_font_payload(self.prefix, self.inventory)
 
