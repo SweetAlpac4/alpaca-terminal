@@ -43,9 +43,15 @@ def font_hashes(binary):
 
 
 def verify_notices(notes, binary):
-    source = Path(__file__).resolve().parents[2] / "docs/licenses"
-    subprocess.run(["diff", "-qr", source, notes / "licenses"], check=True)
-    expected = (source / "embedded-fonts.sha256").read_text().splitlines()
+    source = Path(__file__).resolve().parents[2]
+    for name in ("docs/NOTICES.md", "src/font/res/README.md", "src/font/res/OFL.txt",
+                 "vendor/nerd-fonts/LICENSE"):
+        packaged = notes / name
+        require(packaged.is_file() and packaged.read_bytes() == (source / name).read_bytes(),
+                f"missing or changed notice: {name}")
+    licenses = source / "docs/licenses"
+    subprocess.run(["diff", "-qr", licenses, notes / "licenses"], check=True)
+    expected = (licenses / "embedded-fonts.sha256").read_text().splitlines()
     require(expected and font_hashes(binary) == sorted(row.split()[0] for row in expected),
             "embedded font inventory changed, review the sources and notices")
 
@@ -64,6 +70,20 @@ def extract(archive, root, name):
         tar.extractall(root, filter="data")
 
 
+def verify_file_manifest(prefix):
+    manifest = prefix / "FILES.sha256"
+    # Rebuild the same byte-sorted inventory as package.sh. The archive
+    # supplies file contents, while the extracted tree supplies the paths.
+    paths = sorted(os.fsencode(f"./{path.relative_to(prefix)}")
+                   for path in prefix.rglob("*")
+                   if path != manifest and not path.is_symlink() and path.is_file())
+    actual = subprocess.run(["xargs", "-0r", "sha256sum"], cwd=prefix,
+                            input=b"".join(path + b"\0" for path in paths),
+                            stdout=subprocess.PIPE, check=True).stdout
+    require(manifest.is_file() and paths and manifest.read_bytes() == actual,
+            "FILES.sha256 does not match the complete application file inventory")
+
+
 def check(stage, home, rehearsal):
     files = ("app.tar.gz", "NOTICES.tar.gz")
     manifest = ""
@@ -77,7 +97,7 @@ def check(stage, home, rehearsal):
     require(os.readlink(prefix / "bin/alpy") == "alpaca-terminal", "incorrect command alias")
     notes = prefix / "NOTICES"
     subprocess.run(["diff", "-qr", notes, home / "NOTICES"], check=True)
-    subprocess.run(["sha256sum", "--quiet", "-c", "FILES.sha256"], cwd=prefix, check=True)
+    verify_file_manifest(prefix)
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     app_revision = (notes / "ALPACA_COMMIT").read_text().strip()
     verify_notices(notes, prefix / "bin/alpaca-terminal")
@@ -90,8 +110,8 @@ def check(stage, home, rehearsal):
                     ("include", "lib", "share/pkgconfig", "share/nautilus-python", "share/bash-completion"))
             and not any((prefix / "share/ghostty/themes").iterdir()), "unexpected runtime extras")
     for path in ("LICENSE", "GPL-3", "z2d-source/COPYING", "rust/COPYRIGHT-library.html",
-                 "licenses/MIT-CMU.txt", "vendor/nerd-fonts/LICENSE", "src/font/res/OFL.txt",
-                 "shell-integration/zsh/.zshenv", "tools/launcher-registration/src/main.rs"):
+                 "licenses/MIT-CMU.txt", "shell-integration/zsh/.zshenv",
+                 "tools/launcher-registration/src/main.rs"):
         require((notes / path).stat().st_size > 0, f"missing notice or source {path}")
     for path in ("bin/alpaca-terminal", "desktop.py", "alpaca-launcher"):
         digest = hashlib.sha256((prefix / path).read_bytes()).hexdigest()
