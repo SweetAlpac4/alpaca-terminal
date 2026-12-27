@@ -56,6 +56,7 @@ diff -qr src/shell-integration "$notes/shell-integration"
 while IFS= read -r -d '' script; do
     cmp "$script" "$notes/${script#"$app/share/ghostty/"}"
 done < <(find "$app/share/ghostty/shell-integration" -type f -print0)
+python3 -B scripts/alpaca/verify_fonts.py "$app"
 python3 -B scripts/alpaca/verify-icons.py "$app"
 cp --parents images/alpaca/README.md "$notes/"
 grep -Fxq 'Name=ALpy' "$app/share/applications/io.github.SweetAlpac4.AlpacaTerminal.desktop"

@@ -2,10 +2,10 @@
 
 ## 0.1.0-alpha.2 — unpublished candidate
 
-- Verify the expected application version under both command names,
-  check embedded font hashes and include component notices for the symbol
-  font. The candidate retains the Ghostty 1.4.0 engine and Linux frontend.
-  Historical artwork and component rights remain under review.
+- Verify the version under both command names and allow only the five
+  reviewed JetBrains Mono and Noto faces in the Linux executable. Extra
+  prompt icons use fonts already installed by the user. Native Powerline
+  separators, emoji and the Ghostty 1.4.0 engine remain available.
 
 - Adopted the display name ALpy and the short `alpy` command. The original
   `alpaca-terminal` command, configuration directory and desktop ID stay

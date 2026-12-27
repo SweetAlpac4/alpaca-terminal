@@ -1273,7 +1273,7 @@ test "adjusted sizes" {
     const alloc = testing.allocator;
     const testFont = font.embedded.inconsolata;
     const fallback = font.embedded.monaspace_neon;
-    const symbol = font.embedded.symbols_nerd_font;
+    const symbol = font.embedded.test_symbols;
 
     var lib = try Library.init(alloc);
     defer lib.deinit();

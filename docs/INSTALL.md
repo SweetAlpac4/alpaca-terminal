@@ -23,6 +23,17 @@ local filesystem with hard links, advisory locks and directory fsync,
 and mounted procfs. The native helper uses the GNU loader, libc and
 libgcc_s. Python 3 is needed only for the fallback or alpha.1 registration.
 
+## Prompt icons
+
+The alpha.2 package supplies JetBrains Mono for text, Noto Emoji and
+Ghostty's built-in geometric Powerline separators. More specialized
+private-use icons need a font that supplies those codepoints. ALpy searches
+the fonts visible to Fontconfig. To select an independently installed
+font explicitly, add its family to the ALpy configuration, for example
+`font-family = MesloLGS NF` if that is the installed family, and open
+a new window. Use `alpy +list-fonts` to confirm the available names.
+Prompts with unavailable icons can also use their plain Unicode modes.
+
 ## Verify and extract
 
 Download `app.tar.gz`, `NOTICES.tar.gz` and `SHA256SUMS` from **one**

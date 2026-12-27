@@ -643,14 +643,6 @@ pub fn add(
                 .{ .root_source_file = jb_mono.path("fonts/variable/JetBrainsMono-Italic[wght].ttf") },
             );
         }
-
-        // Symbols-only nerd font
-        if (b.lazyDependency("nerd_fonts_symbols_only", .{})) |nf_symbols| {
-            step.root_module.addAnonymousImport(
-                "nerd_fonts_symbols_only",
-                .{ .root_source_file = nf_symbols.path("SymbolsNerdFont-Regular.ttf") },
-            );
-        }
     }
 
     // If we're building an exe then we have additional dependencies.

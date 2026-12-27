@@ -317,22 +317,6 @@ fn collection(
         load_options.faceOptions(),
     );
 
-    // Nerd-font symbols fallback.
-    _ = try c.add(
-        self.alloc,
-        try .init(
-            self.font_lib,
-            font.embedded.symbols_nerd_font,
-            load_options.faceOptions(),
-        ),
-        .{
-            .style = .regular,
-            .fallback = true,
-            // No size adjustment for the symbols font.
-            .size_adjustment = .none,
-        },
-    );
-
     // On macOS, always search for and add the Apple Emoji font
     // as our preferred emoji font for fallback. We do this in case
     // people add other emoji fonts to their system, we always want to

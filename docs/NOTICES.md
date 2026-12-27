@@ -74,8 +74,9 @@ some build-only inputs.
   SPIRV-Cross, Highway, Oniguruma, Wuffs and compression libraries against
   zig-pkg. Keep individual source headers. The complete application
   source is the Git tree identified by ALPACA_COMMIT.
-- The font notices include JetBrains Mono, Nerd Fonts and the original
-  inventory. Test-only resources are listed for provenance. Additional
+- The font notices include JetBrains Mono and Noto Emoji, with the earlier
+  Nerd Fonts inventory retained for provenance. Test-only resources are
+  listed in the source tree. Additional
   upstream texts in licenses come from [zig-gobject](https://github.com/ghostty-org/zig-gobject),
   [the binding generator](https://github.com/ianprime0509/zig-gobject),
   [Dear Bindings](https://github.com/dearimgui/dear_bindings),
@@ -126,7 +127,8 @@ Noto Color Emoji 2.051 and Noto Emoji Regular 3.005. Keep the embedded
 notices, the JetBrains Mono package's OFL and the OFL text from src/font/res.
 Test resources in that directory have a larger inventory.
 
-The sixth face, Symbols Nerd Font 3.4.0, credits Ryan McIntyre (2016).
+The sixth face in those earlier artifacts, Symbols Nerd Font 3.4.0,
+credits Ryan McIntyre (2016).
 It combines and remaps glyphs from multiple sources. The font has no
 name-table license field. Keep the package's MIT text and the vendor
 inventory. Also retain the individual notices under
@@ -182,23 +184,26 @@ original copyright record credits Davide Bignotti (2014). The
 credits Bignotti for the design for Moze and Gabriele Lana as sponsor.
 Retain Lana's OFL notice and the reserved font name in `pomicons.txt`.
 
-Redistribution of alpha.2 remains blocked pending review of the
-permissions and terms for the remapped artwork in Symbols Nerd Font
-3.4.0. The [slot inventory](https://github.com/SweetAlpac4/alpaca-terminal/pull/10)
-traces the inputs, including the adapted Firebase outline at U+E657.
-Review that glyph and the Firebase variants at U+E787 and U+F0967
-against the [Firebase brand guidelines](https://firebase.google.com/brand-guidelines).
-Resolve the rights for the other adapted logos and the custom
-original-source SVGs, or replace the unresolved inputs and revalidate
-the embedded and packaged fonts before release.
+The [slot inventory](https://github.com/SweetAlpac4/alpaca-terminal/pull/10)
+documents the earlier build, including the adapted Firebase outline at
+U+E657. Rights for that artwork and other remapped logos and custom SVGs
+remain unresolved. The alpha.2 release build excludes the entire mixed
+face, and the source snapshot excludes the four patched JetBrains Mono
+test faces containing the same flagged slots. The 3.4.0 component
+notices document the earlier artifacts. The vendor MIT notice still
+covers the retained patcher source. Independently installed fonts are
+outside ALpy's distribution. Historic revisions and alpha.1 require
+their own review.
 
 ### Embedded font checks
 
 The list in licenses/embedded-fonts.sha256 records a hash of each SFNT
 from its signature through the last referenced table, excluding external
-padding. It covers the six faces above in the verified Linux executable.
-For alpha.2, the files named in `src/build/SharedDeps.zig` from the
-JetBrains Mono and Nerd Fonts archives pinned in `build.zig.zon`, together
-with the two Noto files in `src/font/res`, produced the same six hashes.
-A changed set requires inspection of the font inputs and associated
-notices. This check does not enumerate arbitrary compressed assets.
+padding. For alpha.2 it allows five faces from JetBrains Mono 2.304, Noto
+Color Emoji 2.051 and Noto Emoji Regular 3.005. The JetBrains files come
+from the dependency pinned in `build.zig.zon`. The Noto files come from
+`src/font/res`. Preserve the [JetBrains Mono OFL notice](https://github.com/JetBrains/JetBrainsMono/blob/v2.304/OFL.txt),
+the [Noto Emoji OFL terms](https://github.com/googlefonts/noto-emoji/blob/main/LICENSE)
+and the embedded copyright records. The archive verifier rejects unexpected
+embedded faces and standalone font files. Review any changed inventory,
+asset format or packaging path before release.
