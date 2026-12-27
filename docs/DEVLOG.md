@@ -674,3 +674,28 @@ CI, isolated package tests, redistribution review and owner approval.
 Roll back by retaining the published alpha.1 directory and switching the
 registration back with a current helper. Do not move its tag.
 Codex assisted.
+
+### 2026-12-27 | Verify complete alpha.2 package contents
+
+Started `fix/alpha2-package-integrity` from `b68a3f05f670`, three commits
+ahead of `develop` at `ea33c47ebb3e`. The old verifier accepted a repacked
+candidate after removing the INSTALL.md row from FILES.sha256. Rebuild the
+sorted inventory from the extracted application and compare the entire
+manifest. Compare the packaged font notices and attribution inventory
+with their checkout copies. Carry the Pomicons designer credit into
+the packaged notices and keep the adapted-logo and custom-SVG rights gate.
+
+Six manifest regression tests passed. The authenticated Linux artifact
+from run 51950253903 matched all six source SFNT spans. PR #10's mapping
+reproduced 10,410 slots and rejected a wrong executable and altered input.
+Both command names reported 0.1.0-alpha.2. Xvfb smoke, Kitty pixels,
+coexistence and input, and a private Wayland PTY and OpenGL probe passed.
+The launcher fault suite passed 176 injected interruptions and I/O errors
+with both helpers, including interoperability with the published alpha.1
+installer. The native build guard stopped at 3,107 MiB available RAM and
+83,180 MiB free disk, so application tests reused the candidate binary.
+
+Before promotion, record passing CI and repeat the staged archive checks
+for the reviewed release tip, and resolve the artwork rights and owner
+approval gates. Revert the package integrity commit to roll it back.
+Codex assisted with implementation and validation.

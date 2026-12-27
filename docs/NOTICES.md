@@ -141,7 +141,7 @@ Only the byte-order mark, line endings and trailing whitespace were normalized.
 | [Font Awesome Free by Fonticons](https://fontawesome.com/license/free) | font-awesome.txt, including the distinctions between icons, fonts and code |
 | Pictogrammers Material Design Icons | materialdesign.txt and Apache-2.0 |
 | GitHub Octicons | octicons.txt |
-| Pomicons | pomicons.txt |
+| Pomicons | pomicons.txt and the designer credit below |
 | Powerline Extra Symbols and Powerline Symbols | powerline-extra.txt and powerline-symbols.txt |
 
 ### Additional sources in Symbols Nerd Font 3.4.0
@@ -176,14 +176,29 @@ matched the respective source repositories byte for byte. Font Logos
 Brand icons remain subject to their owners' marks.
 
 Keep the font copyright records, modifications and attribution links with
-the package. Review individual logo permissions, custom SVG provenance
-and any changes in the patcher's inputs before redistribution. An
-inventory alone cannot resolve third-party rights.
+the package. The eleven remapped Pomicons glyphs are from the font whose
+original copyright record credits Davide Bignotti (2014). The
+[original project](https://github.com/gabrielelana/pomicons/blob/d04478259e7be6ca44234661a2752975f977a4fe/README.md#credits)
+credits Bignotti for the design for Moze and Gabriele Lana as sponsor.
+Retain Lana's OFL notice and the reserved font name in `pomicons.txt`.
+
+Redistribution of alpha.2 remains blocked pending review of the
+permissions and terms for the remapped artwork in Symbols Nerd Font
+3.4.0. The [slot inventory](https://github.com/SweetAlpac4/alpaca-terminal/pull/10)
+traces the inputs, including the adapted Firebase outline at U+E657.
+Review that glyph and the Firebase variants at U+E787 and U+F0967
+against the [Firebase brand guidelines](https://firebase.google.com/brand-guidelines).
+Resolve the rights for the other adapted logos and the custom
+original-source SVGs, or replace the unresolved inputs and revalidate
+the embedded and packaged fonts before release.
 
 ### Embedded font checks
 
 The list in licenses/embedded-fonts.sha256 records a hash of each SFNT
 from its signature through the last referenced table, excluding external
 padding. It covers the six faces above in the verified Linux executable.
+For alpha.2, the files named in `src/build/SharedDeps.zig` from the
+JetBrains Mono and Nerd Fonts archives pinned in `build.zig.zon`, together
+with the two Noto files in `src/font/res`, produced the same six hashes.
 A changed set requires inspection of the font inputs and associated
 notices. This check does not enumerate arbitrary compressed assets.

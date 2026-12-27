@@ -176,6 +176,8 @@ jobs:
         with:
           name: app-linux-x86_64
           path: ${{ runner.temp }}/verified
+      - name: Test package manifest verification
+        run: python3 -B scripts/alpaca/test-check-package.py
       - name: Stage the tested Linux build and check packaged registration
         run: |
           set -euo pipefail
